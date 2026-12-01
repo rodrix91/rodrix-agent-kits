@@ -1,0 +1,63 @@
+name: Uptime monitor
+
+# Activate by moving to .github/workflows/ (see ci/proposed/README.md).
+# Every 3 hours: GET the site, the 4 Gumroad product pages and the Whop checkout.
+# On failure it opens (or comments on) one issue labelled "uptime"; on recovery it closes it.
+# Free on public repos. Note: GitHub disables scheduled workflows after 60 days without repo activity.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Run checks
+        id: run
+        continue-on-error: true
+        env:
+          UPTIME_MD: ${{ runner.temp }}/uptime.md
+        run: node scripts/uptime-check.mjs > "$RUNNER_TEMP/uptime.json"
+
+      - name: Summary
+        if: always()
+        run: cat "$RUNNER_TEMP/uptime.md" >> "$GITHUB_STEP_SUMMARY" || echo "No report (check step crashed)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open, update or close the alert issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OUTCOME: ${{ steps.run.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create uptime --color B60205 --description "Automated uptime alert" 2>/dev/null || true
+          open=$(gh issue list --label uptime --state open --json number --jq '.[0].number // empty')
+          { cat "$RUNNER_TEMP/uptime.md" 2>/dev/null || echo "Check step crashed before writing a report."; echo; echo "Run: $RUN_URL"; } > "$RUNNER_TEMP/body.md"
+          if [ "$OUTCOME" = "success" ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "Recovered. $RUN_URL"; fi
+          else
+            if [ -n "$open" ]; then gh issue comment "$open" --body-file "$RUNNER_TEMP/body.md";
+            else gh issue create --title "Uptime alert: site or checkout check failed" --label uptime --body-file "$RUNNER_TEMP/body.md"; fi
+            exit 1
+          fi
