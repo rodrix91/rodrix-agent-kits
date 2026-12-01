@@ -31,6 +31,11 @@ Quality bar: verify every API/command against official docs; never invent featur
 - Weekly: `node scripts/lighthouse.mjs` (target ≥95 all categories) and `node scripts/screenshots.mjs`; check visuals.
 - Broken external links: `npx linkinator https://rodrix91.github.io/rodrix-agent-kits/ --recurse`.
 
+## Monitoring and secret scanning (Sprint A, 2026-11-30)
+- `ci/proposed/uptime.yml` (to be moved to `.github/workflows/`, see `ci/proposed/README.md`) runs every 3 hours (and on demand from the Actions tab: "Uptime monitor" → Run workflow). It GETs the targets in `scripts/uptime-targets.json` (site EN/ES, pricing, 4 Gumroad product pages with their price marker, Whop Kit Club checkout). On failure it opens one issue labelled `uptime` (or comments on the open one); on recovery it closes it. Keep the price markers equal to `src/config.ts` when prices change. GitHub pauses scheduled workflows after 60 days without repository activity: re-enable it in the Actions tab if that happens.
+- `ci/proposed/secret-scan.yml` (same activation step) runs gitleaks 8.30.1 (binary checksum-verified) over the full git history on pushes and PRs to `main`, weekly on Mondays, and on demand. A finding fails the check; logs are redacted. If it fires: rotate the credential first, then remove it from history.
+- Local run: `node scripts/uptime-check.mjs` (exit 1 if any target fails) and `gitleaks git . --redact`.
+
 ## Privacy and deployment safety
 
 - Treat every downloadable kit, agent instruction and n8n workflow as an **example to review**, not a production-ready or security-certified integration. Check versions and requested permissions before executing third-party code or granting access to connected apps.
