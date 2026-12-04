@@ -1,0 +1,22 @@
+---
+// All-Access Bundle (growth 2026-12-03): every paid kit, one-time on Whop. Anchor = real sum of separate prices.
+import { WHOP, BUNDLE, BRAND } from '../config';
+import { url, type Lang } from '../lib/i18n';
+const { lang, compact = false } = Astro.props as { lang: Lang; compact?: boolean };
+const es = lang === 'es';
+const items = es
+  ? [['Full-stack Pro', 19, 'reglas Next.js + Supabase, RLS multi-tenant con tests y kit de handoff'], ['Agent Skills Pack', 12, '6 skills: review, tests, triage, refactor, PR, docs'], ['n8n Automation Pack', 15, '5 flujos importables'], ['Kit de higiene de configuración', 12, 'reglas de CLAUDE.md convertidas en hooks (EN + ES)']]
+  : [['Full-stack Pro', 19, 'Next.js + Supabase rules, multi-tenant RLS with tests, handoff kit'], ['Agent Skills Pack', 12, '6 skills: review, tests, triage, refactor, PR, docs'], ['n8n Automation Pack', 15, '5 importable workflows'], ['Agent config hygiene kit', 12, 'CLAUDE.md rules turned into hooks (EN + ES)']];
+const save = BUNDLE.separately - BUNDLE.price;
+---
+{WHOP.bundle && <section class="card bundle-offer" data-testid="bundle-offer" aria-labelledby={`bundle-h-${lang}`} style="border-color:var(--accent, currentColor);margin:2rem 0">
+  <span class="kicker">{es ? 'Todo en uno · pago único' : 'Everything · one-time'}</span>
+  <h2 id={`bundle-h-${lang}`} style="font-size:var(--t-lg);margin:.3rem 0 .4rem">{es ? 'All-Access Bundle: todos los kits de pago' : 'All-Access Bundle: every paid kit'}</h2>
+  <p class="price" style="margin:.2rem 0">${BUNDLE.price} <small><s aria-label={es ? `antes $${BUNDLE.separately} por separado` : `$${BUNDLE.separately} if bought separately`}>${BUNDLE.separately}</s> · {es ? `ahorras $${save}` : `save $${save}`}</small></p>
+  {!compact && <ul class="check" style="margin:.6rem 0">{items.map(([n, p, d]) => <li><strong>{n}</strong> (${p}): {d}</li>)}</ul>}
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem">
+    <a class="btn btn-primary" href={WHOP.bundle} rel="noopener" data-checkout="whop-bundle">{es ? `Obtener los 4 kits · $${BUNDLE.price}` : `Get all 4 kits · $${BUNDLE.price}`}</a>
+    <a class="btn btn-ghost btn-sm" href={url('/kits/', lang) + '?tier=paid'}>{es ? 'Ver vista previa de cada archivo' : 'Preview every file first'}</a>
+  </div>
+  <p class="muted" style="font-size:var(--t-xs);margin:.6rem 0 0">{es ? `Tuyo para siempre. Checkout seguro de Whop. Reembolso dentro de 14 días escribiendo a ${BRAND.email}.` : `Yours to keep. Secure Whop checkout. 14-day refund: email ${BRAND.email}.`}</p>
+</section>}

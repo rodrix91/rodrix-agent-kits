@@ -3,6 +3,9 @@ import Base from '../layouts/Base.astro';
 import KitCard from '../components/KitCard.astro';
 import Finder from '../components/Finder.astro';
 import Newsletter from '../components/Newsletter.astro';
+import SignupGate from '../components/SignupGate.astro';
+import BundleOffer from '../components/BundleOffer.astro';
+import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, type Lang } from '../lib/i18n';
 import { getKits } from '../lib/kits';
 const { lang } = Astro.props as { lang: Lang };
@@ -26,6 +29,7 @@ const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rodr
           <a class="btn btn-primary" href={url('/kits/', lang)} style="--h:48px">{s.cta.browse} →</a>
           <a class="btn" href={url('/pricing/', lang)} style="--h:48px">{s.cta.club} · $7/{lang === 'es' ? 'mes' : 'mo'}</a>
         </div>
+        <p style="margin-top:1rem;font-size:var(--t-sm)"><a href="#get-pack" data-testid="hero-lead-magnet">{lang === 'es' ? '¿Primera vez? Recibe gratis el pack de secretos y seguridad para agentes →' : 'New here? Get the free Agent secrets & safety pack →'}</a></p>
         <p class="muted" style="font-size:var(--t-xs);margin-top:1.2rem;font-family:var(--mono)">{freeCount} {lang === 'es' ? 'kits gratis hoy · licencia MIT' : 'free kits today · MIT licensed'}</p>
       </div>
       <div class="term reveal" aria-hidden="true">
@@ -70,6 +74,12 @@ const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rodr
       <div class="steps">{s.proof.items.map(([h, p]) => <div class="card reveal"><h3>{h}</h3><p style="margin:0">{p}</p></div>)}</div>
     </div>
   </section>
+
+  <div class="wrap">
+    <SignupGate lang={lang} kitId="agent-secrets-safety-pack" title={lang === 'es' ? 'Pack de secretos y seguridad para agentes' : 'Agent secrets & safety pack'} />
+    <BundleOffer lang={lang} />
+    <TrustStrip lang={lang} />
+  </div>
 
   <Newsletter lang={lang} />
 </Base>

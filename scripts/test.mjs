@@ -152,7 +152,7 @@ for (const f of ['about/index.html', 'pricing/index.html', 'es/about/index.html'
 ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync('dist/llms-full.txt', 'utf8').includes('## Answers'), 'llms.txt has ## Answers; llms-full.txt unchanged');
 
 // guides (F-SEO-4)
-{ const guides = ['agents-md-vs-claude-md-vs-cursor-rules', 'one-agents-md-for-claude-code-cursor-codex', 'where-to-put-cursor-rules-mdc', 'keep-coding-agents-away-from-env-files'];
+{ const guides = ['best-cursor-rules-claude-code-packs', 'agents-md-vs-claude-md-vs-cursor-rules', 'one-agents-md-for-claude-code-cursor-codex', 'where-to-put-cursor-rules-mdc', 'keep-coding-agents-away-from-env-files'];
   const sm = readFileSync('dist/sitemap-0.xml', 'utf8'), llmsTxt = readFileSync('dist/llms.txt', 'utf8');
   ok(llmsTxt.includes('## Guides'), 'llms.txt has ## Guides');
   for (const g of guides) {
@@ -249,7 +249,16 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
   const he = readFileSync(`dist/kits/${slug}/index.html`, 'utf8'), hs = readFileSync(`dist/es/kits/${slug}/index.html`, 'utf8');
   ok(/data-testid="buy-top"/.test(he) && /\$12/.test(he) && /\$12/.test(hs), 'config hygiene kit: paid $12 on EN + ES pages');
   ok(['.claude/hooks/block-dangerous-bash.sh', '.claude/hooks/reinject-after-compact.sh', '.claude/hooks/verify-before-done.sh', 'CHECKLIST.md', '.claude/settings.json'].every((f) => he.includes(f) && hs.includes(f)), 'config hygiene kit: all file names listed on EN + ES pages');
-  if (pendingCfg) {
+  const whopUrl = (cfgT.match(/products: \{\s*'agent-config-hygiene-kit': '([^']+)'/) || [])[1];
+  if (pendingCfg && whopUrl) {
+    // growth 2026-12-03: sold via one-time Whop checkout until the Gumroad listing exists
+    ok(he.includes(whopUrl) && hs.includes(whopUrl) && /^https:\/\/whop\.com\/checkout\/plan_/.test(whopUrl), 'config hygiene kit: Whop checkout linked on EN + ES');
+    ok(!/data-checkout-note/.test(he + hs) && !/Coming soon · get notified/.test(he) && !/Muy pronto · avísame/.test(hs), 'config hygiene kit: no pending note once Whop checkout is live');
+    ok(!new RegExp(`gumroad-button"[^>]*href="${whopUrl}`).test(he) && !new RegExp(`href="${whopUrl}"[^>]*data-gumroad`).test(he), 'config hygiene kit: Whop link has no Gumroad overlay attributes');
+    ok(!/Or get it in Kit Club for/.test(he) && /Kit Club on Whop/.test(he) && /Kit Club en Whop/.test(hs), 'config hygiene kit: Kit Club claim limited to Whop (Gumroad Kit Club not updated)');
+    ok(/InStock/.test(he.match(/"@type":"Product"[\s\S]*?\}\}/)?.[0] || ''), 'config hygiene kit: InStock offer');
+    ok(/agent-config-hygiene-kit\/\)[^\n]*paid \$12, preview free/.test(readFileSync('dist/llms.txt', 'utf8')), 'config hygiene kit: llms.txt says paid $12 (no pending note)');
+  } else if (pendingCfg) {
     ok(/Coming soon · get notified/.test(he) && /Muy pronto · avísame/.test(hs) && /data-checkout-note/.test(he) && /data-checkout-note/.test(hs), 'config hygiene kit: checkout pending note + "Coming soon" button EN/ES');
     ok(!/class="[^"]*gumroad-button"[^>]*href="[^"]*agent-config/.test(he) && !/Join Kit Club|Unirme al Kit Club/.test(he + hs) && !/Or get it in Kit Club/.test(he) && !/O inclúyelo en Kit Club/.test(hs), 'config hygiene kit: no dead buy link, no Kit Club inclusion claim while pending');
     ok(/PreOrder/.test(he.match(/"@type":"Product"[\s\S]*?\}\}/)?.[0] || '') && /Not in Kit Club yet|not included in Kit Club yet/.test(he), 'config hygiene kit: PreOrder offer + not-in-Kit-Club note');
@@ -281,6 +290,22 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
   ok(h.includes('https://code.claude.com/docs/en/permissions') && h.includes('https://cursor.com/docs/context/ignore-files') && h.includes('https://developers.openai.com/codex/config-reference') && h.includes('https://cursor.com/blog/claude-code-extension-security-notice'), 'secrets pack page lists sources');
   ok(h.includes('https://rodrix91.gumroad.com/l/full-stack-pro') && h.includes('https://rodrix91.gumroad.com/l/kit-club') && /\$0 <small>MIT/.test(h), 'secrets pack: free + links paid packs');
   ok(readFileSync('dist/llms.txt', 'utf8').includes('/kits/agent-secrets-safety-pack/') && readFileSync('dist/sitemap-0.xml', 'utf8').includes('/kits/agent-secrets-safety-pack/'), 'secrets pack in llms.txt + sitemap');
+}
+
+// growth 2026-12-03: All-Access Bundle offer + trust strip + home lead magnet
+{ const cfgB = readFileSync('src/config.ts', 'utf8');
+  const bundleUrl = (cfgB.match(/bundle: '([^']+)'/) || [])[1];
+  ok(/BUNDLE = \{ price: 29, separately: 58 \}/.test(cfgB) && 19 + 12 + 15 + 12 === 58, 'bundle anchor equals the sum of the 4 paid kit prices');
+  for (const f of ['index.html', 'es/index.html', 'pricing/index.html', 'es/pricing/index.html', 'kits/agent-config-hygiene-kit/index.html', 'es/kits/supabase-rls-security-rules/index.html'].filter((x) => existsSync('dist/' + x))) {
+    const h = readFileSync('dist/' + f, 'utf8');
+    ok(/data-testid="bundle-offer"/.test(h) && h.includes(bundleUrl) && /\$29/.test(h) && /<s[^>]*>\$58<\/s>/.test(h), `bundle offer with $29 vs $58 anchor: /${f}`);
+    ok(/data-testid="trust-strip"/.test(h) && /14-day refund|Reembolso en 14 días/.test(h), `trust strip with refund promise: /${f}`);
+    ok(!/★|"aggregateRating"|"@type":"Review"/.test(h), `no star ratings or review markup claimed: /${f}`);
+  }
+  for (const f of ['index.html', 'es/index.html']) {
+    const h = readFileSync('dist/' + f, 'utf8');
+    ok(/data-testid="hero-lead-magnet"[^>]*>|href="#get-pack"[^>]*data-testid="hero-lead-magnet"/.test(h) && /data-testid="signup-gate"/.test(h) && /agent-secrets-safety-pack\/thanks\//.test(h), `home lead magnet: hero link + signup gate to free pack: /${f}`);
+  }
 }
 
 // F-WHOP-1 Whop as secondary Kit Club checkout (Steve 2026-11-09): next to every Gumroad Kit Club button, outline style, Gumroad stays primary
