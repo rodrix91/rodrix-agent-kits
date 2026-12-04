@@ -10,7 +10,7 @@ import BundleOffer from '../components/BundleOffer.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, asset, type Lang } from '../lib/i18n';
 import { getKits, kitFile, buyUrl, bundlePending, checkoutPending, whopOnly, signupGated, SOON, type Kit } from '../lib/kits';
-import { GUMROAD, WHOP } from '../config';
+import { GUMROAD, WHOP, BUNDLE } from '../config';
 import { render, getCollection } from 'astro:content';
 const { lang, kit } = Astro.props as { lang: Lang; kit: Kit };
 const s = t[lang], K = s.kit, d = kit.data, L = d[lang];
@@ -23,12 +23,15 @@ const es = lang === 'es';
 const inside = soon ? L.inside.map((i) => i.replace(/^Bundle: /, es ? 'Próximamente: ' : 'Coming soon: ')) : L.inside;
 const buyLabel = viaWhop ? (es ? `Comprar el kit · $${d.price}` : `Buy the kit · $${d.price}`) : soon ? (es ? 'Ver Full-stack Pro (kit de handoff próximamente)' : 'Get Full-stack Pro — handoff kit coming soon') : s.cta.buy;
 const clubLabel = soon ? (es ? 'Kit Club (kit de handoff próximamente)' : 'Kit Club — handoff kit coming soon') : s.cta.club;
+const showBundle = d.tier === 'paid' && !soon && !pending && !!WHOP.bundle;
+const anchorNote = es ? `O llévate los 4 kits de pago por $${BUNDLE.price} (por separado $${BUNDLE.separately})` : `Or get all 4 paid kits for $${BUNDLE.price} ($${BUNDLE.separately} separately)`;
 const src = kitFile(kit);
 const lines = src.split('\n');
 const preview = d.tier === 'paid' ? lines.slice(0, d.previewLines).join('\n') : src;
 const fname = d.installPath.split('/').pop()!.replace(/^n8n.*/, d.file);
 const related = (await getKits()).filter((k) => k.id !== kit.id && (k.data.tool === d.tool || k.data.category === d.category || k.data.keywords.some((w) => d.keywords.includes(w)))).slice(0, 3);
 const href = buyUrl(kit);
+const sticky = d.tier === 'paid' && !soon && !pending && !!href;
 const origin = Astro.site!.origin;
 const pageUrl = origin + url(`/kits/${kit.id}/`, lang);
 const product = {
@@ -75,7 +78,7 @@ const date = d.added.toISOString().slice(0, 10);
         <h1>{L.title}</h1>
         <p style="font-size:var(--t-md)">{L.summary}</p>
         {soon && <p class="answer" data-soon-note><strong>{SOON[lang]}.</strong> {es ? 'Hoy no está incluido en ningún bundle. La plantilla HANDOFF.md de abajo es gratis.' : 'It is not inside any bundle today. The HANDOFF.md template below is free.'}</p>}
-        {d.tier === 'paid' && <div class="buy-top" data-testid="buy-top"><span class="price" style="font-size:var(--t-lg)">{soon ? 'Full-stack Pro ' : ''}${d.price} <small>{lang === 'es' ? 'pago único' : 'one-time'}</small></span><BuyButton href={href} label={buyLabel} lang={lang} /></div>}
+        {d.tier === 'paid' && <div class="buy-top" data-testid="buy-top"><span class="price" style="font-size:var(--t-lg)">{soon ? 'Full-stack Pro ' : ''}${d.price} <small>{lang === 'es' ? 'pago único' : 'one-time'}</small></span><BuyButton href={href} label={buyLabel} lang={lang} />{showBundle && <a class="anchor-note" href={`#bundle-h-${lang}`} data-testid="price-anchor">{anchorNote}</a>}</div>}
         {d.tier === 'paid' && !pending && <TrustStrip lang={lang} />}
         {pending && <p class="answer" data-checkout-note><strong>{es ? 'Compra aún no disponible.' : 'Checkout not open yet.'}</strong> {es ? 'Este kit cuesta $' + d.price + ' (pago único), pero todavía no hay ficha de compra. Aún no está incluido en Kit Club. La plantilla de AGENTS.md de abajo es gratis.' : 'This kit is $' + d.price + ' one-time, but its checkout is not open yet. It is not included in Kit Club yet. The AGENTS.md template below is free.'}</p>}
         <div class="prose" lang="en"><Content /></div>
@@ -96,7 +99,7 @@ const date = d.added.toISOString().slice(0, 10);
         <section aria-labelledby="faq-h" lang="en"><h2 id="faq-h" style="font-size:var(--t-lg);margin-top:2.5rem">FAQ</h2>
           <dl class="faq">{faq.map(([q, a]) => <><dt style="font-weight:600;margin-top:1rem">{q}</dt><dd style="margin:.25rem 0 0">{a}</dd></>)}</dl>
         </section>
-        {d.tier === 'paid' && !soon && <BundleOffer lang={lang} compact />}
+        {(showBundle || (d.tier === 'free' && !gated)) && <BundleOffer lang={lang} compact />}
         {d.tier === 'paid' && <p class="muted" style="margin-top:1rem;font-size:var(--t-sm)">{viaWhop ? (es ? 'La vista previa sirve por sí sola. El kit completo (8 archivos, EN + ES) se entrega como descarga en tu área de miembro de Whop justo después del pago.' : 'The preview is usable on its own. The full kit (8 files, EN + ES) is delivered as a download in your Whop member area right after payment.') : pending ? (es ? 'La vista previa sirve por sí sola. El kit completo (8 archivos, EN + ES) estará a la venta cuando abra la compra; todavía no se vende.' : 'The preview is usable on its own. The full kit (8 files, EN + ES) goes on sale when checkout opens; it is not for sale yet.') : soon ? (es ? 'La plantilla HANDOFF.md se puede usar sola. El hook, el prompt y el snippet llegarán a Full-stack Pro y Kit Club; aún no están incluidos.' : 'The HANDOFF.md template is usable on its own. The hook, prompt and snippet are coming to Full-stack Pro and Kit Club; they are not included yet.') : K.paidNote}</p>}
       </article>
       <aside class="aside">
@@ -107,7 +110,7 @@ const date = d.added.toISOString().slice(0, 10);
                   ? <><p style="font-size:var(--t-sm);margin-top:-.4rem" data-gate-note>{es ? 'Se entrega tras suscribirte gratis al newsletter.' : 'Delivered after a free newsletter signup.'}</p><a class="btn btn-primary" href="#get-pack" style="width:100%">{es ? 'Recibir el pack gratis' : 'Get the free pack'}</a></>
                   : <button class="btn btn-primary copy" type="button" data-target="kit-src" data-done={s.cta.copied} style="width:100%">{s.cta.copy}</button>}</>
             : <><div class="price">{soon ? 'Full-stack Pro ' : ''}${d.price} <small>{lang === 'es' ? 'pago único' : 'one-time'}</small></div><p style="font-size:var(--t-sm)">{viaWhop ? (es ? 'Pago único con checkout seguro de Whop. También incluido en Kit Club en Whop ($7/mes).' : 'One-time, secure Whop checkout. Also included in Kit Club on Whop ($7/mo).') : pending ? (es ? 'Compra aún no disponible. Aún no incluido en Kit Club.' : 'Checkout not open yet. Not in Kit Club yet.') : soon ? SOON[lang] + (es ? '. Aún no incluido.' : '. Not included yet.') : lang === 'es' ? 'O inclúyelo en Kit Club por $7/mes.' : 'Or get it in Kit Club for $7/mo.'}</p>
-                <div style="display:grid;gap:.5rem"><BuyButton href={href} label={buyLabel} lang={lang} />{viaWhop ? <a class="btn btn-ghost btn-sm" href={WHOP.kitClub} rel="noopener" data-whop-club style="width:100%">{es ? 'Kit Club en Whop · $7/mes' : 'Kit Club on Whop · $7/mo'}</a> : !pending && <><BuyButton href={GUMROAD.kitClub} label={clubLabel} lang={lang} primary={false} /><WhopLink lang={lang} block /></>}</div></>}
+                <div style="display:grid;gap:.5rem"><BuyButton href={href} label={buyLabel} lang={lang} />{viaWhop ? <a class="btn btn-ghost btn-sm" href={WHOP.kitClub} rel="noopener" data-whop-club style="width:100%">{es ? 'Kit Club en Whop · $7/mes' : 'Kit Club on Whop · $7/mo'}</a> : !pending && <><BuyButton href={GUMROAD.kitClub} label={clubLabel} lang={lang} primary={false} /><WhopLink lang={lang} block /></>}</div>{showBundle && <a class="anchor-note" href={`#bundle-h-${lang}`}>{anchorNote}</a>}</>}
         </div>
         <div class="card">
           <dl class="dl">
@@ -120,9 +123,13 @@ const date = d.added.toISOString().slice(0, 10);
     </div>
     {related.length > 0 && <section class="section" aria-labelledby="rel-h" style="padding-bottom:0"><h2 id="rel-h">{K.related}</h2><div class="grid grid-3">{related.map((k) => <KitCard kit={k} lang={lang} />)}</div></section>}
   </div>
+  {sticky && <div class="sticky-cta" data-testid="sticky-cta" role="region" aria-label={es ? 'Comprar este kit' : 'Buy this kit'}><span class="price">${d.price} <small>{es ? 'pago único' : 'one-time'}</small></span><BuyButton href={href} label={es ? 'Comprar' : 'Buy now'} lang={lang} /></div>}
   <Newsletter lang={lang} />
 </Base>
 <script>
+  // mobile sticky CTA: hide while the top buy box is on screen (no timers, no pop-ups)
+  const bar = document.querySelector<HTMLElement>('.sticky-cta'), top = document.querySelector('[data-testid="buy-top"]');
+  if (bar && top && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => bar.classList.toggle('is-off', e.isIntersecting)).observe(top);
   document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((b) => b.addEventListener('click', async () => {
     const txt = document.getElementById(b.dataset.target!)!.textContent!;
     const orig = b.textContent;

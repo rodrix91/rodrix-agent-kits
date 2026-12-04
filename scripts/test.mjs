@@ -109,6 +109,8 @@ for (const locale of ['', 'es/']) {
   ok(Boolean(languageLink && languageLink[1].includes(languageLink[2])), `language-switch accessible name contains visible EN/ES text: /${locale}`);
 }
 
+// IndexNow key file (public by design: it only proves site ownership for IndexNow pings)
+ok(existsSync('dist/4383a870fe3a4606a1a746bce09c3820.txt') && readFileSync('dist/4383a870fe3a4606a1a746bce09c3820.txt', 'utf8') === '4383a870fe3a4606a1a746bce09c3820', 'IndexNow key file served at site root');
 // secrets scan
 const secretRe = new RegExp(['gh' + 'o_[A-Za-z0-9]{20}', 'gh' + 'p_[A-Za-z0-9]{20}', 'sk' + '_live_', 'AK' + 'IA[0-9A-Z]{16}', '-----BEGIN [A-Z ]*PRIV' + 'ATE KEY'].join('|'));
 const { execSync } = await import('node:child_process');
@@ -152,7 +154,7 @@ for (const f of ['about/index.html', 'pricing/index.html', 'es/about/index.html'
 ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync('dist/llms-full.txt', 'utf8').includes('## Answers'), 'llms.txt has ## Answers; llms-full.txt unchanged');
 
 // guides (F-SEO-4)
-{ const guides = ['best-cursor-rules-claude-code-packs', 'agents-md-vs-claude-md-vs-cursor-rules', 'one-agents-md-for-claude-code-cursor-codex', 'where-to-put-cursor-rules-mdc', 'keep-coding-agents-away-from-env-files'];
+{ const guides = ['best-cursor-rules-claude-code-packs', 'agents-md-vs-claude-md-vs-cursor-rules', 'one-agents-md-for-claude-code-cursor-codex', 'where-to-put-cursor-rules-mdc', 'keep-coding-agents-away-from-env-files', 'claude-md-template', 'agents-md-example', 'cursor-rules-nextjs', 'cursor-rules-python', 'claude-code-hooks-examples'];
   const sm = readFileSync('dist/sitemap-0.xml', 'utf8'), llmsTxt = readFileSync('dist/llms.txt', 'utf8');
   ok(llmsTxt.includes('## Guides'), 'llms.txt has ## Guides');
   for (const g of guides) {
@@ -185,6 +187,16 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
       ok(kitsEs.size >= 2, `ES guide links >=2 ES kits (${kitsEs.size}): ${g}`);
     }
     ok(sm.includes(`/guides/${g}/`) && llmsTxt.includes(`/guides/${g}/`), `guide in sitemap + llms.txt: ${g}`);
+  }
+  // sprint 2: HowTo JSON-LD + visible steps + kit CTA + bundle upsell on new guides
+  for (const g of ['claude-md-template', 'agents-md-example', 'cursor-rules-nextjs', 'cursor-rules-python', 'claude-code-hooks-examples']) {
+    for (const f of [`dist/guides/${g}/index.html`, `dist/es/guides/${g}/index.html`]) {
+      if (!existsSync(f)) continue; const h = readFileSync(f, 'utf8');
+      const lds = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+      const ht = lds.find((x) => x['@type'] === 'HowTo');
+      ok(ht && ht.step?.length >= 2 && ht.step.every((s, i) => s['@type'] === 'HowToStep' && h.includes(`id="step-${i + 1}"`)), `HowTo JSON-LD matches visible steps: ${f}`);
+      ok(/data-testid="guide-cta"[\s\S]*?href="[^"]*\/kits\/[a-z0-9-]+\/"/.test(h) && h.includes('data-testid="bundle-offer"'), `guide CTA + bundle offer: ${f}`);
+    }
   }
   ok(/\/guides\/one-agents-md-for-claude-code-cursor-codex\//.test(readFileSync('dist/kits/one-source-of-truth/index.html', 'utf8')), 'kit page links to its guides');
   ok(/\/es\/guides\/one-agents-md-for-claude-code-cursor-codex\//.test(readFileSync('dist/es/kits/one-source-of-truth/index.html', 'utf8')), 'ES kit page links to ES guides');
@@ -302,6 +314,14 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     ok(/data-testid="trust-strip"/.test(h) && /14-day refund|Reembolso en 14 días/.test(h), `trust strip with refund promise: /${f}`);
     ok(!/★|"aggregateRating"|"@type":"Review"/.test(h), `no star ratings or review markup claimed: /${f}`);
   }
+  // sprint 2 CRO: price anchor + mobile sticky CTA on every paid kit, bundle upsell on free kits
+  for (const k of ['agent-config-hygiene-kit', 'code-review-agent-skill', 'n8n-lead-capture-flow', 'supabase-rls-security-rules', 'agent-handoff-kit']) for (const lp of ['', 'es/']) {
+    const f = `dist/${lp}kits/${k}/index.html`; if (!existsSync(f)) continue; const h = readFileSync(f, 'utf8');
+    ok(/data-testid="price-anchor"[^>]*>[^<]*\$29[^<]*\$58/.test(h) && h.includes(`href="#bundle-h-${lp ? 'es' : 'en'}"`) && h.includes(`id="bundle-h-${lp ? 'es' : 'en'}"`), `price anchor links to bundle offer: /${lp}kits/${k}/`);
+    const st = (h.match(/<div class="sticky-cta"[\s\S]*?<\/div>/) || [''])[0];
+    ok(/data-testid="sticky-cta"/.test(st) && /href="https:\/\/(whop\.com|rodrix91\.gumroad\.com)\//.test(st) && !/countdown|only \d+ left|quedan \d+/i.test(h), `sticky mobile CTA with real checkout, no fake urgency: /${lp}kits/${k}/`);
+  }
+  for (const k of ['claude-md-python-data', 'one-source-of-truth']) { const h = readFileSync(`dist/kits/${k}/index.html`, 'utf8'); ok(/data-testid="bundle-offer"/.test(h) && !/data-testid="sticky-cta"/.test(h), `free kit: bundle upsell, no sticky buy bar: /kits/${k}/`); }
   for (const f of ['index.html', 'es/index.html']) {
     const h = readFileSync('dist/' + f, 'utf8');
     ok(/data-testid="hero-lead-magnet"[^>]*>|href="#get-pack"[^>]*data-testid="hero-lead-magnet"/.test(h) && /data-testid="signup-gate"/.test(h) && /agent-secrets-safety-pack\/thanks\//.test(h), `home lead magnet: hero link + signup gate to free pack: /${f}`);
