@@ -1,6 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const bil = z.object({ en: z.string(), es: z.string() });
 const loc = z.object({ title: z.string(), summary: z.string(), inside: z.array(z.string()) });
 
 const kits = defineCollection({
@@ -23,6 +24,8 @@ const kits = defineCollection({
     added: z.coerce.date(),
     updated: z.coerce.date().optional(),
     compat: z.string().optional(), // FAQ: does it work with other agents?
+    // Product-page depth for paid kits: real file tree + before/after excerpts (all taken from the shipped files)
+    extras: z.object({ tree: bil, ba: z.object({ title: bil, beforeLabel: bil, afterLabel: bil, beforeNote: bil, afterNote: bil, before: z.string(), after: z.string() }) }).optional(),
   }),
 });
 

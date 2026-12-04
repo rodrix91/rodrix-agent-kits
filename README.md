@@ -55,6 +55,7 @@ For proposed fixes, new kits, and external contributions, see [CONTRIBUTING.md](
 | `npm test` | build + structure/SEO + secrets scan + link check + axe WCAG AA (dark & light) + functional checks |
 | `node scripts/serve.mjs` | serve `dist/` at http://localhost:4321/rodrix-agent-kits/ |
 | `node scripts/lighthouse.mjs` | Lighthouse (mobile + desktop) → `lighthouse/scores.json`; set `LH_PAGES=/` and `LH_FORM_FACTORS=mobile` for a single-page mobile smoke test |
+| `node scripts/journey-qa.mjs [baseUrl]` | buyer-journey QA on the live site (mobile + desktop, EN/ES): every paid CTA and checkout URL returns 200 and shows the expected price |
 | `node scripts/screenshots.mjs` | screenshots at 390/768/1440 → `screenshots/` |
 
 Headless checks use Playwright with system Chrome (`CHROME_PATH` to override). `npm test` also runs local static-server regression tests after the build and before the browser suite. These tests reject paths outside the exact `/rodrix-agent-kits/` base, encoded traversal, NUL/backslash paths, malformed URL encodings, and file/directory symlinks that resolve outside `dist/`. `scripts/serve.mjs` is a local preview/test server, **not** a public production server.

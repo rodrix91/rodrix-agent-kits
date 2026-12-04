@@ -321,6 +321,12 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     const st = (h.match(/<div class="sticky-cta"[\s\S]*?<\/div>/) || [''])[0];
     ok(/data-testid="sticky-cta"/.test(st) && /href="https:\/\/(whop\.com|rodrix91\.gumroad\.com)\//.test(st) && !/countdown|only \d+ left|quedan \d+/i.test(h), `sticky mobile CTA with real checkout, no fake urgency: /${lp}kits/${k}/`);
   }
+  for (const k of ['agent-config-hygiene-kit', 'supabase-rls-security-rules', 'code-review-agent-skill']) for (const lp of ['', 'es/']) {
+    const h = readFileSync(`dist/${lp}kits/${k}/index.html`, 'utf8');
+    ok(/data-testid="kit-extras"/.test(h) && (h.match(/<pre[^>]*tabindex="0"/g) || []).length >= 4, `paid kit page has file tree + before/after previews: ${lp}${k}`);
+    ok(['Can I get a refund?', 'What is the license?', 'Do I get updates?', 'Which languages is it in?'].every((q) => h.includes(q)) && h.includes('14 days of purchase'), `paid kit FAQ covers refund, license, updates, language (also in FAQPage JSON-LD): ${lp}${k}`);
+    ok(!/not in Kit Club yet|Checkout is not open yet|release-notes|security-audit/.test(h), `no stale claims on kit page: ${lp}${k}`);
+  }
   for (const k of ['claude-md-python-data', 'one-source-of-truth']) { const h = readFileSync(`dist/kits/${k}/index.html`, 'utf8'); ok(/data-testid="bundle-offer"/.test(h) && !/<div class="sticky-cta"/.test(h), `free kit: bundle upsell, no sticky buy bar: /kits/${k}/`); }
   for (const f of ['index.html', 'es/index.html']) {
     const h = readFileSync('dist/' + f, 'utf8');
@@ -548,6 +554,7 @@ for (const locale of ['', 'es/']) {
   `library preserves campaign parameters and anchor on initial load: ${locale || 'en'}`);
   await page.fill('#q', 'n8n');
   await page.locator('fieldset[data-group="tier"] button[data-v="free"]').click();
+  await page.waitForFunction(() => { const u = new URL(location.href); return u.searchParams.get('q') === 'n8n' && u.searchParams.get('tier') === 'free'; }, null, { timeout: 5000 }).catch(() => {});
   current = new URL(page.url());
   ok(current.hash === '#kits' && current.searchParams.get('utm_source') === 'newsletter'
       && current.searchParams.get('utm_campaign') === 'fall launch'
@@ -555,6 +562,8 @@ for (const locale of ['', 'es/']) {
       && current.searchParams.get('tier') === 'free',
   `library retains anchor and external query params after search and filter: ${locale || 'en'}`);
   await page.fill('#q', '');
+  // the library updates the URL on a debounce: wait for it instead of reading the URL immediately (was flaky)
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has('q'), null, { timeout: 5000 }).catch(() => {});
   current = new URL(page.url());
   ok(!current.searchParams.has('q') && current.searchParams.get('tier') === 'free'
       && current.hash === '#kits' && current.searchParams.get('utm_source') === 'newsletter',

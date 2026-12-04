@@ -102,4 +102,4 @@ export const NEWSLETTER = {
   emailField: 'email',
 };
 
-export const PRICES = { kitClubMonthly: 7, bundleMin: 9, bundleMax: 29 };
+export const PRICES = { kitClubMonthly: 7, bundleMin: 12, bundleMax: 29 };
