@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import KitCard from '../components/KitCard.astro';
 import Newsletter from '../components/Newsletter.astro';
+import BundleOffer from '../components/BundleOffer.astro';
 import { url } from '../lib/i18n';
-import { getKits } from '../lib/kits';
+import { getKits, buyUrl } from '../lib/kits';
 import { render, getEntry, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../lib/i18n';
 const { guide, lang = 'en' } = Astro.props as { guide: CollectionEntry<'guides'> | CollectionEntry<'guidesEs'>; lang?: Lang };
@@ -26,7 +27,12 @@ const ld = [
     { '@type': 'ListItem', position: 1, name: es ? 'Inicio' : 'Home', item: origin + url('/', lang) },
     { '@type': 'ListItem', position: 2, name: es ? 'Guías' : 'Guides', item: origin + url('/guides/', lang) },
     { '@type': 'ListItem', position: 3, name: g.title, item: pageUrl }] },
+  ...(g.howto ? [{ '@context': 'https://schema.org', '@type': 'HowTo', name: g.howto.name, inLanguage: lang, step: g.howto.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.name, text: st.text, url: `${pageUrl}#step-${i + 1}` })) }] : []),
 ];
+// Primary CTA: first kit of the guide (paid kit -> buy, free kit -> get it free)
+const lead = kits[0];
+const leadPaid = lead.data.tier === 'paid' && !!buyUrl(lead);
+const leadTitle = lead.data[lang].title.split(':')[0];
 ---
 <Base title={g.title} description={g.description} lang={lang} path={`/guides/${guide.id}/`} jsonLd={ld} type="article" enOnly={!paired}>
   <div class="wrap">
@@ -34,13 +40,19 @@ const ld = [
     <article style="max-width:46rem">
       <h1>{g.title}</h1>
       <p class="answer" data-answer style="font-size:var(--t-md)"><strong>{es ? 'Respuesta corta:' : 'Short answer:'}</strong> {g.answer}</p>
+      <aside class="card guide-cta" data-testid="guide-cta" style="margin:1.2rem 0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between">
+        <span style="font-size:var(--t-sm)">{leadPaid ? (es ? `¿Sin tiempo? ${leadTitle}, listo para copiar: $${lead.data.price} pago único.` : `Short on time? ${leadTitle}, ready to copy: $${lead.data.price} one-time.`) : (es ? `Plantilla lista para copiar: ${leadTitle} (gratis, MIT).` : `Copy-ready template: ${leadTitle} (free, MIT).`)}</span>
+        <a class="btn btn-primary btn-sm" href={url(`/kits/${lead.id}/`, lang)}>{leadPaid ? (es ? 'Ver el kit' : 'See the kit') : (es ? 'Copiar gratis' : 'Copy it free')} →</a>
+      </aside>
       <div class="prose"><Content /></div>
+      {g.howto && <section aria-labelledby="howto-h"><h2 id="howto-h" style="font-size:var(--t-lg);margin-top:2.5rem">{g.howto.name}</h2><ol class="prose">{g.howto.steps.map((st, i) => <li id={`step-${i + 1}`}><strong>{st.name}.</strong> {st.text}</li>)}</ol></section>}
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem" id="faq-h">{es ? 'Preguntas frecuentes' : 'FAQ'}</h2>
       <dl class="faq">{g.faq.map((f) => <><dt style="font-weight:600;margin-top:1rem">{f.q}</dt><dd style="margin:.25rem 0 0">{f.a}</dd></>)}</dl>
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{es ? 'Fuentes' : 'Sources'}</h2>
       <ul class="prose">{g.sources.map((s) => <li><a href={s} rel="noopener">{s}</a></li>)}</ul>
       <p class="muted" style="font-size:var(--t-sm)">{es ? 'Verificado contra la documentación oficial de arriba el ' : 'Checked against the official docs above on '}<time datetime={date}>{date}</time>.</p>
     </article>
+    <BundleOffer lang={lang} compact />
     <section class="section" aria-labelledby="kits-h" style="padding-bottom:0"><h2 id="kits-h">{es ? 'Kits listos para usar' : 'Ready-made kits'}</h2><div class="grid grid-3">{kits.map((k) => <KitCard kit={k} lang={lang} />)}</div></section>
   </div>
   <Newsletter lang={lang} />

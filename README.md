@@ -1,8 +1,40 @@
-# Rodrix Agent Kits
+# Rodrix Agent Kits: Cursor rules, CLAUDE.md, AGENTS.md and agent skills you can copy
 
-Free, bilingual (EN/ES) library of tested AI agent kits — Cursor rules, `CLAUDE.md`, `AGENTS.md`, Agent Skills and n8n flows — with paid bundles ($9–29) and a $7/mo Kit Club via Gumroad.
+Free, bilingual (EN/ES) library of **tested** files for AI coding agents (Cursor, Claude Code, Codex): Cursor rules (`.mdc`), `CLAUDE.md` templates, `AGENTS.md` examples, Agent Skills and n8n flows. Each kit is checked against the official docs and shows its last-updated date.
 
-Live: https://rodrix91.github.io/rodrix-agent-kits/
+**Live site:** https://rodrix91.github.io/rodrix-agent-kits/ · **Español:** https://rodrix91.github.io/rodrix-agent-kits/es/
+
+## Free kits (MIT, copy and go)
+
+| Kit | Tool | File |
+|---|---|---|
+| [One source of truth: AGENTS.md for every agent](https://rodrix91.github.io/rodrix-agent-kits/kits/one-source-of-truth/) | Codex / any agent | `AGENTS.md` |
+| [AGENTS.md for a TypeScript monorepo](https://rodrix91.github.io/rodrix-agent-kits/kits/agents-md-typescript-monorepo/) | Codex / any agent | `AGENTS.md` |
+| [CLAUDE.md for Python data projects](https://rodrix91.github.io/rodrix-agent-kits/kits/claude-md-python-data/) | Claude Code | `CLAUDE.md` |
+| [CLAUDE.md para web apps (en español)](https://rodrix91.github.io/rodrix-agent-kits/es/kits/claude-md-webapp-es/) | Claude Code | `CLAUDE.md` |
+| [Next.js + Supabase Cursor rules](https://rodrix91.github.io/rodrix-agent-kits/kits/nextjs-supabase-cursor-rules/) | Cursor | `.cursor/rules/*.mdc` |
+| [Godot 4 GDScript rules](https://rodrix91.github.io/rodrix-agent-kits/kits/godot-4-gdscript-rules/) | Cursor | `.cursor/rules/*.mdc` |
+| [Agent secrets & safety pack](https://rodrix91.github.io/rodrix-agent-kits/kits/agent-secrets-safety-pack/) | Claude Code / Cursor / Codex | hooks + deny rules (free, via newsletter signup) |
+
+## Guides (EN + ES)
+
+- [CLAUDE.md template (copy-paste)](https://rodrix91.github.io/rodrix-agent-kits/guides/claude-md-template/) · [Plantilla CLAUDE.md en español](https://rodrix91.github.io/rodrix-agent-kits/es/guides/claude-md-template/)
+- [AGENTS.md example](https://rodrix91.github.io/rodrix-agent-kits/guides/agents-md-example/)
+- [Cursor rules for Next.js 16](https://rodrix91.github.io/rodrix-agent-kits/guides/cursor-rules-nextjs/) · [Cursor rules for Python (uv, ruff, pytest)](https://rodrix91.github.io/rodrix-agent-kits/guides/cursor-rules-python/)
+- [Claude Code hooks examples](https://rodrix91.github.io/rodrix-agent-kits/guides/claude-code-hooks-examples/)
+- [AGENTS.md vs CLAUDE.md vs Cursor rules](https://rodrix91.github.io/rodrix-agent-kits/guides/agents-md-vs-claude-md-vs-cursor-rules/) · [Where to put .mdc files](https://rodrix91.github.io/rodrix-agent-kits/guides/where-to-put-cursor-rules-mdc/) · [Keep agents away from .env](https://rodrix91.github.io/rodrix-agent-kits/guides/keep-coding-agents-away-from-env-files/)
+
+## Paid kits (optional, one-time)
+
+Paid kits show a usable preview on the site before you buy. The [All-Access Bundle](https://rodrix91.github.io/rodrix-agent-kits/pricing/) has all 4 paid kits for $29 ($58 separately); Kit Club is $7/mo. 14-day refund. See [pricing](https://rodrix91.github.io/rodrix-agent-kits/pricing/).
+
+## Contributing
+
+Issues and PRs with new kits or fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Developer notes
 
 ## Stack
 - **Astro 7.4.4** static output, content collections (`src/content/kits/*.md`), zero client framework.

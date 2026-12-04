@@ -30,16 +30,14 @@ const guideSchema = z.object({
     title: z.string(), description: z.string(), answer: z.string(),
     kits: z.array(z.string()).min(2), updated: z.coerce.date(), sources: z.array(z.string().url()).min(1),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).min(1),
+    // optional HowTo steps (schema.org HowTo JSON-LD + visible numbered list)
+    howto: z.object({ name: z.string(), steps: z.array(z.object({ name: z.string(), text: z.string() })).min(2) }).optional(),
   });
 // Spanish mirrors of /guides/: same slug, served at /es/guides/<slug>/ (hreflang pairs).
 const guidesEs = defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/guides-es' }), schema: guideSchema });
 const guides = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/guides' }),
-  schema: z.object({
-    title: z.string(), description: z.string(), answer: z.string(),
-    kits: z.array(z.string()).min(2), updated: z.coerce.date(), sources: z.array(z.string().url()).min(1),
-    faq: z.array(z.object({ q: z.string(), a: z.string() })).min(1),
-  }),
+  schema: guideSchema,
 });
 
 export const collections = { kits, guides, guidesEs };
