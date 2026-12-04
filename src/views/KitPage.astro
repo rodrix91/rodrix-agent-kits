@@ -10,7 +10,7 @@ import BundleOffer from '../components/BundleOffer.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, asset, type Lang } from '../lib/i18n';
 import { getKits, kitFile, buyUrl, bundlePending, checkoutPending, whopOnly, signupGated, SOON, type Kit } from '../lib/kits';
-import { GUMROAD, WHOP, BUNDLE } from '../config';
+import { GUMROAD, WHOP, BUNDLE, BRAND } from '../config';
 import { render, getCollection } from 'astro:content';
 const { lang, kit } = Astro.props as { lang: Lang; kit: Kit };
 const s = t[lang], K = s.kit, d = kit.data, L = d[lang];
@@ -55,6 +55,12 @@ const faq = [
   [`Where do I put this ${d.tool} file?`, `Save it as ${d.installPath} in your project root and restart/reload ${d.tool}.`],
   ['Is this kit free?', viaWhop ? `The ${fname} template preview is free. The full kit is a $${d.price} one-time purchase through Whop's secure checkout, delivered as a download in your Whop member area. It is also included in Kit Club on Whop ($7/month) and in the All-Access Bundle.` : d.tier === 'free' ? (gated ? 'Yes, MIT-licensed. It is delivered after a free newsletter signup; the download opens right after you subscribe.' : 'Yes, MIT-licensed.') : pending ? `The ${fname} template preview is free. The full kit is a $${d.price} one-time purchase on Gumroad; checkout is not open yet, and it is not included in Kit Club yet.` : soon ? `The ${fname} template is free. The full kit is coming to ${bundleName} ($${d.price}) and Kit Club; it is not included in them yet.` : `The preview is free; the full kit is part of ${bundleName} for $${d.price}.`],
   ['Does it work with other agents?', d.compat ?? compatDefault[d.tool]],
+  ...(d.tier === 'paid' ? [
+    ['Can I get a refund?', `Yes. Email ${BRAND.email} within 14 days of purchase for a full refund.`],
+    ['What is the license?', 'Use the files in unlimited personal and commercial projects, including client work, and modify them. Share them inside one team of up to 5 people. Do not resell or redistribute them as a standalone product, template pack or free download. The full text is in the Terms and in the LICENSE.md inside the download.'],
+    ['Do I get updates?', `Yes. Minor updates are free: re-download from your ${viaWhop ? 'Whop member area' : 'Gumroad library'}. Changes are listed in the changelog.`],
+    ['Which languages is it in?', kit.id === 'agent-config-hygiene-kit' ? 'Both. The kit has an en/ and an es/ folder with the same 8 files.' : ['supabase-rls-security-rules', 'code-review-agent-skill', 'n8n-lead-capture-flow'].includes(kit.id) ? 'The rules, skills and workflows are written in English; the README also has a Spanish section. This site is available in English and Spanish.' : 'The kit files are written in English. This site is available in English and Spanish.'],
+  ] : []),
 ];
 const graph = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'SoftwareSourceCode', name: L.title, description: L.summary, programmingLanguage: d.file.endsWith('.json') ? 'JSON' : 'Markdown', codeRepository: 'https://github.com/rodrix91/rodrix-agent-kits', license: 'https://opensource.org/licenses/MIT', url: pageUrl,
@@ -84,6 +90,15 @@ const date = d.added.toISOString().slice(0, 10);
         <div class="prose" lang="en"><Content /></div>
         <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{K.inside}</h2>
         <ul class="check">{inside.map((i) => <li>{i}</li>)}</ul>
+        {d.extras && <section aria-labelledby="extras-h" data-testid="kit-extras">
+          <h2 id="extras-h" style="font-size:var(--t-lg);margin-top:2.5rem">{es ? 'Qué trae el archivo descargable' : 'What the download looks like'}</h2>
+          <div class="code"><div class="code-head"><span>{es ? 'Árbol de archivos del kit' : 'Kit file tree'}</span></div><pre tabindex="0" aria-label={es ? 'Árbol de archivos del kit' : 'Kit file tree'}><code>{d.extras.tree[lang]}</code></pre></div>
+          <h2 style="font-size:var(--t-lg);margin-top:2rem">{d.extras.ba.title[lang]}</h2>
+          <div class="code"><div class="code-head"><span>{d.extras.ba.beforeLabel[lang]}</span></div><pre tabindex="0" aria-label={d.extras.ba.beforeLabel[lang]}><code>{d.extras.ba.before}</code></pre></div>
+          <p class="muted" style="font-size:var(--t-sm)">{d.extras.ba.beforeNote[lang]}</p>
+          <div class="code"><div class="code-head"><span>{d.extras.ba.afterLabel[lang]}</span></div><pre tabindex="0" aria-label={d.extras.ba.afterLabel[lang]}><code>{d.extras.ba.after}</code></pre></div>
+          <p class="muted" style="font-size:var(--t-sm)">{d.extras.ba.afterNote[lang]}</p>
+        </section>}
         {gated ? <><SignupGate lang={lang} kitId={kit.id} title={L.title} /><ProUpsell lang={lang} /></> : <>
         <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{K.file}</h2>
         <div class="code">

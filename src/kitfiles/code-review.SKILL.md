@@ -40,4 +40,4 @@ description: Review a diff or pull request for correctness, security, and mainta
 - Never rewrite the whole file. Suggest the smallest change.
 - Praise one thing that is genuinely good, briefly.
 
-<!-- Agent Skills Pack also includes: test-writer, refactor-planner, bug-triage, release-notes, and security-audit skills. -->
+<!-- Agent Skills Pack also includes: test-writer, refactor-planner, docs-writer, pr-description, and bug-triage skills. -->
