@@ -1,0 +1,12 @@
+---
+// Risk-reversal facts only (no testimonials, no invented numbers). Growth 2026-12-03.
+import type { Lang } from '../lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const items = es
+  ? ['Reembolso en 14 días', 'Vista previa de cada archivo antes de pagar', 'Inglés y español', 'Revisado contra la documentación oficial', 'Pago seguro con Gumroad o Whop']
+  : ['14-day refund', 'Preview every file before you pay', 'English + Spanish', 'Checked against official docs', 'Secure checkout via Gumroad or Whop'];
+---
+<ul class="trust-strip" data-testid="trust-strip" aria-label={es ? 'Garantías' : 'Guarantees'} style="display:flex;flex-wrap:wrap;gap:.4rem 1rem;list-style:none;padding:0;margin:1rem 0 0;font-size:var(--t-xs);font-family:var(--mono)">
+  {items.map((i) => <li>✓ {i}</li>)}
+</ul>

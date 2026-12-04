@@ -4,5 +4,7 @@ const { href, label, lang, primary = true } = Astro.props as { href: string; lab
 const s = t[lang];
 ---
 {href
-  ? <a class={`btn ${primary ? 'btn-primary' : ''} gumroad-button`} href={href} data-gumroad-overlay-checkout="true" rel="noopener">{label}</a>
+  ? (href.includes('gumroad.com')
+    ? <a class={`btn ${primary ? 'btn-primary' : ''} gumroad-button`} href={href} data-gumroad-overlay-checkout="true" rel="noopener">{label}</a>
+    : <a class={`btn ${primary ? 'btn-primary' : ''}`} href={href} rel="noopener" data-checkout="whop">{label}</a>)
   : <a class={`btn ${primary ? 'btn-primary' : ''}`} href={url('/#newsletter', lang)} aria-disabled="true" title="Checkout not live yet">{s.cta.soon}</a>}

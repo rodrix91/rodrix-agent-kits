@@ -41,7 +41,22 @@ export const GUMROAD = {
  * same price as PRICES.kitClubMonthly (checked read-only on whop.com 2026-11-09). Gumroad stays primary.
  * Empty = no Whop link rendered.
  */
-export const WHOP = { kitClub: 'https://whop.com/checkout/plan_wl0RBfMmENiah' };
+export const WHOP = {
+  kitClub: 'https://whop.com/checkout/plan_wl0RBfMmENiah',
+  /**
+   * One-time Whop checkouts keyed by kit `product` (Steve, growth 2026-12-03). Used only when the Gumroad
+   * value is empty, so a paid kit can sell before its Gumroad listing exists. Files are delivered in the
+   * product's members-only Whop area. The Whop Kit Club also includes these kits.
+   */
+  products: {
+    'agent-config-hygiene-kit': 'https://whop.com/checkout/plan_JxbjqvhHbh7dt', // prod_npwoYeEr3oOtA, $12 one-time
+  } as Record<string, string>,
+  /** All-Access Bundle: every paid kit, one-time (prod_fSupRJMVw1qte). Empty = bundle offer hidden. */
+  bundle: 'https://whop.com/checkout/plan_ocKnXkBrV1qus',
+};
+
+/** All-Access Bundle price and the honest anchor: sum of the 4 paid kits bought separately (19 + 12 + 15 + 12). */
+export const BUNDLE = { price: 29, separately: 58 };
 
 /**
  * Free kits delivered after a newsletter signup (F-W45-3). The kit page shows the Buttondown form

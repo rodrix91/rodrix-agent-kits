@@ -3,8 +3,10 @@ import Base from '../layouts/Base.astro';
 import BuyButton from '../components/BuyButton.astro';
 import Newsletter from '../components/Newsletter.astro';
 import WhopLink from '../components/WhopLink.astro';
+import BundleOffer from '../components/BundleOffer.astro';
+import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, type Lang } from '../lib/i18n';
-import { GUMROAD, PRICES , BRAND } from '../config';
+import { GUMROAD, PRICES , BRAND, WHOP, BUNDLE } from '../config';
 const { lang } = Astro.props as { lang: Lang };
 const s = t[lang]; const es = lang === 'es';
 const plans = [
@@ -17,6 +19,7 @@ const faq = es ? [
   ['¿Qué es Kit Club?', 'Una membresía de $7/mes con acceso a todos los bundles de pago y sus actualizaciones. Se cobra a través de Gumroad, o de Whop si lo prefieres.'],
   ['¿Puedo cancelar?', 'Sí, en cualquier momento desde tu cuenta de Gumroad. Mantienes acceso hasta el final del periodo pagado.'],
   ['¿Con qué herramientas funcionan?', 'Cursor, Claude Code, Codex y cualquier agente que lea AGENTS.md, además de n8n. Cada kit indica la ruta de instalación exacta.'],
+  ['¿Hay una opción de pago único con todo?', `Sí: el All-Access Bundle trae los 4 kits de pago (Full-stack Pro, Agent Skills Pack, n8n Automation Pack y el kit de higiene de configuración) por $${BUNDLE.price} en un solo pago, en vez de $${BUNDLE.separately} por separado. Se paga en Whop y la descarga aparece en tu área de miembro. Kit Club ($7/mes) suma los kits nuevos cada mes.`],
   ['¿Reembolsos?', `Si un kit de pago no te sirve, escríbenos a ${BRAND.email} dentro de 14 días y te devolvemos el dinero.`],
   ['¿Problemas con una compra en Gumroad?', `Escríbenos a ${BRAND.email} con el correo que usaste en Gumroad y te ayudamos.`],
   ['¿Cómo pago?', 'Con tarjeta o PayPal en el checkout seguro de Gumroad. Nunca vemos los datos de tu tarjeta.'],
@@ -25,6 +28,7 @@ const faq = es ? [
   ['What is Kit Club?', 'A $7/month membership that unlocks every paid bundle and its updates. Billed through Gumroad, or Whop if you prefer.'],
   ['Can I cancel?', 'Anytime, from your Gumroad account. You keep access until the end of the paid period.'],
   ['Which tools do kits work with?', 'Cursor, Claude Code, Codex and any agent that reads AGENTS.md, plus n8n. Every kit lists its exact install path.'],
+  ['Is there a one-time option with everything?', `Yes: the All-Access Bundle includes all 4 paid kits (Full-stack Pro, Agent Skills Pack, n8n Automation Pack and the Agent config hygiene kit) for $${BUNDLE.price} once, instead of $${BUNDLE.separately} separately. Checkout is on Whop and the downloads appear in your member area. Kit Club ($7/month) adds new kits every month.`],
   ['Refunds?', `If a paid kit does not help you, email ${BRAND.email} within 14 days for a full refund.`],
   ['Problem with a Gumroad purchase?', `Email ${BRAND.email} with the address you used on Gumroad and we will help.`],
   ['How do I pay?', 'Card or PayPal through Gumroad\'s secure checkout. We never see your card details.'],
@@ -41,6 +45,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
       <h1>{es ? 'Gratis para empezar. Barato para escalar.' : 'Free to start. Cheap to scale.'}</h1>
       <p style="margin:0 auto">{es ? 'Sin planes confusos. Usa la biblioteca gratis; paga solo si quieres los bundles profundos.' : 'No confusing tiers. Use the library free; pay only for the deep bundles.'}</p>
       {GUMROAD.kitClub && <div class="head-cta" data-testid="pricing-top-cta"><BuyButton href={GUMROAD.kitClub} label={`${s.cta.club} · $${PRICES.kitClubMonthly}${es ? '/mes' : '/mo'}`} lang={lang} /><WhopLink lang={lang} /></div>}
+      <div style="display:flex;justify-content:center"><TrustStrip lang={lang} /></div>
     </header>
     <div class="plans">
       {plans.map((p) => (
@@ -53,6 +58,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
         </div>
       ))}
     </div>
+    <BundleOffer lang={lang} />
     <section class="section" aria-labelledby="faq-h">
       <h2 id="faq-h">FAQ</h2>
       <div class="faq">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a.includes(BRAND.email) ? <>{a.split(BRAND.email)[0]}<a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>{a.split(BRAND.email)[1]}</> : a}</p></details>)}</div>
