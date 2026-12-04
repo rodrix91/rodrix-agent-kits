@@ -1,0 +1,53 @@
+---
+description: Python conventions, exact commands, data-safety rules and definition of done
+globs: **/*.py, pyproject.toml, tests/**
+alwaysApply: false
+---
+# Python rules
+
+Save as `.cursor/rules/python.mdc`. Replace the commands with the ones your project really uses; an agent
+that runs a command that does not exist wastes a turn and may "fix" the wrong thing.
+
+## Commands (use exactly these)
+- Install / sync: `uv sync` (use uv; never `pip install` into the project)
+- Run anything: `uv run <command>`
+- Tests: `uv run pytest -q` (single test: `uv run pytest -q path/to/test_file.py::test_name`)
+- Lint + autofix: `uv run ruff check . --fix`
+- Format: `uv run ruff format .`
+- Types: `uv run mypy src`
+- Add a dependency: `uv add <package>` (dev: `uv add --dev <package>`)
+
+## Layout
+- Importable code lives in `src/<package>/`. Tests mirror it in `tests/`.
+- Scripts and notebooks import from `src/`; do not copy logic into notebooks.
+- Configuration comes from environment variables or a config file read at startup, never from absolute paths.
+
+## Code style
+- Type hints on every public function and method. Prefer `X | None` over `Optional[X]`.
+- Docstring one-liner on public functions: what it returns, units for numbers, timezone for datetimes.
+- Small functions with explicit inputs; no hidden global state; no mutable default arguments.
+- Raise specific exceptions with a message that says what to fix. Never `except Exception: pass`.
+- Use `pathlib.Path`, f-strings, `logging` (not `print`) in library code.
+- Dates: store and compute in UTC; convert at the edges.
+
+## Tests
+- A bug fix starts with a failing test that reproduces it.
+- Tests are deterministic: fixed random seeds, no network, no wall-clock dependence (inject the clock).
+- Use `tmp_path` for files, `monkeypatch` for environment variables. Do not write into the repo during tests.
+- Never delete, skip or loosen a failing test to get green. If the test is wrong, say why before changing it.
+
+## Data and ML projects
+- Treat `data/raw/` as read-only. Write derived data to `data/processed/` and keep the code that produced it.
+- Fit scalers, encoders and imputers on the training split only, then apply to validation and test.
+- Set and log the random seed; report a simple baseline next to every model metric.
+- Never print or commit rows that contain personal data.
+
+## Never
+- Never read `.env` or print credentials. Ask the user for the value name instead.
+- Never run `git push --force` or `rm -rf` outside `.venv`, `build`, `dist` or `__pycache__`.
+- Never add a dependency without saying why and what it replaces.
+- Never silence warnings or type errors globally; fix the cause or add a narrow, commented ignore.
+
+## Done means
+- `uv run pytest -q`, `uv run ruff check .` and `uv run mypy src` all pass.
+- Paste the last lines of each command's output in your final message. If you could not run one, say so.

@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { url, asset, type Lang } from '../lib/i18n';
 import { serializeJsonLd } from '../lib/jsonld';
-import { BRAND, GUMROAD, GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, goatcounterPixel } from '../config';
+import { BRAND, GUMROAD, GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, goatcounterPixel, ANALYTICS } from '../config';
 interface Props { title: string; description: string; lang: Lang; path: string; og?: string; jsonLd?: object[]; noindex?: boolean; type?: string; gumroad?: boolean; enOnly?: boolean }
 const { title, description, lang, path, og = '/og/default.png', jsonLd = [], noindex = false, type = 'website', gumroad = false, enOnly = false } = Astro.props;
 const site = Astro.site!.origin;
@@ -15,6 +15,7 @@ const fullTitle = path === '/' ? title : `${title} — ${BRAND.name}`;
 const org = { '@context': 'https://schema.org', '@type': 'Organization', name: BRAND.name, url: site + url('/', 'en'), logo: site + asset('/favicon.svg'), sameAs: [BRAND.x, BRAND.github], email: BRAND.email, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: BRAND.email, availableLanguage: ['English', 'Spanish'] } };
 const ld = [org, ...jsonLd];
 const pixel = goatcounterPixel(url(path, lang));
+const beaconEndpoint = ANALYTICS.endpoint;
 ---
 <!doctype html>
 <html lang={lang} data-theme="dark">
@@ -49,6 +50,26 @@ const pixel = goatcounterPixel(url(path, lang));
   <meta name="twitter:image" content={ogUrl} />
   <script is:inline>(function(){try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}})()</script>
   {ld.map((o) => <script type="application/ld+json" set:html={serializeJsonLd(o)} />)}
+  {beaconEndpoint && <script is:inline define:vars={{ beaconEndpoint }}>(function(){try{
+    // First-party, cookie-less measurement: path + referrer domain + CTA/checkout clicks. See /privacy/.
+    var n=navigator;if(n.webdriver||n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl)return;
+    var send=function(o){try{fetch(beaconEndpoint,{method:'POST',body:JSON.stringify(o),mode:'no-cors',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(function(){})}catch(e){}};
+    var ref='direct';try{if(document.referrer){var h=new URL(document.referrer).hostname;ref=h===location.hostname?'internal':h}}catch(e){}
+    send({e:'pv',p:location.pathname,r:ref});
+    var clean=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)};
+    document.addEventListener('click',function(ev){try{
+      var el=ev.target&&ev.target.closest&&ev.target.closest('a[href],button.copy');if(!el)return;
+      var sticky=el.closest('[data-testid="sticky-cta"]')?'-sticky':'',t,e='cta';
+      if(el.tagName==='BUTTON'){t='copy'}
+      else{var u=new URL(el.href,location.href),host=u.hostname;
+        if(/(^|\.)whop\.com$/.test(host)&&/checkout/.test(u.pathname)||el.hasAttribute('data-checkout')){e='checkout';t=clean(el.getAttribute('data-checkout')||'whop')+sticky}
+        else if(/(^|\.)gumroad\.com$/.test(host)){e='checkout';t='gumroad-'+clean(u.pathname.split('/').pop())+sticky}
+        else if(el.hasAttribute('download')){t='download'}
+        else if(el.getAttribute('href')==='#get-pack'){t='lead-magnet'}
+        else return}
+      send({e:e,p:location.pathname,t:t})}catch(x){}},true);
+    document.addEventListener('submit',function(ev){try{var f=ev.target;if(f&&/buttondown\.com/.test(f.action||''))send({e:'cta',p:location.pathname,t:'signup'})}catch(x){}},true);
+  }catch(e){}})()</script>}
   {gumroad && GUMROAD.overlay && <script is:inline src="https://gumroad.com/js/gumroad.js" defer></script>}
 </head>
 <body>

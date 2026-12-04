@@ -2,7 +2,7 @@
 title: "CLAUDE.md template for Claude Code (copy-paste example, 2026)"
 description: "A short, working CLAUDE.md template with commands, conventions and must-never rules, plus where the file goes, how imports work and what to move into hooks. Checked against the Claude Code docs on 2026-12-03."
 answer: "Put CLAUDE.md in your repo root (or .claude/CLAUDE.md) and keep it under about 200 lines: project summary, exact build and test commands, conventions, and a short Never list. Run /init for a first draft, import shared rules with @AGENTS.md, and move must-never rules into hooks or permissions, because CLAUDE.md is context, not enforcement."
-kits: [agent-config-hygiene-kit, claude-md-python-data, claude-md-webapp-es, one-source-of-truth]
+kits: [agent-config-hygiene-kit, claude-md-python-data, claude-md-webapp-es, one-source-of-truth, agent-setup-audit-checklist]
 updated: "2026-12-03"
 sources:
   - https://code.claude.com/docs/en/memory

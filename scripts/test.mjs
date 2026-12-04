@@ -321,7 +321,7 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     const st = (h.match(/<div class="sticky-cta"[\s\S]*?<\/div>/) || [''])[0];
     ok(/data-testid="sticky-cta"/.test(st) && /href="https:\/\/(whop\.com|rodrix91\.gumroad\.com)\//.test(st) && !/countdown|only \d+ left|quedan \d+/i.test(h), `sticky mobile CTA with real checkout, no fake urgency: /${lp}kits/${k}/`);
   }
-  for (const k of ['claude-md-python-data', 'one-source-of-truth']) { const h = readFileSync(`dist/kits/${k}/index.html`, 'utf8'); ok(/data-testid="bundle-offer"/.test(h) && !/data-testid="sticky-cta"/.test(h), `free kit: bundle upsell, no sticky buy bar: /kits/${k}/`); }
+  for (const k of ['claude-md-python-data', 'one-source-of-truth']) { const h = readFileSync(`dist/kits/${k}/index.html`, 'utf8'); ok(/data-testid="bundle-offer"/.test(h) && !/<div class="sticky-cta"/.test(h), `free kit: bundle upsell, no sticky buy bar: /kits/${k}/`); }
   for (const f of ['index.html', 'es/index.html']) {
     const h = readFileSync('dist/' + f, 'utf8');
     ok(/data-testid="hero-lead-magnet"[^>]*>|href="#get-pack"[^>]*data-testid="hero-lead-magnet"/.test(h) && /data-testid="signup-gate"/.test(h) && /agent-secrets-safety-pack\/thanks\//.test(h), `home lead magnet: hero link + signup gate to free pack: /${f}`);
@@ -388,6 +388,40 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
 }
 { const pv = readFileSync('dist/privacy/index.html', 'utf8'), pvEs = readFileSync('dist/es/privacy/index.html', 'utf8');
   ok(/GoatCounter/.test(pv) && !/no third-party analytics/.test(pv) && /GoatCounter/.test(pvEs) && !/ni analítica de terceros/.test(pvEs), 'privacy discloses GoatCounter page-view counting (EN/ES)'); }
+
+// sprint 3: first-party beacon (static checks)
+{ const cfg = readFileSync('src/config.ts', 'utf8'); const EP = (cfg.match(/ANALYTICS = \{ endpoint: '([^']+)'/) || [])[1];
+  ok(/^https:\/\/rodrix-kits-hooks\.comercio-global\.workers\.dev\/m$/.test(EP || ''), 'beacon endpoint is the first-party Worker /m');
+  for (const f of ['index.html', 'es/index.html', 'kits/agent-config-hygiene-kit/index.html', 'es/guides/claude-md-template/index.html', 'pricing/index.html', 'privacy/index.html']) {
+    const h = readFileSync('dist/' + f, 'utf8');
+    const sc = h.match(/<script>[\s\S]*?<\/script>/g)?.filter((x) => x.includes(EP)) || [];
+    ok(sc.length === 1, `beacon script once: /${f}`);
+    const t = sc[0] || '';
+    ok(/doNotTrack/.test(t) && /globalPrivacyControl/.test(t) && /webdriver/.test(t) && /credentials:'omit'/.test(t) && !/document\.cookie|localStorage|sessionStorage|navigator\.userAgent|innerWidth|screen\./.test(t), `beacon honours DNT/GPC/webdriver, omits credentials, reads no cookie/storage/fingerprint: /${f}`);
+    ok(!/email|\.value/.test(t.replace(/buttondown/g, '')), `beacon never reads form values: /${f}`);
+  }
+  const pvE = readFileSync('dist/privacy/index.html', 'utf8'), pvS = readFileSync('dist/es/privacy/index.html', 'utf8');
+  ok(/First-party visit and click counter/.test(pvE) && /do not store your IP address/.test(pvE) && /Do Not Track/.test(pvE) && /90 days/.test(pvE), 'privacy (EN) documents the first-party counter');
+  ok(/Contador propio de visitas y clics/.test(pvS) && /No guardamos tu IP/.test(pvS) && /Do Not Track/.test(pvS) && /90 días/.test(pvS), 'privacy (ES) documents the first-party counter');
+}
+
+// sprint 3: two new free kits (one open, one newsletter lead magnet) linked from guides
+{ for (const lp of ['', 'es/']) {
+    const h = readFileSync(`dist/${lp}kits/python-cursor-rules/index.html`, 'utf8');
+    ok(/id="kit-src"/.test(h) && /uv run pytest -q/.test(h) && /href="[^"]*\/files\/python\.mdc"/.test(h) && !/data-testid="signup-gate"/.test(h), `python-cursor-rules: open free kit with copy + download: /${lp}`);
+    const g = readFileSync(`dist/${lp}kits/agent-setup-audit-checklist/index.html`, 'utf8');
+    ok(/data-testid="signup-gate"/.test(g) && g.includes(`data-next="/rodrix-agent-kits/${lp}kits/agent-setup-audit-checklist/thanks/"`), `audit checklist: newsletter-gated lead magnet: /${lp}`);
+    const th = readFileSync(`dist/${lp}kits/agent-setup-audit-checklist/thanks/index.html`, 'utf8');
+    ok(/noindex/.test(th) && /Section B|## B\./.test(th) && /href="[^"]*\/files\/agent-setup-audit\.md"/.test(th) && /data-testid="bundle-offer"/.test(th), `audit checklist thanks page: file + bundle offer + noindex: /${lp}`);
+  }
+  const py = readFileSync('src/kitfiles/python.mdc', 'utf8'); const fm = py.match(/^---\n([\s\S]*?)\n---\n/);
+  ok(fm && /^description: .+$/m.test(fm[1]) && /^globs: .+$/m.test(fm[1]) && /^alwaysApply: false$/m.test(fm[1]), 'python.mdc frontmatter valid (description, globs, alwaysApply)');
+  const au = readFileSync('src/kitfiles/agent-setup-audit.md', 'utf8');
+  ok((au.match(/^\d+\. \*\*/gm) || []).length === 20 && /Score \/ Resultado/.test(au), 'audit checklist has exactly 20 numbered checks and a scoring section');
+  ok(/kits\/python-cursor-rules\//.test(readFileSync('dist/guides/cursor-rules-python/index.html', 'utf8')) && /kits\/agent-setup-audit-checklist\//.test(readFileSync('dist/guides/claude-code-hooks-examples/index.html', 'utf8')), 'guides link the new kits');
+  const sm = readFileSync('dist/sitemap-0.xml', 'utf8'), llm = readFileSync('dist/llms.txt', 'utf8');
+  ok(sm.includes('/kits/python-cursor-rules/') && sm.includes('/kits/agent-setup-audit-checklist/') && llm.includes('/kits/agent-setup-audit-checklist/') && !/\/thanks\//.test(sm), 'new kits in sitemap + llms.txt, thanks pages excluded');
+}
 
 // support email (F-STV-3)
 { const EMAIL = 'rodrixlabs@mail.grokbot.com'; const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -458,6 +492,32 @@ for (const theme of ['dark', 'light']) {
   await ctx.close();
 }
 ok(gcHits.some((u) => u === 'https://launchlatam.goatcounter.com/count?p=%2Frodrix-agent-kits%2F') && gcHits.some((u) => u.endsWith('?p=%2Frodrix-agent-kits%2Fes%2F')), `GoatCounter pixel requested in browser for / and /es/ (${gcHits.length} stubbed hits)`);
+// sprint 3: beacon behaviour in a real browser. The Worker is stubbed: tests never send hits to production.
+{ const EPRE = /^https:\/\/rodrix-kits-hooks\.comercio-global\.workers\.dev\/m$/;
+  const run = async (init, steps) => {
+    const ctx = await browser.newContext(); await stubGc(ctx); const hits = [];
+    if (init) await ctx.addInitScript(init);
+    await ctx.route(EPRE, (r) => { hits.push({ body: JSON.parse(r.request().postData() || '{}'), cookie: r.request().headers()['cookie'] || null, method: r.request().method() }); return r.fulfill({ status: 204, body: '' }); });
+    await ctx.route(/^https:\/\/(whop\.com|buttondown\.com|gumroad\.com|assets\.gumroad\.com)\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>stub</p>' }));
+    const pg = await ctx.newPage(); await steps(pg, hits); await ctx.close(); return hits;
+  };
+  const human = 'Object.defineProperty(navigator,"webdriver",{get:()=>false})';
+  let hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/agent-config-hygiene-kit/`, { waitUntil: 'networkidle' }); });
+  ok(hits.length === 1 && hits[0].method === 'POST' && JSON.stringify(hits[0].body) === JSON.stringify({ e: 'pv', p: `${B}/kits/agent-config-hygiene-kit/`, r: 'direct' }) && hits[0].cookie === null, 'beacon: page view sends only path + referrer class, no cookie');
+  hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/agent-config-hygiene-kit/`, { waitUntil: 'networkidle' }); await Promise.all([pg.waitForRequest(/whop\.com/).catch(() => {}), pg.click('.aside a[data-checkout="whop"]')]); await pg.waitForTimeout(300); });
+  ok(hits.some((h) => h.body.e === 'checkout' && h.body.t === 'whop' && h.body.p.endsWith('/kits/agent-config-hygiene-kit/')), 'beacon: Whop checkout click recorded as checkout/whop');
+  ok(hits.every((h) => Object.keys(h.body).every((k) => ['e', 'p', 'r', 't'].includes(k))), 'beacon: payload keys limited to e/p/r/t');
+  hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/claude-md-python-data/`, { waitUntil: 'networkidle' }); await pg.click('button.copy >> nth=0'); await pg.waitForTimeout(300); });
+  ok(hits.some((h) => h.body.e === 'cta' && h.body.t === 'copy'), 'beacon: copy click recorded as cta/copy');
+  hits = await run(human + ';Object.defineProperty(navigator,"doNotTrack",{get:()=>"1"})', async (pg) => { await pg.goto(`${ORIGIN}${B}/`, { waitUntil: 'networkidle' }); await pg.click('a[data-testid="hero-lead-magnet"]').catch(() => {}); });
+  ok(hits.length === 0, 'beacon: nothing sent when Do Not Track is on');
+  hits = await run(human + ';Object.defineProperty(navigator,"globalPrivacyControl",{get:()=>true})', async (pg) => { await pg.goto(`${ORIGIN}${B}/`, { waitUntil: 'networkidle' }); });
+  ok(hits.length === 0, 'beacon: nothing sent when Global Privacy Control is on');
+  hits = await run(null, async (pg) => { await pg.goto(`${ORIGIN}${B}/`, { waitUntil: 'networkidle' }); });
+  ok(hits.length === 0, 'beacon: automated browsers (navigator.webdriver) send nothing, so CI never pollutes stats');
+  hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/agent-secrets-safety-pack/`, { waitUntil: 'networkidle' }); await pg.fill('.gate-form input[type=email]', 'test@example.com'); await Promise.all([pg.waitForURL('**/thanks/', { timeout: 8000 }).catch(() => {}), pg.click('.gate-form button[type=submit]')]); await pg.waitForTimeout(300); });
+  ok(hits.some((h) => h.body.e === 'cta' && h.body.t === 'signup') && !JSON.stringify(hits).includes('example.com'), 'beacon: newsletter signup counted without the email');
+}
 // functional: secrets-pack gate (F-W45-3). Buttondown is intercepted, so no real signup ever leaves the box.
 { const gctx = await browser.newContext(); await stubGc(gctx); const posts = [];
   await gctx.route('https://buttondown.com/**', (r) => { posts.push([r.request().method(), r.request().postData() || '']); return r.fulfill({ status: 200, contentType: 'text/html', body: '<p>stub</p>' }); });

@@ -2,7 +2,7 @@
 title: "Claude Code hooks examples: block rm -rf, keep rules after compaction, no 'done' while tests fail"
 description: "Three working Claude Code hook examples with settings.json wiring: a PreToolUse guard, a SessionStart compact re-injection and a Stop test gate with a loop guard. Exit codes and JSON output checked against the hooks reference on 2026-12-03."
 answer: "Hooks are commands Claude Code runs at lifecycle events, configured in .claude/settings.json. Use PreToolUse with exit code 2 to block dangerous Bash commands, SessionStart with the compact matcher to re-inject must-keep rules, and Stop returning decision block to keep Claude working while tests fail. Unlike CLAUDE.md, hooks run every time."
-kits: [agent-config-hygiene-kit, agent-secrets-safety-pack, agent-handoff-kit]
+kits: [agent-config-hygiene-kit, agent-secrets-safety-pack, agent-handoff-kit, agent-setup-audit-checklist]
 updated: "2026-12-03"
 sources:
   - https://code.claude.com/docs/en/hooks
