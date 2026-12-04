@@ -63,7 +63,7 @@ export const BUNDLE = { price: 29, separately: 58 };
  * instead of the file; submitting opens Buttondown (confirm there) and sends this tab to the
  * noindex thanks page, which has the download. Empty list = every free kit is downloadable directly.
  */
-export const SIGNUP_GATED_KITS: string[] = ['agent-secrets-safety-pack'];
+export const SIGNUP_GATED_KITS: string[] = ['agent-secrets-safety-pack', 'agent-setup-audit-checklist'];
 export const thanksPath = (kitId: string) => `/kits/${kitId}/thanks/`;
 
 export const PAYHIP = {
@@ -83,6 +83,14 @@ export const BING_SITE_VERIFICATION = '';
 export const GOATCOUNTER = { code: 'launchlatam' };
 export const goatcounterPixel = (path: string) =>
   GOATCOUNTER.code ? `https://${GOATCOUNTER.code}.goatcounter.com/count?p=${encodeURIComponent(path)}` : '';
+
+/**
+ * First-party measurement (2026-12-04, Rodrigo-approved sprint 3). Beacon to our own Cloudflare Worker
+ * (repo rodrix91/rodrix-platform, POST /m). Sends only: page path, referrer DOMAIN, and click events on
+ * checkout/CTA links. No cookies, no IP/UA stored, no visitor id; skipped for Do Not Track, Global Privacy
+ * Control and automated browsers. Empty endpoint = no beacon.
+ */
+export const ANALYTICS = { endpoint: 'https://rodrix-kits-hooks.comercio-global.workers.dev/m' };
 
 export const NEWSLETTER = {
   /**

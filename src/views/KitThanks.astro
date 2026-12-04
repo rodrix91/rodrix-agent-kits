@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProUpsell from '../components/ProUpsell.astro';
+import BundleOffer from '../components/BundleOffer.astro';
 import { t, url, asset, type Lang } from '../lib/i18n';
 import { kitFile, type Kit } from '../lib/kits';
 import { thanksPath } from '../config';
@@ -15,7 +16,7 @@ const src = kitFile(kit);
     <span class="kicker">{es ? 'Gracias por suscribirte' : 'Thanks for subscribing'}</span>
     <h1 style="font-size:var(--t-xl)">{es ? 'Tu pack está listo' : 'Your pack is ready'}</h1>
     <p class="answer" data-testid="thanks-confirm">{es ? 'Confirma tu correo en la pestaña de Buttondown (revisa spam si no llega). La suscripción solo queda activa después de confirmar.' : 'Confirm your email in the Buttondown tab (check spam if it does not arrive). Your subscription is only active after you confirm.'}</p>
-    <p>{es ? `Guárdalo como ${d.installPath} y copia cada bloque a la ruta de su título.` : `Save it as ${d.installPath} and copy each block to the path in its heading.`}</p>
+    <p>{kit.id === 'agent-setup-audit-checklist' ? (es ? 'Ábrelo junto a tu repo, puntúa cada chequeo con 1 o 0 y sigue la guía de puntuación del final.' : 'Open it next to your repo, score each check 1 or 0, and follow the scoring guide at the end.') : es ? `Guárdalo como ${d.installPath} y copia cada bloque a la ruta de su título.` : `Save it as ${d.installPath} and copy each block to the path in its heading.`}</p>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 1.5rem">
       <a class="btn btn-primary" href={asset(`/files/${d.file}`)} download={d.file} data-testid="thanks-download">{s.cta.download} {d.file}</a>
       <button class="btn copy" type="button" data-target="kit-src" data-done={s.cta.copied}>{s.cta.copy}</button>
@@ -24,6 +25,7 @@ const src = kitFile(kit);
       <div class="code-head"><span>{d.file}</span></div>
       <pre tabindex="0" aria-label={d.file}><code id="kit-src">{src}</code></pre>
     </div>
+    <BundleOffer lang={lang} compact />
     <ProUpsell lang={lang} />
   </div>
 </Base>

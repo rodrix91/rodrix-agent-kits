@@ -2,7 +2,7 @@
 title: "Reglas de Cursor para Python (uv, ruff, pytest): ejemplo .mdc para copiar"
 description: "Un .cursor/rules/python.mdc acotado con los comandos exactos de uv, ruff, pytest y mypy, reglas de seguridad de datos y qué significa terminar, más las mismas reglas como AGENTS.md/CLAUDE.md para otros agentes. Revisado el 2026-12-03."
 answer: "Guarda una regla como .cursor/rules/python.mdc con globs para **/*.py y alwaysApply en false. Anota tus comandos exactos (uv sync, uv run pytest -q, uv run ruff check, uv run mypy), las herramientas que el agente no debe cambiar (uv, no pip), reglas de datos como no editar data/raw y qué significa terminar. Reglas cortas y concretas funcionan mejor que guías de estilo largas."
-kits: [claude-md-python-data, agent-secrets-safety-pack, one-source-of-truth]
+kits: [python-cursor-rules, claude-md-python-data, agent-secrets-safety-pack, one-source-of-truth]
 updated: "2026-12-03"
 sources:
   - https://cursor.com/docs/rules

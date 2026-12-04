@@ -2,7 +2,7 @@
 title: "Cursor rules for Python (uv, ruff, pytest): .mdc example to copy"
 description: "A scoped .cursor/rules/python.mdc with exact uv, ruff, pytest and mypy commands, data-safety rules and a definition of done, plus the same rules as AGENTS.md/CLAUDE.md for other agents. Checked 2026-12-03."
 answer: "Save a rule as .cursor/rules/python.mdc with globs for **/*.py and alwaysApply false. List your exact commands (uv sync, uv run pytest -q, uv run ruff check, uv run mypy), the tools the agent must not swap (uv, not pip), data rules such as never editing data/raw, and what done means. Short, specific rules beat long style guides."
-kits: [claude-md-python-data, agent-secrets-safety-pack, one-source-of-truth]
+kits: [python-cursor-rules, claude-md-python-data, agent-secrets-safety-pack, one-source-of-truth]
 updated: "2026-12-03"
 sources:
   - https://cursor.com/docs/rules

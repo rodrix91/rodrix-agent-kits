@@ -2,7 +2,7 @@
 title: "Plantilla CLAUDE.md en español para Claude Code (ejemplo para copiar)"
 description: "Una plantilla de CLAUDE.md corta y funcional, en español: comandos, convenciones y reglas de nunca-jamás, dónde va el archivo, cómo funcionan los imports y qué pasar a hooks. Revisada contra la documentación de Claude Code el 2026-12-03."
 answer: "Pon CLAUDE.md en la raíz del repo (o en .claude/CLAUDE.md) y mantenlo por debajo de unas 200 líneas: resumen del proyecto, comandos exactos de build y tests, convenciones y una lista corta de Nunca. Usa /init para un primer borrador, importa las reglas compartidas con @AGENTS.md y pasa las reglas de nunca-jamás a hooks o permisos: CLAUDE.md es contexto, no se hace cumplir."
-kits: [agent-config-hygiene-kit, claude-md-webapp-es, claude-md-python-data, one-source-of-truth]
+kits: [agent-config-hygiene-kit, claude-md-webapp-es, claude-md-python-data, one-source-of-truth, agent-setup-audit-checklist]
 updated: "2026-12-03"
 sources:
   - https://code.claude.com/docs/en/memory

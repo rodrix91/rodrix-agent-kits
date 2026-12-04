@@ -2,7 +2,7 @@
 title: "Ejemplos de hooks de Claude Code: bloquear rm -rf, conservar reglas tras compactar y no decir 'listo' con tests en rojo"
 description: "Tres ejemplos de hooks de Claude Code que funcionan, con su configuración en settings.json: un guardia PreToolUse, una reinyección SessionStart (compact) y una compuerta Stop con protección contra bucles. Códigos de salida y JSON revisados contra la referencia de hooks el 2026-12-03."
 answer: "Los hooks son comandos que Claude Code ejecuta en eventos del ciclo de vida, configurados en .claude/settings.json. Usa PreToolUse con código de salida 2 para bloquear comandos Bash peligrosos, SessionStart con el matcher compact para reinyectar reglas imprescindibles y Stop devolviendo decision block para que Claude siga trabajando mientras fallen los tests. A diferencia de CLAUDE.md, los hooks se ejecutan siempre."
-kits: [agent-config-hygiene-kit, agent-secrets-safety-pack, agent-handoff-kit]
+kits: [agent-config-hygiene-kit, agent-secrets-safety-pack, agent-handoff-kit, agent-setup-audit-checklist]
 updated: "2026-12-03"
 sources:
   - https://code.claude.com/docs/en/hooks
