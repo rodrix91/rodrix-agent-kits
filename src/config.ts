@@ -8,6 +8,7 @@ export const BRAND = {
   short: 'Rodrix',
   x: 'https://x.com/RODRX_NOVA',
   github: 'https://github.com/rodrix91/rodrix-agent-kits',
+  labs: 'https://rodrix91.github.io/', // institutional site (Rodrix Labs · AI Agent Kits), separate repo rodrix91/rodrix91.github.io
   email: 'rodrixlabs@mail.grokbot.com', // public support/contact email (Rodrix Labs)
 };
 

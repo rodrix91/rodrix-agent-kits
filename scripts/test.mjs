@@ -437,6 +437,7 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
     ok(h.includes(`href="mailto:${EMAIL}"`), `support mailto present: /${f}`);
     const org = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((x) => x['@type'] === 'Organization');
     ok(org?.contactPoint?.contactType === 'customer support' && org.contactPoint.email === EMAIL, `Organization ContactPoint: /${f}`);
+    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" data-company-site>Rodrix Labs<\/a>/.test(h), `footer links to the institutional site + Organization.parentOrganization: /${f}`);
   }
   for (const f of ['pricing/index.html', 'es/pricing/index.html']) ok(/"FAQPage"[\s\S]*rodrixlabs@mail\.grokbot\.com/.test(readFileSync('dist/' + f, 'utf8')), `Gumroad FAQ has support email: /${f}`);
   const all = execSync('grep -rhoE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}" dist src || true').toString().split('\n').filter(Boolean);
