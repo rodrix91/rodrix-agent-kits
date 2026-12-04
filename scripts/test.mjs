@@ -109,6 +109,8 @@ for (const locale of ['', 'es/']) {
   ok(Boolean(languageLink && languageLink[1].includes(languageLink[2])), `language-switch accessible name contains visible EN/ES text: /${locale}`);
 }
 
+// IndexNow key file (public by design: it only proves site ownership for IndexNow pings)
+ok(existsSync('dist/4383a870fe3a4606a1a746bce09c3820.txt') && readFileSync('dist/4383a870fe3a4606a1a746bce09c3820.txt', 'utf8') === '4383a870fe3a4606a1a746bce09c3820', 'IndexNow key file served at site root');
 // secrets scan
 const secretRe = new RegExp(['gh' + 'o_[A-Za-z0-9]{20}', 'gh' + 'p_[A-Za-z0-9]{20}', 'sk' + '_live_', 'AK' + 'IA[0-9A-Z]{16}', '-----BEGIN [A-Z ]*PRIV' + 'ATE KEY'].join('|'));
 const { execSync } = await import('node:child_process');
