@@ -72,3 +72,21 @@ test('workflows stay least-privilege and SHA-pinned', () => {
   assert.match(up, /issues: write/);
   assert.match(up, /schedule:/);
 });
+
+test('alert cells cannot inject extra rows, markup or mentions', () => {
+  const md = toMarkdown({
+    checkedAt: '2026-12-04T00:00:00Z',
+    failed: 1,
+    results: [{
+      ok: false, name: 'a|b\n@someone', status: 503, ms: 1,
+      error: '<img src=x> [click](https://example.org) **bad** \\ | \u202e'
+    }]
+  });
+  const lines = md.split('\n');
+  assert.equal(lines.length, 5);
+  assert.equal(lines[4].split('|').length, 7);
+  assert.match(lines[4], /a&#124;b &#64;someone/);
+  assert.match(lines[4], /&#60;img src=x&#62;/);
+  assert.match(lines[4], /&#91;click&#93;&#40;https:\/\/example\.org&#41;/);
+  assert.doesNotMatch(lines[4], /@someone|<img|\u202e/);
+});
