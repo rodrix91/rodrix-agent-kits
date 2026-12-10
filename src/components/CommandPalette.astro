@@ -79,7 +79,7 @@ const guides = (await getCollection(lang === 'es' ? 'guidesEs' : 'guides')).map(
     const guideHits = want('guides') && filter !== 'free' && filter !== 'paid' ? guides.filter((g) => !q ? filter === 'guides' : g.title.toLowerCase().includes(lq) || lq.split(/\s+/).every((w) => g.title.toLowerCase().includes(w))).slice(0, 8) : [];
     const pool = (docs || []).filter((d) => filter === 'free' ? d.tier === 'free' : filter === 'paid' ? d.tier === 'paid' : true);
     const kitHits = want('kits') && (q || filter !== 'all')
-      ? (q ? rank(q, pool) : pool).slice(0, 8).map((d) => ({ href: root.dataset.base + d.slug + '/', title: `${d.title} · ${d.tool}${d.tier === 'paid' ? ' · $' + d.price : ''}`, group: 'kits' }))
+      ? (q ? rank(q, pool).map((r) => r.doc) : pool).slice(0, 8).map((d) => ({ href: root.dataset.base + d.slug + '/', title: `${d.title} · ${d.tool}${d.tier === 'paid' ? ' · $' + d.price : ''}`, group: 'kits' }))
       : [];
     items = [...pageHits.map((p) => ({ ...p, group: 'pages' })), ...kitHits, ...guideHits.map((g) => ({ ...g, group: 'guides' }))];
     if (!items.length) {

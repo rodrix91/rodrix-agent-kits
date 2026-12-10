@@ -771,6 +771,11 @@ for (const l of ['', 'es/']) {
     const above = await mp.$$eval('a[href*="gumroad.com"]', (as) => as.some((a) => { const b = a.getBoundingClientRect(); return b.height > 0 && b.bottom + scrollY <= innerHeight && getComputedStyle(a).visibility !== 'hidden'; }));
     ok(above, `mobile Gumroad CTA above the fold ${p}`);
   }
+  // command palette: Ctrl+K, kit results carry real titles and kit links (regression: rank() returns {doc, score})
+  { const pg = mp; await pg.goto(ORIGIN + B + '/', { waitUntil: 'load' }); await pg.keyboard.press('Control+k'); await pg.fill('#cmdk-q', 'rls'); await pg.waitForTimeout(400);
+    const first = pg.locator('.cmdk-item[href*="/kits/"]').first();
+    const txt = (await first.textContent()) || '', href = (await first.getAttribute('href')) || '';
+    ok(!/undefined/.test(txt + href) && /\/kits\/[a-z0-9-]+\/$/.test(href), `palette kit result is a real kit link (${href})`); }
   // no horizontal page overflow on mobile (wide code blocks must scroll inside <pre>)
   const kitPages = readdirSync('src/content/kits').map((f) => `/kits/${f.replace(/\.md$/, '')}/`);
   for (const p of [...new Set([...pages, ...kitPages, ...kitPages.map((x) => '/es' + x)])]) {
