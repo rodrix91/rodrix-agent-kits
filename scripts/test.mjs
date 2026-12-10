@@ -58,6 +58,24 @@ for (const k of kits) for (const l of ['', 'es/']) {
   ok(!html.includes('__CSP__'), `CSP injected: /${l}kits/${k.slug}/`);
 }
 ok(/FAQPage/.test(readFileSync('dist/pricing/index.html', 'utf8')), 'FAQPage JSON-LD on pricing');
+// growth 2026-12-10: compare, trust, onboarding, palette, quick view, lead form
+{ const r = (f) => readFileSync('dist/' + f, 'utf8');
+  for (const pre of ['', 'es/']) {
+    const c = r(pre + 'compare/index.html');
+    ok(/<table class="cmp"/.test(c) && /id="quiz-form"/.test(c), `compare page has table + quiz: /${pre}compare/`);
+    ok(c.includes('plan_ocKnXkBrV1qus') && c.includes('gumroad.com/l/full-stack-pro') && c.includes('plan_JxbjqvhHbh7dt'), `compare links real checkouts: /${pre}compare/`);
+    const tr = r(pre + 'trust/index.html');
+    ok(/FAQPage/.test(tr) && /class="lead-form"/.test(tr) && !/testimonial-card|★/.test(tr), `trust page: FAQ JSON-LD, consented form, no testimonials: /${pre}trust/`);
+    ok(/required/.test(tr.match(/name="consent"[^>]*>/)?.[0] || ''), `lead form consent is required: /${pre}trust/`);
+    const st = r(pre + 'kits/agent-config-hygiene-kit/start/index.html');
+    ok(/noindex/.test(st) && /data-testid="cross-sell"/.test(st), `onboarding page noindex + cross-sell: /${pre}kits/agent-config-hygiene-kit/start/`);
+    const home = r(pre + 'index.html');
+    ok(/id="cmdk"/.test(home) && /id="cmdk-btn"/.test(home) && /data-guides=/.test(home), `command palette mounted with guides: /${pre}`);
+    ok(/class="btn btn-ghost btn-sm qv-btn"/.test(r(pre + 'kits/index.html')) && /<dialog class="qv"/.test(r(pre + 'kits/index.html')), `library quick view: /${pre}kits/`);
+  }
+  ok(!existsSync('dist/kits/python-cursor-rules/start/index.html'), 'no onboarding page for free kits');
+  ok(!readFileSync('dist/sitemap-0.xml', 'utf8').includes('/start/'), 'onboarding pages not in sitemap');
+}
 const n8n = JSON.parse(readFileSync('dist/files/n8n-lead-capture.json', 'utf8'));
 ok(n8n.nodes.every((n) => n.connections === undefined) && Object.keys(n8n.connections).every((k) => n8n.nodes.some((n) => n.name === k)), 'n8n workflow JSON valid & connections reference real nodes');
 
@@ -482,7 +500,7 @@ const browser = await launch();
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const gcHits = [];
 const stubGc = (target) => target.route(/^https:\/\/[a-z0-9-]+\.goatcounter\.com\//, (route) => { gcHits.push(route.request().url()); return route.fulfill({ status: 200, contentType: 'image/gif', body: GIF }); });
-const pages = ['/', '/es/', '/guides/', '/es/guides/', '/kits/', '/kits/nextjs-supabase-cursor-rules/', '/kits/n8n-lead-capture-flow/', '/pricing/', '/sponsors/', '/about/', '/changelog/', '/privacy/', '/es/kits/', '/es/pricing/', '/404.html', '/guides/agents-md-vs-claude-md-vs-cursor-rules/', '/guides/where-to-put-cursor-rules-mdc/', '/kits/agent-secrets-safety-pack/', '/kits/agent-secrets-safety-pack/thanks/', '/es/kits/agent-secrets-safety-pack/', '/es/kits/agent-secrets-safety-pack/thanks/', '/kits/agent-handoff-kit/', '/es/guides/agents-md-vs-claude-md-vs-cursor-rules/', '/es/guides/one-agents-md-for-claude-code-cursor-codex/', '/es/guides/where-to-put-cursor-rules-mdc/'];
+const pages = ['/compare/', '/es/compare/', '/trust/', '/es/trust/', '/kits/agent-config-hygiene-kit/start/', '/es/kits/n8n-lead-capture-flow/start/', '/', '/es/', '/guides/', '/es/guides/', '/kits/', '/kits/nextjs-supabase-cursor-rules/', '/kits/n8n-lead-capture-flow/', '/pricing/', '/sponsors/', '/about/', '/changelog/', '/privacy/', '/es/kits/', '/es/pricing/', '/404.html', '/guides/agents-md-vs-claude-md-vs-cursor-rules/', '/guides/where-to-put-cursor-rules-mdc/', '/kits/agent-secrets-safety-pack/', '/kits/agent-secrets-safety-pack/thanks/', '/es/kits/agent-secrets-safety-pack/', '/es/kits/agent-secrets-safety-pack/thanks/', '/kits/agent-handoff-kit/', '/es/guides/agents-md-vs-claude-md-vs-cursor-rules/', '/es/guides/one-agents-md-for-claude-code-cursor-codex/', '/es/guides/where-to-put-cursor-rules-mdc/'];
 for (const theme of ['dark', 'light']) {
   const ctx = await browser.newContext({ colorScheme: theme, reducedMotion: 'reduce' }); await stubGc(ctx);
   for (const p of pages) {

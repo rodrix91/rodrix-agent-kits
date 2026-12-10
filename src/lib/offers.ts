@@ -1,0 +1,66 @@
+/**
+ * Paid offers shown on /compare/, the quiz and onboarding pages. Every price and checkout URL comes from
+ * config.ts (the single source for money links); every kit list matches the kit `product` field.
+ * Nothing here is a testimonial or a sales figure.
+ */
+import { GUMROAD, WHOP, BUNDLE, PRICES } from '../config';
+import type { Lang } from './i18n';
+
+export type OfferId = 'fullstack-pro-bundle' | 'agent-skills-pack' | 'n8n-automation-pack' | 'agent-config-hygiene-kit' | 'all-access' | 'kit-club';
+type Bi = { en: string; es: string };
+export interface Offer {
+  id: OfferId; name: Bi; price: number; per: 'once' | 'month'; href: string; store: 'Gumroad' | 'Whop';
+  kits: string[]; tools: string; stack: Bi; best: Bi; files: Bi; updates: Bi;
+}
+
+const fullKits = ['supabase-rls-security-rules', 'agent-handoff-kit'];
+const one = (id: string) => GUMROAD.products[id] || WHOP.products[id] || '';
+const store = (id: string): 'Gumroad' | 'Whop' => (GUMROAD.products[id] ? 'Gumroad' : 'Whop');
+const minor: Bi = { en: 'Minor updates included', es: 'Updates menores incluidos' };
+
+export const OFFERS: Offer[] = [
+  { id: 'fullstack-pro-bundle', name: { en: 'Full-stack Pro', es: 'Full-stack Pro' }, price: 19, per: 'once', href: one('fullstack-pro-bundle'), store: store('fullstack-pro-bundle'), kits: fullKits,
+    tools: 'Cursor · Claude Code · Codex', stack: { en: 'Next.js + Supabase', es: 'Next.js + Supabase' },
+    best: { en: 'Shipping a multi-tenant Next.js + Supabase app with agents', es: 'Construir una app multi-tenant con Next.js + Supabase usando agentes' },
+    files: { en: 'RLS rules with policy tests, Next.js rules, agent handoff kit', es: 'Reglas RLS con tests de políticas, reglas Next.js, kit de handoff' }, updates: minor },
+  { id: 'agent-skills-pack', name: { en: 'Agent Skills Pack', es: 'Agent Skills Pack' }, price: 12, per: 'once', href: one('agent-skills-pack'), store: store('agent-skills-pack'), kits: ['code-review-agent-skill'],
+    tools: 'Claude Code · Agent Skills', stack: { en: 'Any language', es: 'Cualquier lenguaje' },
+    best: { en: 'Reusable review, test, triage, refactor, PR and docs skills', es: 'Skills reutilizables de review, tests, triage, refactor, PR y docs' },
+    files: { en: '6 SKILL.md skills', es: '6 skills SKILL.md' }, updates: minor },
+  { id: 'n8n-automation-pack', name: { en: 'n8n Automation Pack', es: 'n8n Automation Pack' }, price: 15, per: 'once', href: one('n8n-automation-pack'), store: store('n8n-automation-pack'), kits: ['n8n-lead-capture-flow'],
+    tools: 'n8n', stack: { en: 'No-code / low-code', es: 'No-code / low-code' },
+    best: { en: 'Importable lead and ops workflows for n8n', es: 'Flujos importables de leads y operaciones para n8n' },
+    files: { en: '5 importable n8n workflows', es: '5 flujos importables de n8n' }, updates: minor },
+  { id: 'agent-config-hygiene-kit', name: { en: 'Agent config hygiene kit', es: 'Kit de higiene de configuración' }, price: 12, per: 'once', href: one('agent-config-hygiene-kit'), store: store('agent-config-hygiene-kit'), kits: ['agent-config-hygiene-kit'],
+    tools: 'Claude Code · Cursor · Codex', stack: { en: 'Any repo (needs jq)', es: 'Cualquier repo (requiere jq)' },
+    best: { en: 'Turning CLAUDE.md / AGENTS.md rules into enforced hooks', es: 'Convertir reglas de CLAUDE.md / AGENTS.md en hooks que se cumplen' },
+    files: { en: '3 hook scripts + settings.json, EN and ES', es: '3 scripts de hooks + settings.json, EN y ES' }, updates: minor },
+  { id: 'all-access', name: { en: 'All-Access Bundle', es: 'All-Access Bundle' }, price: BUNDLE.price, per: 'once', href: WHOP.bundle, store: 'Whop', kits: [...fullKits, 'code-review-agent-skill', 'n8n-lead-capture-flow', 'agent-config-hygiene-kit'],
+    tools: 'Cursor · Claude Code · Codex · n8n', stack: { en: 'All of the above', es: 'Todo lo anterior' },
+    best: { en: `You want 2 or more paid kits ($${BUNDLE.separately} separately)`, es: `Quieres 2 o más kits de pago ($${BUNDLE.separately} por separado)` },
+    files: { en: 'All 4 paid kits', es: 'Los 4 kits de pago' }, updates: minor },
+  { id: 'kit-club', name: { en: 'Kit Club', es: 'Kit Club' }, price: PRICES.kitClubMonthly, per: 'month', href: GUMROAD.kitClub || WHOP.kitClub, store: GUMROAD.kitClub ? 'Gumroad' : 'Whop', kits: [],
+    tools: 'Cursor · Claude Code · Codex · n8n', stack: { en: 'All current and future bundles', es: 'Todos los bundles actuales y futuros' },
+    best: { en: 'You want new kits and updates every month; cancel anytime', es: 'Quieres kits nuevos y updates cada mes; cancela cuando quieras' },
+    files: { en: 'Every paid bundle while subscribed', es: 'Todos los bundles de pago mientras estés suscrito' }, updates: { en: 'All updates while subscribed', es: 'Todos los updates mientras estés suscrito' } },
+];
+export const offer = (id: OfferId) => OFFERS.find((o) => o.id === id)!;
+export const offerForKit = (product?: string) => OFFERS.find((o) => o.id === product);
+export const priceLabel = (o: Offer, lang: Lang) => `$${o.price}${o.per === 'month' ? (lang === 'es' ? '/mes' : '/mo') : ''}`;
+
+/**
+ * Deterministic "which kit fits me" rules. Same answers -> same recommendation, no randomness, no tracking.
+ * stack: nextjs | python | n8n | other; goal: ship | review | automate | guardrails | everything; budget: low | any | monthly.
+ */
+export function recommend(a: { stack: string; goal: string; budget: string }): { primary: OfferId | 'free'; alt?: OfferId; free?: string } {
+  if (a.budget === 'free') return { primary: 'free', free: a.stack === 'python' ? 'python-cursor-rules' : a.stack === 'nextjs' ? 'nextjs-supabase-cursor-rules' : 'agent-secrets-safety-pack', alt: 'all-access' };
+  if (a.budget === 'monthly') return { primary: 'kit-club', alt: 'all-access' };
+  if (a.goal === 'everything') return { primary: 'all-access', alt: 'kit-club' };
+  const byGoal: Record<string, OfferId> = { review: 'agent-skills-pack', automate: 'n8n-automation-pack', guardrails: 'agent-config-hygiene-kit' };
+  if (byGoal[a.goal]) return { primary: byGoal[a.goal], alt: 'all-access' };
+  // goal = ship: pick by stack
+  if (a.stack === 'nextjs') return { primary: 'fullstack-pro-bundle', alt: 'all-access' };
+  if (a.stack === 'n8n') return { primary: 'n8n-automation-pack', alt: 'all-access' };
+  if (a.stack === 'python') return { primary: 'agent-skills-pack', alt: 'agent-config-hygiene-kit', free: 'python-cursor-rules' };
+  return { primary: 'agent-config-hygiene-kit', alt: 'all-access' };
+}

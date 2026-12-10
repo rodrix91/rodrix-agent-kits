@@ -43,11 +43,27 @@ const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListEl
     </div>
     <h2 class="sr-only">{L.title}</h2>
     <div class="grid grid-3" id="kits">{kits.map((k) => <KitCard kit={k} lang={lang} searchable />)}</div>
+    <dialog class="qv" id="qv" aria-labelledby="qv-title" data-open={t[lang].quick.openFull} data-buy={lang === 'es' ? 'Comprar' : 'Buy'} data-inside={t[lang].kit.inside} data-install={t[lang].kit.install}>
+      <div class="qv-body"><h2 id="qv-title"></h2><div id="qv-content"></div></div>
+      <form method="dialog"><button class="btn btn-sm" type="submit">{t[lang].quick.close}</button></form>
+    </dialog>
     <p id="empty" hidden style="padding:3rem 0;text-align:center">{L.empty}</p>
   </div>
   <Newsletter lang={lang} />
 </Base>
 <script>
+  {
+    const dlg = document.getElementById('qv') as HTMLDialogElement | null;
+    const esc = (x: string) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    document.querySelectorAll<HTMLButtonElement>('.qv-btn').forEach((b) => b.addEventListener('click', () => {
+      if (!dlg) return;
+      const k = JSON.parse(b.dataset.qv!);
+      dlg.querySelector('#qv-title')!.textContent = `${k.title} · ${k.price}`;
+      dlg.querySelector('#qv-content')!.innerHTML = `<p>${esc(k.summary)}</p><h3>${esc(dlg.dataset.inside!)}</h3><ul class="check">${k.inside.map((i: string) => `<li>${esc(i)}</li>`).join('')}</ul><p class="muted">${esc(dlg.dataset.install!)}: <code>${esc(k.install)}</code> · ${esc(k.tool)}</p><div class="qv-actions"><a class="btn btn-primary" href="${esc(k.href)}">${esc(dlg.dataset.open!)}</a>${k.buy ? `<a class="btn" href="${esc(k.buy)}" rel="noopener" data-checkout="quickview">${esc(dlg.dataset.buy!)} ${esc(k.price)}</a>` : ''}</div>`;
+      dlg.showModal();
+    }));
+  }
+
   import { hasUnsearchableQuery, matchesSearch, searchTerms } from '../lib/library-search';
   const cards = [...document.querySelectorAll<HTMLElement>('#kits > article')];
   const q = document.getElementById('q') as HTMLInputElement;

@@ -1,0 +1,128 @@
+---
+import { t, url, asset, type Lang } from '../lib/i18n';
+import { getCollection } from 'astro:content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t[lang];
+const pages = [
+  { href: url('/', lang), title: lang === 'es' ? 'Inicio' : 'Home' },
+  { href: url('/kits/', lang), title: s.nav.kits },
+  { href: url('/pricing/', lang), title: s.nav.pricing },
+  { href: url('/guides/', lang), title: lang === 'es' ? 'Guías' : 'Guides' },
+  { href: url('/about/', lang), title: s.nav.about },
+  { href: url('/changelog/', lang), title: s.nav.changelog },
+  { href: url('/sponsors/', lang), title: s.nav.sponsors },
+  { href: url('/compare/', lang), title: lang === 'es' ? 'Comparar kits · ¿Qué kit me sirve?' : 'Compare kits · Which kit fits me?' },
+  { href: url('/trust/', lang), title: lang === 'es' ? 'Centro de confianza · Garantía y licencia' : 'Trust center · Guarantee and license' },
+  { href: url('/privacy/', lang), title: s.footer.privacy },
+];
+const guides = (await getCollection(lang === 'es' ? 'guidesEs' : 'guides')).map((g) => ({ href: url(`/guides/${g.id}/`, lang), title: g.data.title }));
+---
+<div
+  class="cmdk"
+  id="cmdk"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cmdk-title"
+  data-index={asset(`/search-${lang}.json`)}
+  data-base={url('/kits/', lang)}
+  data-empty={s.palette.empty}
+  data-pages-label={s.palette.pages}
+  data-kits-label={s.palette.kits}
+  data-nav={JSON.stringify(pages)}
+  data-guides={JSON.stringify(guides)}
+  data-guides-label={lang === 'es' ? 'Guías' : 'Guides'}
+>
+  <div class="cmdk-box">
+    <h2 class="sr-only" id="cmdk-title">{s.palette.open}</h2>
+    <div class="cmdk-filters" role="group" aria-label={lang === 'es' ? 'Filtrar' : 'Filter'}>
+      {[['all', lang === 'es' ? 'Todo' : 'All'], ['kits', s.palette.kits], ['free', lang === 'es' ? 'Gratis' : 'Free'], ['paid', lang === 'es' ? 'De pago' : 'Paid'], ['guides', lang === 'es' ? 'Guías' : 'Guides'], ['pages', s.palette.pages]].map(([v, l], i) => <button type="button" class="cmdk-f" data-f={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
+    </div>
+    <input class="cmdk-input" id="cmdk-q" type="search" placeholder={s.palette.placeholder} autocomplete="off" aria-controls="cmdk-list" aria-autocomplete="list" />
+    <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label={s.palette.open}></div>
+    <p class="cmdk-hint">{s.palette.hint} · Ctrl/⌘ K</p>
+  </div>
+</div>
+<script>
+  import { rank } from '../lib/match';
+  type Page = { href: string; title: string };
+  type KitDoc = { slug: string; title: string; tool: string; text: string; tier: string; price: number };
+  const root = document.getElementById('cmdk')!;
+  const pages: Page[] = JSON.parse(root.dataset.nav || '[]');
+  const guides: Page[] = JSON.parse(root.dataset.guides || '[]');
+  let filter = 'all';
+  const input = document.getElementById('cmdk-q') as HTMLInputElement;
+  const list = document.getElementById('cmdk-list')!;
+  const openBtn = document.getElementById('cmdk-btn');
+  let docs: KitDoc[] | null = null;
+  let active = 0;
+  let items: { href: string; title: string; group: string }[] = [];
+
+  const load = async () => {
+    if (docs) return docs;
+    try {
+      const r = await fetch(root.dataset.index!);
+      docs = r.ok ? await r.json() : [];
+    } catch { docs = []; }
+    return docs;
+  };
+  const close = () => {
+    root.hidden = true;
+    openBtn?.setAttribute('aria-expanded', 'false');
+  };
+  const render = () => {
+    const q = input.value.trim();
+    const lq = q.toLowerCase();
+    const want = (g: string) => filter === 'all' || filter === g || ((filter === 'free' || filter === 'paid') && g === 'kits');
+    const pageHits = want('pages') && filter !== 'free' && filter !== 'paid' ? (q ? pages.filter((p) => p.title.toLowerCase().includes(lq)) : pages) : [];
+    const guideHits = want('guides') && filter !== 'free' && filter !== 'paid' ? guides.filter((g) => !q ? filter === 'guides' : g.title.toLowerCase().includes(lq) || lq.split(/\s+/).every((w) => g.title.toLowerCase().includes(w))).slice(0, 8) : [];
+    const pool = (docs || []).filter((d) => filter === 'free' ? d.tier === 'free' : filter === 'paid' ? d.tier === 'paid' : true);
+    const kitHits = want('kits') && (q || filter !== 'all')
+      ? (q ? rank(q, pool) : pool).slice(0, 8).map((d) => ({ href: root.dataset.base + d.slug + '/', title: `${d.title} · ${d.tool}${d.tier === 'paid' ? ' · $' + d.price : ''}`, group: 'kits' }))
+      : [];
+    items = [...pageHits.map((p) => ({ ...p, group: 'pages' })), ...kitHits, ...guideHits.map((g) => ({ ...g, group: 'guides' }))];
+    if (!items.length) {
+      list.innerHTML = `<p class="cmdk-empty">${root.dataset.empty}</p>`;
+      return;
+    }
+    active = Math.max(0, Math.min(active, items.length - 1));
+    let html = '';
+    let last = '';
+    items.forEach((it, i) => {
+      const g = it.group === 'pages' ? root.dataset.pagesLabel! : it.group === 'guides' ? root.dataset.guidesLabel! : root.dataset.kitsLabel!;
+      if (g !== last) { html += `<p class="cmdk-group" role="presentation">${g}</p>`; last = g; }
+      html += `<a class="cmdk-item${i === active ? ' is-active' : ''}" role="option" id="cmdk-opt-${i}" href="${it.href}" aria-selected="${String(i === active)}">${it.title.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</a>`;
+    });
+    list.innerHTML = html;
+  };
+  const open = async () => {
+    root.hidden = false;
+    openBtn?.setAttribute('aria-expanded', 'true');
+    input.value = '';
+    active = 0;
+    await load();
+    render();
+    input.focus();
+  };
+  openBtn?.addEventListener('click', () => { root.hidden ? open() : close(); });
+  addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      root.hidden ? open() : close();
+      return;
+    }
+    if (root.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); openBtn?.focus(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(items.length - 1, active + 1); render(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+    if (e.key === 'Enter' && items[active]) { e.preventDefault(); location.href = items[active].href; }
+  });
+  input.addEventListener('input', () => { active = 0; render(); });
+  root.querySelectorAll<HTMLButtonElement>('.cmdk-f').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.f!;
+    root.querySelectorAll('.cmdk-f').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    active = 0; render(); input.focus();
+  }));
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });
+</script>

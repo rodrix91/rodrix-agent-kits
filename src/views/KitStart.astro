@@ -1,0 +1,40 @@
+---
+// Post-purchase onboarding for a paid kit (noindex, not in sitemap). Link target for Gumroad/Whop "after purchase" pages.
+import Base from '../layouts/Base.astro';
+import LeadCapture from '../components/LeadCapture.astro';
+import { url, type Lang } from '../lib/i18n';
+import { type Kit } from '../lib/kits';
+import { OFFERS, offerForKit, priceLabel } from '../lib/offers';
+import { BRAND } from '../config';
+const { lang, kit } = Astro.props as { lang: Lang; kit: Kit };
+const es = lang === 'es', d = kit.data, L = d[lang];
+const mine = offerForKit(d.product);
+const where = mine?.store === 'Whop' ? (es ? 'tu área de miembro de Whop (whop.com → Tus compras)' : 'your Whop member area (whop.com → Your purchases)') : (es ? 'el correo de recibo de Gumroad o tu biblioteca en gumroad.com/library' : 'the Gumroad receipt email or your library at gumroad.com/library');
+const steps = es ? [
+  ['Descarga los archivos', `Están en ${where}. Si compraste el All-Access Bundle o Kit Club en Whop, búscalos en tu área de miembro de Whop.`],
+  ['Instálalos', `Copia los archivos a ${d.installPath} en tu repo. Cada bloque indica su ruta en el título.`],
+  ['Compruébalo', 'Abre una sesión nueva del agente y pídele que resuma las reglas que cargó. Si no las menciona, revisa la ruta.'],
+  ['Ajusta a tu proyecto', 'Cambia nombres de carpetas, comandos de test y convenciones antes de tu primera tarea real.'],
+] : [
+  ['Download the files', `They are in ${where}. If you bought the All-Access Bundle or Kit Club on Whop, look in your Whop member area.`],
+  ['Install them', `Copy the files to ${d.installPath} in your repo. Each block names its path in the heading.`],
+  ['Check it loaded', 'Start a fresh agent session and ask it to summarize the rules it loaded. If it does not mention them, check the path.'],
+  ['Adapt to your project', 'Update folder names, test commands and conventions before your first real task.'],
+];
+const cross = OFFERS.filter((o) => o.id !== d.product && o.id !== 'kit-club' && o.href).filter((o) => o.id === 'all-access' || !o.kits.includes(kit.id)).slice(0, 3);
+---
+<Base title={es ? `Primeros pasos: ${L.title}` : `Get started: ${L.title}`} description={L.summary} lang={lang} path={`/kits/${kit.id}/start/`} noindex>
+  <div class="wrap" style="max-width:860px">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/', lang)}>Home</a><span aria-hidden="true">/</span><a href={url(`/kits/${kit.id}/`, lang)}>{L.title}</a><span aria-hidden="true">/</span><span aria-current="page">{es ? 'Primeros pasos' : 'Get started'}</span></nav>
+    <span class="kicker">{es ? 'Gracias por tu compra' : 'Thanks for your purchase'}</span>
+    <h1 style="font-size:var(--t-xl)">{es ? `Pon en marcha ${L.title} en 10 minutos` : `Set up ${L.title} in 10 minutes`}</h1>
+    <ol class="onboard">{steps.map(([h, p]) => <li><h2>{h}</h2><p>{p}</p></li>)}</ol>
+    <p class="muted" style="font-size:var(--t-sm)">{es ? '¿Problemas o no es lo que esperabas? ' : 'Stuck, or not what you expected? '}<a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>{es ? ' · reembolso completo dentro de 14 días.' : ' · full refund within 14 days.'}</p>
+    {cross.length > 0 && <section class="section" aria-labelledby="xsell-h" data-testid="cross-sell">
+      <h2 id="xsell-h">{es ? 'Combina bien con' : 'Pairs well with'}</h2>
+      <div class="xsell">{cross.map((o) => <div class="card"><h3 style="margin:0 0 .3rem;font-size:var(--t-md)">{o.name[lang]} · {priceLabel(o, lang)}</h3><p style="font-size:var(--t-sm)">{o.best[lang]}</p><a class="btn btn-sm" href={o.href} rel="noopener" data-checkout={`xsell-${o.id}`}>{es ? 'Ver checkout' : 'View checkout'} <span class="sr-only">{o.name[lang]}</span></a></div>)}</div>
+      <p style="font-size:var(--t-sm)"><a href={url('/compare/', lang)}>{es ? 'Comparar todos los kits' : 'Compare all kits'}</a></p>
+    </section>}
+  </div>
+  <LeadCapture lang={lang} source={`start-${kit.id}`} type="feedback" interest={kit.id} />
+</Base>
