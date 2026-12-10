@@ -91,7 +91,7 @@ export const goatcounterPixel = (path: string) =>
  * checkout/CTA links. No cookies, no IP/UA stored, no visitor id; skipped for Do Not Track, Global Privacy
  * Control and automated browsers. Empty endpoint = no beacon.
  */
-export const ANALYTICS = { endpoint: 'https://rodrix-kits-hooks.comercio-global.workers.dev/m' };
+export const ANALYTICS = { endpoint: 'https://rodrix-kits-hooks.comercio-global.workers.dev/m', leads: 'https://rodrix-kits-hooks.comercio-global.workers.dev/leads' };
 
 export const NEWSLETTER = {
   /**

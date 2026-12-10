@@ -1,0 +1,100 @@
+---
+// /compare/: side-by-side table of every paid offer + deterministic "which kit fits me" quiz (no tracking, no randomness).
+import Base from '../layouts/Base.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import { url, type Lang } from '../lib/i18n';
+import { OFFERS, priceLabel } from '../lib/offers';
+import { getKits } from '../lib/kits';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const kits = await getKits();
+const kitTitle = (id: string) => kits.find((k) => k.id === id)?.data[lang].title ?? id;
+const offersJson = JSON.stringify(OFFERS.map((o) => ({ id: o.id, name: o.name[lang], price: priceLabel(o, lang), href: o.href, store: o.store, best: o.best[lang] })));
+const freeJson = JSON.stringify(Object.fromEntries(kits.filter((k) => k.data.tier === 'free').map((k) => [k.id, { title: k.data[lang].title, href: url(`/kits/${k.id}/`, lang) }])));
+const Q = es ? {
+  stack: ['¿Con qué stack trabajas?', [['nextjs', 'Next.js / Supabase'], ['python', 'Python / datos'], ['n8n', 'n8n / automatización'], ['other', 'Otro / varios']]],
+  goal: ['¿Qué quieres resolver primero?', [['ship', 'Lanzar más rápido con mi agente'], ['review', 'Mejor code review y tests'], ['automate', 'Automatizar leads y operaciones'], ['guardrails', 'Que el agente cumpla mis reglas'], ['everything', 'Quiero todo']]],
+  budget: ['¿Cómo prefieres pagar?', [['free', 'Empezar gratis'], ['any', 'Pago único'], ['monthly', 'Mensual, con kits nuevos']]],
+} : {
+  stack: ['What stack do you work in?', [['nextjs', 'Next.js / Supabase'], ['python', 'Python / data'], ['n8n', 'n8n / automation'], ['other', 'Other / mixed']]],
+  goal: ['What do you want to fix first?', [['ship', 'Ship faster with my agent'], ['review', 'Better code review and tests'], ['automate', 'Automate leads and ops'], ['guardrails', 'Make the agent follow my rules'], ['everything', 'I want everything']]],
+  budget: ['How do you prefer to pay?', [['free', 'Start free'], ['any', 'One-time'], ['monthly', 'Monthly, with new kits']]],
+};
+const rows: [string, (o: typeof OFFERS[number]) => string][] = [
+  [es ? 'Precio' : 'Price', (o) => priceLabel(o, lang) + (o.per === 'once' ? (es ? ' · pago único' : ' · one-time') : '')],
+  [es ? 'Ideal si' : 'Best if', (o) => o.best[lang]],
+  [es ? 'Qué recibes' : 'What you get', (o) => o.files[lang]],
+  [es ? 'Herramientas' : 'Tools', (o) => o.tools],
+  ['Stack', (o) => o.stack[lang]],
+  [es ? 'Kits con vista previa' : 'Kits you can preview', (o) => o.kits.length ? o.kits.map(kitTitle).join(', ') : (es ? 'Todos los de pago' : 'All paid kits')],
+  [es ? 'Actualizaciones' : 'Updates', (o) => o.updates[lang]],
+  [es ? 'Checkout' : 'Checkout', (o) => o.store],
+];
+const title = es ? 'Compara los kits de pago' : 'Compare the paid kits';
+const desc = es ? 'Tabla de todos los kits y bundles de pago con precio, contenido y herramientas, y un test de 3 preguntas para saber cuál te sirve.' : 'Every paid kit and bundle side by side with price, contents and tools, plus a 3-question quiz to find the one that fits.';
+---
+<Base title={title} description={desc} lang={lang} path="/compare/" gumroad>
+  <div class="wrap">
+    <header class="page-head" style="max-width:760px">
+      <span class="kicker">{es ? 'Comparar' : 'Compare'}</span>
+      <h1>{title}</h1>
+      <p>{es ? 'Precios reales, contenido real. Cada kit tiene una vista previa gratis antes de pagar.' : 'Real prices, real contents. Every kit has a free preview before you pay.'}</p>
+      <TrustStrip lang={lang} />
+    </header>
+
+    <section class="section quiz card" id="quiz" aria-labelledby="quiz-h" data-offers={offersJson} data-free={freeJson} data-buy={es ? 'Ir al checkout' : 'Go to checkout'} data-or={es ? 'Alternativa' : 'Alternative'} data-freelabel={es ? 'Empieza gratis con' : 'Start free with'} data-why={es ? 'Recomendado para ti' : 'Recommended for you'}>
+      <h2 id="quiz-h" style="font-size:var(--t-lg);margin-top:0">{es ? '¿Qué kit me sirve? (3 preguntas)' : 'Which kit fits me? (3 questions)'}</h2>
+      <form id="quiz-form">
+        {Object.entries(Q).map(([k, [q, opts]]) => (
+          <fieldset class="quiz-q">
+            <legend>{q as string}</legend>
+            <div class="quiz-opts">{(opts as string[][]).map(([v, l], i) => <label class="quiz-opt"><input type="radio" name={k} value={v} required={i === 0} /> {l}</label>)}</div>
+          </fieldset>
+        ))}
+        <button class="btn btn-primary" type="submit">{es ? 'Ver mi recomendación' : 'Show my match'}</button>
+      </form>
+      <div id="quiz-out" aria-live="polite"></div>
+      <p class="muted" style="font-size:var(--t-xs);margin:.8rem 0 0">{es ? 'Reglas fijas: las mismas respuestas dan siempre el mismo resultado. No guardamos tus respuestas.' : 'Fixed rules: the same answers always give the same result. Your answers are not stored.'}</p>
+    </section>
+
+    <section class="section" aria-labelledby="table-h">
+      <h2 id="table-h">{es ? 'Tabla comparativa' : 'Comparison table'}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-h">
+        <table class="cmp">
+          <thead><tr><th scope="col"><span class="sr-only">{es ? 'Característica' : 'Feature'}</span></th>{OFFERS.map((o) => <th scope="col">{o.name[lang]}</th>)}</tr></thead>
+          <tbody>
+            {rows.map(([label, fn]) => <tr><th scope="row">{label}</th>{OFFERS.map((o) => <td>{fn(o)}</td>)}</tr>)}
+            <tr><th scope="row"><span class="sr-only">{es ? 'Comprar' : 'Buy'}</span></th>{OFFERS.map((o) => <td>{o.href ? (o.store === 'Gumroad' ? <a class="btn btn-sm btn-primary gumroad-button" href={o.href} rel="noopener" data-gumroad-overlay-checkout="true" data-checkout="gumroad">{es ? 'Comprar' : 'Buy'} <span class="sr-only">{o.name[lang]}</span></a> : <a class="btn btn-sm btn-primary" href={o.href} rel="noopener" data-checkout="whop">{es ? 'Comprar' : 'Buy'} <span class="sr-only">{o.name[lang]}</span></a>) : <span class="muted">{es ? 'Pronto' : 'Soon'}</span>}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:var(--t-xs)">{es ? 'Reembolso de 14 días en todo. ' : '14-day refund on everything. '}<a href={url('/trust/', lang)}>{es ? 'Centro de confianza' : 'Trust center'}</a> · <a href={url('/pricing/', lang)}>{es ? 'Precios' : 'Pricing'}</a> · <a href={url('/kits/', lang) + '?tier=paid'}>{es ? 'Vista previa de cada archivo' : 'Preview every file'}</a></p>
+    </section>
+  </div>
+</Base>
+<script>
+  import { recommend } from '../lib/offers';
+  const root = document.getElementById('quiz')!;
+  const offers: { id: string; name: string; price: string; href: string; store: string; best: string }[] = JSON.parse(root.dataset.offers!);
+  const free: Record<string, { title: string; href: string }> = JSON.parse(root.dataset.free!);
+  const out = document.getElementById('quiz-out')!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  document.getElementById('quiz-form')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target as HTMLFormElement);
+    const r = recommend({ stack: String(fd.get('stack')), goal: String(fd.get('goal')), budget: String(fd.get('budget')) });
+    const card = (id: string, label: string) => {
+      const o = offers.find((x) => x.id === id); if (!o) return '';
+      return `<div class="quiz-res"><span class="kicker">${esc(label)}</span><h3>${esc(o.name)} · ${esc(o.price)}</h3><p>${esc(o.best)}</p>${o.href ? `<a class="btn btn-primary" href="${esc(o.href)}" rel="noopener" data-checkout="quiz-${esc(o.id)}">${esc(root.dataset.buy!)} (${esc(o.store)})</a>` : ''}</div>`;
+    };
+    let html = '';
+    if (r.primary === 'free') {
+      const f = free[r.free!];
+      html += f ? `<div class="quiz-res"><span class="kicker">${esc(root.dataset.why!)}</span><h3>${esc(root.dataset.freelabel!)} ${esc(f.title)}</h3><a class="btn btn-primary" href="${esc(f.href)}">${esc(f.title)}</a></div>` : '';
+    } else html += card(r.primary, root.dataset.why!);
+    if (r.alt) html += card(r.alt, root.dataset.or!);
+    out.innerHTML = html;
+    out.querySelector<HTMLElement>('.quiz-res h3')?.setAttribute('tabindex', '-1');
+    out.querySelector<HTMLElement>('.quiz-res h3')?.focus();
+  });
+</script>

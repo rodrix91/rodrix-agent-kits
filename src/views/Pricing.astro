@@ -58,6 +58,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
         </div>
       ))}
     </div>
+    <p class="pricing-links" data-testid="pricing-compare"><a class="btn" href={url('/compare/', lang)}>{es ? 'Comparar kits · test de 3 preguntas' : 'Compare kits · 3-question quiz'}</a> <a class="btn btn-ghost" href={url('/trust/', lang)}>{es ? 'Garantía, licencia y pruebas' : 'Guarantee, license and testing'}</a></p>
     <BundleOffer lang={lang} />
     <section class="section" aria-labelledby="faq-h">
       <h2 id="faq-h">FAQ</h2>

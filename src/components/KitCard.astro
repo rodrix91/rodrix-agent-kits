@@ -1,10 +1,11 @@
 ---
 import { url, t, type Lang } from '../lib/i18n';
-import { bundlePending, checkoutPending, SOON, kitSearchText, type Kit } from '../lib/kits';
+import { bundlePending, checkoutPending, SOON, kitSearchText, buyUrl, type Kit } from '../lib/kits';
 const { kit, lang, searchable = false } = Astro.props as { kit: Kit; lang: Lang; searchable?: boolean };
 const d = kit.data, L = d[lang], s = t[lang];
 const soon = bundlePending(kit);
 const pending = checkoutPending(kit);
+const qv = searchable ? JSON.stringify({ title: L.title, summary: L.summary, inside: L.inside, install: d.installPath, tool: d.tool, price: d.tier === 'free' ? s.library.free : `$${d.price}`, href: url(`/kits/${kit.id}/`, lang), buy: d.tier === 'paid' && !soon ? buyUrl(kit) : '' }) : '';
 ---
 <article class="card kit-card reveal" data-slug={kit.id} data-tool={d.tool} data-category={d.category} data-langs={d.languages.join(',')} data-tier={d.tier} data-search={searchable ? kitSearchText(kit) : d.keywords.join(' ')}>
   <div class="kit-top"><span>{d.tool}</span><span>{d.tier === 'free' ? s.library.free : soon ? (lang === 'es' ? 'Próximamente' : 'Coming soon') : `$${d.price}`}</span></div>
@@ -17,4 +18,5 @@ const pending = checkoutPending(kit);
     {pending && <span class="tag" data-checkout-pending>{lang === 'es' ? 'Compra pronto' : 'Checkout soon'}</span>}
     {soon && <span class="tag" data-soon>{SOON[lang]}</span>}
   </div>
+  {searchable && <button type="button" class="btn btn-ghost btn-sm qv-btn" data-qv={qv}>{s.quick.view}<span class="sr-only">: {L.title}</span></button>}
 </article>

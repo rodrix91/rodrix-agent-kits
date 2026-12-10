@@ -1,0 +1,63 @@
+---
+import { t, url, type Lang } from '../lib/i18n';
+import { ANALYTICS } from '../config';
+interface Props { lang: Lang; source: string; type?: 'lead' | 'feedback'; interest?: string }
+const { lang, source, type = 'lead', interest = '' } = Astro.props;
+const s = t[lang].lead;
+---
+<section class="section lead-block" aria-labelledby={`lead-h-${lang}-${source}`}>
+  <div class="wrap">
+    <div class="lead-card">
+      <span class="kicker">{s.kicker}</span>
+      <h2 id={`lead-h-${lang}-${source}`}>{s.title}</h2>
+      <p>{s.sub}</p>
+      <form class="lead-form" data-leads={ANALYTICS.leads} data-source={source} data-type={type} data-ok={s.ok} data-err={s.err} data-required={s.required} data-page="" data-lang={lang}>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp" />
+        <div class="lead-grid">
+          <label>{s.name}<input class="input" name="name" type="text" maxlength="80" autocomplete="name" /></label>
+          <label>{s.email}<input class="input" name="email" type="email" required autocomplete="email" /></label>
+        </div>
+        <label>{s.interest}<input class="input" name="interest" type="text" maxlength="80" value={interest} /></label>
+        <label>{s.message}<textarea class="input" name="message" rows="4" maxlength="500"></textarea></label>
+        <label class="lead-consent"><input type="checkbox" name="consent" required /> {s.consent} <a href={url('/privacy/', lang)}>{lang === 'es' ? 'Privacidad' : 'Privacy'}</a>.</label>
+        <button class="btn btn-primary" type="submit">{s.submit}</button>
+        <p class="status muted" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLFormElement>('.lead-form').forEach((f) => {
+    f.dataset.page = location.pathname;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = f.querySelector('.status')!;
+      const fd = new FormData(f);
+      if (fd.get('website')) return;
+      const consent = f.querySelector<HTMLInputElement>('[name=consent]')!.checked;
+      const email = String(fd.get('email') || '').trim();
+      if (!consent || !email.includes('@')) { st.textContent = f.dataset.required!; return; }
+      const interest = String(fd.get('interest') || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+      const body = {
+        email,
+        name: String(fd.get('name') || '').trim().slice(0, 80),
+        message: String(fd.get('message') || '').trim().slice(0, 500),
+        interest,
+        type: f.dataset.type,
+        source: f.dataset.source,
+        page: f.dataset.page,
+        lang: f.dataset.lang,
+        consent: true,
+      };
+      const btn = f.querySelector('button')!;
+      btn.disabled = true;
+      try {
+        const r = await fetch(f.dataset.leads!, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), mode: 'cors', credentials: 'omit' });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { st.textContent = f.dataset.ok!; f.reset(); }
+        else st.textContent = f.dataset.err!;
+      } catch { st.textContent = f.dataset.err!; }
+      btn.disabled = false;
+    });
+  });
+</script>

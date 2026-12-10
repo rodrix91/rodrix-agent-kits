@@ -1,0 +1,99 @@
+---
+// /trust/: only verifiable facts (refund policy, license, how each paid kit was checked, payment processors, data handling).
+// No testimonials, no customer counts, no ratings. FAQs grouped by intent. Consented contact/feedback form.
+import Base from '../layouts/Base.astro';
+import LeadCapture from '../components/LeadCapture.astro';
+import { url, type Lang } from '../lib/i18n';
+import { BRAND, BUNDLE } from '../config';
+import { getKits } from '../lib/kits';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const paid = (await getKits()).filter((k) => k.data.tier === 'paid');
+const facts = es ? [
+  ['Garantía', `Reembolso completo dentro de 14 días: escribe a ${BRAND.email} con el correo de compra. Sin formularios.`],
+  ['Licencia', 'Kits gratis: MIT. Kits de pago y Kit Club: uso personal o un equipo de hasta 5 personas; no revender ni redistribuir.'],
+  ['Antes de pagar', 'Cada kit de pago muestra una vista previa real del archivo, el árbol de archivos y la ruta de instalación.'],
+  ['Pagos', 'Checkout de Gumroad o Whop. Nunca vemos ni guardamos los datos de tu tarjeta.'],
+  ['Privacidad', 'Sin cookies de rastreo. Contador propio sin IP ni identificadores, que respeta Do Not Track y GPC.'],
+  ['Idiomas', 'Inglés y español en las páginas; los kits indican sus idiomas.'],
+] : [
+  ['Guarantee', `Full refund within 14 days: email ${BRAND.email} from your purchase address. No forms.`],
+  ['License', 'Free kits: MIT. Paid kits and Kit Club: personal use or one team of up to 5; no resale or redistribution.'],
+  ['Before you pay', 'Every paid kit shows a real file preview, its file tree and the install path.'],
+  ['Payments', 'Gumroad or Whop checkout. We never see or store your card details.'],
+  ['Privacy', 'No tracking cookies. First-party counter with no IP and no identifiers; honors Do Not Track and GPC.'],
+  ['Languages', 'Pages in English and Spanish; each kit lists its languages.'],
+];
+const intents = es ? [
+  ['comprar', 'Antes de comprar', [
+    ['¿Cuál me conviene?', 'Usa el test de 3 preguntas en Comparar. Si quieres 2 o más kits de pago, el All-Access Bundle cuesta menos.'],
+    ['¿Puedo ver el contenido antes?', 'Sí. Cada ficha muestra la vista previa del archivo y el árbol de archivos real.'],
+    [`¿Cuánto ahorro con el bundle?`, `$${BUNDLE.separately - BUNDLE.price}: $${BUNDLE.price} en vez de $${BUNDLE.separately} por los 4 kits de pago.`],
+  ]],
+  ['usar', 'Instalar y usar', [
+    ['¿Dónde pongo los archivos?', 'Cada kit indica su ruta de instalación exacta (por ejemplo .cursor/rules/ o .claude/).'],
+    ['¿Funciona con mi agente?', 'Cursor, Claude Code, Codex y cualquier agente que lea AGENTS.md; los flujos n8n se importan en n8n.'],
+    ['¿Cómo se probó?', 'Cada kit dice qué se verificó y qué no (ver la lista de abajo). No afirmamos pruebas que no hicimos.'],
+  ]],
+  ['pago', 'Pagos y reembolsos', [
+    ['¿Cómo pido un reembolso?', `Escribe a ${BRAND.email} dentro de 14 días.`],
+    ['¿Puedo cancelar Kit Club?', 'Sí, cuando quieras desde Gumroad o Whop; mantienes acceso hasta fin del periodo.'],
+    ['¿Factura o recibo?', 'Gumroad y Whop envían el recibo a tu correo al pagar.'],
+  ]],
+  ['datos', 'Datos y privacidad', [
+    ['¿Qué guardan del formulario?', 'Solo lo que envías, con tu consentimiento. El correo se guarda cifrado y se usa solo para responderte. Pide el borrado cuando quieras.'],
+    ['¿Me agregan a una lista?', 'No. El newsletter es aparte y solo si te suscribes.'],
+  ]],
+] : [
+  ['buy', 'Before you buy', [
+    ['Which one fits me?', 'Take the 3-question quiz on Compare. If you want 2 or more paid kits, the All-Access Bundle costs less.'],
+    ['Can I see the contents first?', 'Yes. Every kit page shows the file preview and the real file tree.'],
+    ['How much does the bundle save?', `$${BUNDLE.separately - BUNDLE.price}: $${BUNDLE.price} instead of $${BUNDLE.separately} for the 4 paid kits.`],
+  ]],
+  ['use', 'Install and use', [
+    ['Where do the files go?', 'Every kit lists its exact install path (for example .cursor/rules/ or .claude/).'],
+    ['Does it work with my agent?', 'Cursor, Claude Code, Codex and any agent that reads AGENTS.md; n8n workflows import into n8n.'],
+    ['How was it tested?', 'Each kit says what was checked and what was not (see the list below). We do not claim tests we did not run.'],
+  ]],
+  ['pay', 'Payments and refunds', [
+    ['How do I get a refund?', `Email ${BRAND.email} within 14 days.`],
+    ['Can I cancel Kit Club?', 'Anytime from Gumroad or Whop; you keep access until the period ends.'],
+    ['Invoice or receipt?', 'Gumroad and Whop email the receipt when you pay.'],
+  ]],
+  ['data', 'Data and privacy', [
+    ['What does the form store?', 'Only what you send, with your consent. Your email is stored encrypted and used only to reply. Ask for deletion anytime.'],
+    ['Am I added to a list?', 'No. The newsletter is separate and only if you subscribe.'],
+  ]],
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: intents.flatMap(([, , qs]) => (qs as string[][]).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))) };
+const title = es ? 'Centro de confianza' : 'Trust center';
+---
+<Base title={title} description={es ? 'Garantía de 14 días, licencia, cómo se probó cada kit, pagos y privacidad. Solo hechos verificables, sin testimonios.' : '14-day guarantee, license, how each kit was tested, payments and privacy. Verifiable facts only, no testimonials.'} lang={lang} path="/trust/" jsonLd={[faqLd]}>
+  <div class="wrap">
+    <header class="page-head" style="max-width:760px">
+      <span class="kicker">{title}</span>
+      <h1>{es ? 'Lo que garantizamos, y cómo lo comprobamos.' : 'What we guarantee, and how we checked.'}</h1>
+      <p>{es ? 'Sin testimonios inventados ni cifras de clientes. Solo políticas y notas de verificación que puedes revisar.' : 'No invented testimonials or customer counts. Just policies and test notes you can check.'}</p>
+    </header>
+    <div class="trust-grid">
+      {facts.map(([h, p]) => <div class="card"><h2 style="font-size:var(--t-md);margin:0 0 .4rem">{h}</h2><p style="margin:0">{p}</p></div>)}
+    </div>
+    <section class="section" aria-labelledby="tested-h">
+      <h2 id="tested-h">{es ? 'Cómo se verificó cada kit de pago' : 'How each paid kit was checked'}</h2>
+      <p class="muted" style="font-size:var(--t-sm)">{es ? 'Texto original de cada ficha (en inglés), incluido lo que no se probó.' : 'Verbatim from each kit page, including what was not tested.'}</p>
+      <ul class="tested-list">{paid.map((k) => <li><a href={url(`/kits/${k.id}/`, lang)}>{k.data[lang].title}</a> <span class="tag">${k.data.price}</span><p lang="en">{k.data.tested}</p></li>)}</ul>
+    </section>
+    <section class="section" aria-labelledby="faq-h">
+      <h2 id="faq-h">{es ? 'Preguntas por intención' : 'FAQ by intent'}</h2>
+      <nav class="intent-nav" aria-label={es ? 'Temas' : 'Topics'}>{intents.map(([id, label]) => <a class="tag" href={`#faq-${id}`}>{label as string}</a>)}</nav>
+      {intents.map(([id, label, qs]) => (
+        <div class="faq intent" id={`faq-${id}`}>
+          <h3>{label as string}</h3>
+          {(qs as string[][]).map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      ))}
+      <p><a class="btn" href={url('/compare/', lang)}>{es ? 'Comparar kits y hacer el test' : 'Compare kits and take the quiz'}</a></p>
+    </section>
+  </div>
+  <LeadCapture lang={lang} source="trust" />
+</Base>

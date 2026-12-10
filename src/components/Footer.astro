@@ -12,6 +12,8 @@ const s = t[lang];
       <div><h2>{s.footer.product}</h2><ul>
         <li><a href={url('/kits/', lang)}>{s.nav.kits}</a></li>
         <li><a href={url('/pricing/', lang)}>{s.nav.pricing}</a></li>
+        <li><a href={url('/compare/', lang)}>{lang === 'es' ? 'Comparar kits' : 'Compare kits'}</a></li>
+        <li><a href={url('/trust/', lang)}>{lang === 'es' ? 'Confianza' : 'Trust center'}</a></li>
         <li><a href={url('/changelog/', lang)}>{s.nav.changelog}</a></li>
         <li><a href={asset(lang === 'es' ? '/es/rss.xml' : '/rss.xml')}>{s.footer.rss}</a></li>
       </ul></div>

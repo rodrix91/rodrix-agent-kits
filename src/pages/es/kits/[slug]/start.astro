@@ -1,0 +1,6 @@
+---
+import KitStart from '../../../../views/KitStart.astro';
+import { getKits } from '../../../../lib/kits';
+export async function getStaticPaths() { return (await getKits()).filter((k) => k.data.tier === 'paid').map((kit) => ({ params: { slug: kit.id }, props: { kit } })); }
+---
+<KitStart lang="es" kit={Astro.props.kit} />
