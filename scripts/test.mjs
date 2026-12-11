@@ -266,6 +266,19 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     checkState(cfgFlag, r('kits/agent-handoff-kit/index.html'), r('es/kits/agent-handoff-kit/index.html'), r('llms.txt'), r('llms-full.txt'), r('changelog/index.html') + r('es/changelog/index.html'), ['kits/index.html', 'es/kits/index.html', 'index.html', 'kits/one-source-of-truth/index.html'].map(r).join(''), 'flipped flag');
   } finally { execSync('rm -rf dist-included'); }
   ok(/one-source-of-truth\//.test(h) && h.includes('/guides/one-agents-md-for-claude-code-cursor-codex/'), 'handoff kit links one-source-of-truth + guide #2');
+  // discovery: guides must be one click from every page (nav + footer) and from the homepage (crawl depth 1)
+  for (const [f, lang] of [['index.html', 'en'], ['es/index.html', 'es'], ['kits/index.html', 'en'], ['es/pricing/index.html', 'es']]) {
+    const x = readFileSync('dist/' + f, 'utf8');
+    const g = lang === 'es' ? '/rodrix-agent-kits/es/guides/' : '/rodrix-agent-kits/guides/';
+    ok((x.match(new RegExp(`<a href="${g}"`, 'g')) || []).length >= 2, `guides linked from header nav and footer: ${f}`);
+  }
+  for (const [f, lang] of [['index.html', 'en'], ['es/index.html', 'es']]) {
+    const x = readFileSync('dist/' + f, 'utf8');
+    const links = new Set(x.match(new RegExp(`href="/rodrix-agent-kits/${lang === 'es' ? 'es/' : ''}guides/[a-z0-9-]+/"`, 'g')) || []);
+    ok(links.size >= 6, `homepage links to at least 6 guides directly (${lang}): ${links.size}`);
+  }
+  ok(/<title>Cursor rules, CLAUDE\.md &amp; AGENTS\.md kits/.test(readFileSync('dist/index.html', 'utf8')), 'home title carries the head terms (EN)');
+
   const t = readFileSync('dist/files/HANDOFF.template.md', 'utf8'); ok(t.split('\n').length <= 60 && /Written at commit/.test(t), 'handoff template < 60 lines with commit SHA field');
   ok(!/handoff-check\.sh\n|stop_hook_active/.test(t), 'handoff preview file does not include paid bundle files');
   ok(readFileSync('dist/llms.txt', 'utf8').includes('/kits/agent-handoff-kit/') && readFileSync('dist/sitemap-0.xml', 'utf8').includes('/kits/agent-handoff-kit/'), 'handoff kit in llms.txt + sitemap');
