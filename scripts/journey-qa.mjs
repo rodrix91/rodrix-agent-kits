@@ -56,8 +56,8 @@ for (const vp of [{ n: 'mobile', w: 390, h: 844 }, { n: 'desktop', w: 1440, h: 9
   await ctx.close();
 }
 await b.close();
-// Expected prices (verified against Gumroad pages and the Whop API: plan_JxbjqvhHbh7dt $12, plan_ocKnXkBrV1qus $29, plan_wl0RBfMmENiah $7/mo)
-const EXPECT = { 'rodrix91.gumroad.com/l/full-stack-pro': 19, 'rodrix91.gumroad.com/l/agent-skills-pack': 12, 'rodrix91.gumroad.com/l/n8n-automation-pack': 15, 'rodrix91.gumroad.com/l/kit-club': 7, 'whop.com/checkout/plan_JxbjqvhHbh7dt': 12, 'whop.com/checkout/plan_ocKnXkBrV1qus': 29, 'whop.com/checkout/plan_wl0RBfMmENiah': 7 };
+// Expected prices (verified against Gumroad pages and the Whop API: ch_Mctcnvq9w99aVix $12, ch_Br2QnQHWX7WLNkq $29, ch_0clnYxT9fWpgEeV $7/mo)
+const EXPECT = { 'rodrix91.gumroad.com/l/full-stack-pro': 19, 'rodrix91.gumroad.com/l/agent-skills-pack': 12, 'rodrix91.gumroad.com/l/n8n-automation-pack': 15, 'rodrix91.gumroad.com/l/kit-club': 7, 'whop.com/checkout/ch_Mctcnvq9w99aVix/': 12, 'whop.com/checkout/ch_Br2QnQHWX7WLNkq/': 29, 'whop.com/checkout/ch_0clnYxT9fWpgEeV/': 7 };
 const canon = (h) => { const u = new URL(h); return u.host + u.pathname; };
 const merged = new Map();
 for (const [href, where] of out.checkouts) { if (href.startsWith('__')) continue; const c = canon(href); merged.set(c, [...(merged.get(c) || []), ...where]); }

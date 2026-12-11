@@ -55,7 +55,7 @@ test('target list covers site, 4 Gumroad pages and Whop checkout over HTTPS', ()
   const { targets } = JSON.parse(readFileSync(new URL('./uptime-targets.json', import.meta.url), 'utf8'));
   assert.ok(targets.every((t) => t.url.startsWith('https://')));
   assert.equal(targets.filter((t) => t.url.includes('gumroad.com/l/')).length, 4);
-  assert.ok(targets.some((t) => t.url === 'https://whop.com/checkout/plan_wl0RBfMmENiah'));
+  assert.ok(targets.some((t) => t.url === 'https://whop.com/checkout/ch_0clnYxT9fWpgEeV/'));
   assert.ok(targets.some((t) => t.url === 'https://rodrix91.github.io/rodrix-agent-kits/'));
 });
 

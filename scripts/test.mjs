@@ -63,7 +63,7 @@ ok(/FAQPage/.test(readFileSync('dist/pricing/index.html', 'utf8')), 'FAQPage JSO
   for (const pre of ['', 'es/']) {
     const c = r(pre + 'compare/index.html');
     ok(/<table class="cmp"/.test(c) && /id="quiz-form"/.test(c), `compare page has table + quiz: /${pre}compare/`);
-    ok(c.includes('plan_ocKnXkBrV1qus') && c.includes('gumroad.com/l/full-stack-pro') && c.includes('plan_JxbjqvhHbh7dt'), `compare links real checkouts: /${pre}compare/`);
+    ok(c.includes('ch_Br2QnQHWX7WLNkq') && c.includes('gumroad.com/l/full-stack-pro') && c.includes('ch_Mctcnvq9w99aVix'), `compare links real checkouts: /${pre}compare/`);
     const tr = r(pre + 'trust/index.html');
     ok(/FAQPage/.test(tr) && /class="lead-form"/.test(tr) && !/testimonial-card|★/.test(tr), `trust page: FAQ JSON-LD, consented form, no testimonials: /${pre}trust/`);
     ok(/required/.test(tr.match(/name="consent"[^>]*>/)?.[0] || ''), `lead form consent is required: /${pre}trust/`);
@@ -282,7 +282,7 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
   const whopUrl = (cfgT.match(/products: \{\s*'agent-config-hygiene-kit': '([^']+)'/) || [])[1];
   if (pendingCfg && whopUrl) {
     // growth 2026-12-03: sold via one-time Whop checkout until the Gumroad listing exists
-    ok(he.includes(whopUrl) && hs.includes(whopUrl) && /^https:\/\/whop\.com\/checkout\/plan_/.test(whopUrl), 'config hygiene kit: Whop checkout linked on EN + ES');
+    ok(he.includes(whopUrl) && hs.includes(whopUrl) && /^https:\/\/whop\.com\/checkout\/(?:plan_|ch_)/.test(whopUrl), 'config hygiene kit: Whop checkout linked on EN + ES');
     ok(!/data-checkout-note/.test(he + hs) && !/Coming soon · get notified/.test(he) && !/Muy pronto · avísame/.test(hs), 'config hygiene kit: no pending note once Whop checkout is live');
     ok(!new RegExp(`gumroad-button"[^>]*href="${whopUrl}`).test(he) && !new RegExp(`href="${whopUrl}"[^>]*data-gumroad`).test(he), 'config hygiene kit: Whop link has no Gumroad overlay attributes');
     ok(!/Or get it in Kit Club for/.test(he) && /Kit Club on Whop/.test(he) && /Kit Club en Whop/.test(hs), 'config hygiene kit: Kit Club claim limited to Whop (Gumroad Kit Club not updated)');
@@ -353,7 +353,7 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
 }
 
 // F-WHOP-1 Whop as secondary Kit Club checkout (Steve 2026-11-09): next to every Gumroad Kit Club button, outline style, Gumroad stays primary
-{ const WHOP = 'https://whop.com/checkout/plan_wl0RBfMmENiah', CLUB = 'https://rodrix91.gumroad.com/l/kit-club';
+{ const WHOP = 'https://whop.com/checkout/ch_0clnYxT9fWpgEeV/', CLUB = 'https://rodrix91.gumroad.com/l/kit-club';
   const cfg = readFileSync('src/config.ts', 'utf8');
   ok(/kitClubMonthly: 7\b/.test(cfg) && cfg.includes(`kitClub: '${WHOP}'`), 'Whop plan configured; Kit Club price unchanged ($7)');
   const paid = readdirSync('src/content/kits').filter((f) => /tier: "paid"/.test(readFileSync('src/content/kits/' + f, 'utf8')) && !pendingCheckoutKit(f)).map((f) => `kits/${f.replace(/\.md$/, '')}/`);
