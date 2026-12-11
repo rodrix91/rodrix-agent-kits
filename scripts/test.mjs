@@ -266,6 +266,18 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     checkState(cfgFlag, r('kits/agent-handoff-kit/index.html'), r('es/kits/agent-handoff-kit/index.html'), r('llms.txt'), r('llms-full.txt'), r('changelog/index.html') + r('es/changelog/index.html'), ['kits/index.html', 'es/kits/index.html', 'index.html', 'kits/one-source-of-truth/index.html'].map(r).join(''), 'flipped flag');
   } finally { execSync('rm -rf dist-included'); }
   ok(/one-source-of-truth\//.test(h) && h.includes('/guides/one-agents-md-for-claude-code-cursor-codex/'), 'handoff kit links one-source-of-truth + guide #2');
+  // GEO: llms.txt carries the offers/prices/policies as plain text, and the README (cited by chatbots) lists every free kit + guide
+  { const L = readFileSync('dist/llms.txt', 'utf8'), LF = readFileSync('dist/llms-full.txt', 'utf8'), RM = readFileSync('README.md', 'utf8');
+    ok(L.includes('## Paid offers and pricing (USD)') && LF.includes('## Paid offers and pricing (USD)'), 'llms.txt + llms-full.txt have the paid offers and pricing section');
+    for (const [n, price] of [['Full-stack Pro', '$19'], ['Agent Skills Pack', '$12'], ['n8n Automation Pack', '$15'], ['Agent config hygiene kit', '$12'], ['All-Access Bundle', '$29'], ['Kit Club', '$7/mo']]) ok(L.includes(`- ${n}: ${price}`), `llms.txt offer line: ${n} ${price}`);
+    ok(/whop\.com\/checkout\/ch_Br2QnQHWX7WLNkq\//.test(L) && /whop\.com\/checkout\/ch_Mctcnvq9w99aVix\//.test(L), 'llms.txt keeps the Whop ch_ checkout links from config');
+    for (const q of ['/compare/', '/trust/', '/es/kits/', '/es/pricing/', '/es/compare/', '/es/trust/']) ok(L.includes('rodrix-agent-kits' + q), `llms.txt links ${q}`);
+    ok(/Refund: 14 days/.test(L), 'llms.txt states the refund window');
+    for (const f of readdirSync('src/content/kits').filter((x) => x.endsWith('.md'))) { const m = readFileSync('src/content/kits/' + f, 'utf8'); if (/^tier:\s*"?free/m.test(m)) ok(RM.includes(`/kits/${f.replace('.md', '')}/`), `README lists free kit ${f}`); }
+    for (const f of readdirSync('src/content/guides').filter((x) => x.endsWith('.md'))) ok(RM.includes(`/guides/${f.replace('.md', '')}/`), `README lists guide ${f}`);
+    ok(/llms\.txt/.test(RM) && /\$29/.test(RM) && /\$7\/month/.test(RM), 'README links llms.txt and states bundle/Kit Club prices');
+    for (const f of ['compare/index.html', 'es/compare/index.html']) { const x = readFileSync('dist/' + f, 'utf8'); ok(/"@type":"ItemList"/.test(x) && /"@type":"Product"/.test(x) && /"@type":"BreadcrumbList"/.test(x) && /"priceCurrency":"USD"/.test(x), `compare JSON-LD ItemList+Product+Offer+Breadcrumb: ${f}`); }
+  }
   // discovery: guides must be one click from every page (nav + footer) and from the homepage (crawl depth 1)
   for (const [f, lang] of [['index.html', 'en'], ['es/index.html', 'es'], ['kits/index.html', 'en'], ['es/pricing/index.html', 'es']]) {
     const x = readFileSync('dist/' + f, 'utf8');
