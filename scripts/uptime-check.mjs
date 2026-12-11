@@ -37,9 +37,16 @@ export async function runChecks(targets, opts) {
   return { checkedAt: new Date().toISOString(), ok: results.every((r) => r.ok), failed: results.filter((r) => !r.ok).length, results };
 }
 
+/** Treat diagnostics as plain text rather than Markdown structure. */
+function markdownCell(value) {
+  return String(value ?? '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/gu, ' ')
+    .replace(/[&<>\\|`*_~\[\]()!@#]/gu, (char) => '&#' + char.codePointAt(0) + ';');
+}
+
 /** Markdown body for the alert issue. */
 export function toMarkdown(report) {
-  const rows = report.results.map((r) => `| ${r.ok ? 'OK' : '**FAIL**'} | ${r.name} | ${r.status || '-'} | ${r.ms ?? '-'} | ${r.ok ? '' : (r.error || '').replace(/\|/g, '\\|')} |`);
+  const rows = report.results.map((r) => `| ${r.ok ? 'OK' : '**FAIL**'} | ${markdownCell(r.name)} | ${markdownCell(r.status || '-')} | ${markdownCell(r.ms ?? '-')} | ${r.ok ? '' : markdownCell(r.error)} |`);
   return [`Checked at ${report.checkedAt} (UTC). Failed: ${report.failed}/${report.results.length}.`, '', '| State | Target | HTTP | ms | Error |', '|---|---|---|---|---|', ...rows].join('\n');
 }
 
