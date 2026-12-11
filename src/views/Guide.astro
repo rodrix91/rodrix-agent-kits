@@ -7,7 +7,7 @@ import BuyButton from '../components/BuyButton.astro';
 import { offer, priceLabel, type OfferId } from '../lib/offers';
 import { url } from '../lib/i18n';
 import { getKits, buyUrl } from '../lib/kits';
-import { render, getEntry, type CollectionEntry } from 'astro:content';
+import { render, getEntry, getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../lib/i18n';
 const { guide, lang = 'en' } = Astro.props as { guide: CollectionEntry<'guides'> | CollectionEntry<'guidesEs'>; lang?: Lang };
 const es = lang === 'es';
@@ -32,17 +32,28 @@ const ld = [
   ...(g.howto ? [{ '@context': 'https://schema.org', '@type': 'HowTo', name: g.howto.name, inLanguage: lang, step: g.howto.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.name, text: st.text, url: `${pageUrl}#step-${i + 1}` })) }] : []),
 ];
 // Contextual offer callout (featured guides only): matching offer from offers.ts (prices/checkout single-sourced from config).
-const GUIDE_OFFERS: Record<string, { id: OfferId; en: string; es: string }> = {
+const GUIDE_OFFERS: Record<string, { id: OfferId; en: string; es: string; details?: string }> = {
   'claude-md-template': { id: 'agent-config-hygiene-kit', en: 'CLAUDE.md is context, not enforcement. The hygiene kit turns your must-never rules into hooks that actually block the action.', es: 'CLAUDE.md es contexto, no una garantía. El kit de higiene convierte tus reglas de nunca-jamás en hooks que sí bloquean la acción.' },
   'agents-md-example': { id: 'agent-config-hygiene-kit', en: 'Keep one AGENTS.md as the source of truth and back its hard rules with hooks. The hygiene kit ships both, ready to copy.', es: 'Mantén un solo AGENTS.md como fuente de verdad y respalda sus reglas críticas con hooks. El kit de higiene trae ambos, listos para copiar.' },
   'claude-code-hooks-examples': { id: 'agent-config-hygiene-kit', en: 'Want these hooks wired up without writing them? The hygiene kit includes three tested hook scripts plus the settings.json.', es: '¿Quieres estos hooks ya configurados? El kit de higiene incluye tres scripts de hooks probados y el settings.json.' },
   'cursor-rules-nextjs': { id: 'fullstack-pro-bundle', en: 'Building on Next.js + Supabase? Full-stack Pro adds multi-tenant RLS rules with policy tests, secure Server Action rules and the handoff kit.', es: '¿Construyes con Next.js + Supabase? Full-stack Pro suma reglas RLS multi-tenant con tests de políticas, reglas para Server Actions seguras y el kit de handoff.' },
   'cursor-rules-python': { id: 'agent-skills-pack', en: 'Want your agent to review and test Python changes the same way every time? The Agent Skills Pack adds reusable review, test, triage and refactor skills.', es: '¿Quieres que tu agente revise y pruebe cambios de Python siempre igual? El Agent Skills Pack suma skills reutilizables de review, tests, triage y refactor.' },
   'best-cursor-rules-claude-code-packs': { id: 'all-access', en: 'Not sure which paid kit fits? The All-Access Bundle covers all four for less than buying them separately, and each kit has a free preview first.', es: '¿No sabes qué kit de pago te conviene? El All-Access Bundle incluye los cuatro por menos que por separado, y cada kit tiene vista previa gratis.' },
+  'agents-md-vs-claude-md-vs-cursor-rules': { id: 'agent-config-hygiene-kit', en: 'Rules in AGENTS.md, CLAUDE.md and Cursor rules drift apart. The hygiene kit keeps one AGENTS.md and turns the rules that must never break into hooks.', es: 'Las reglas de AGENTS.md, CLAUDE.md y Cursor se desincronizan. El kit de higiene mantiene un solo AGENTS.md y convierte las reglas que nunca deben romperse en hooks.' },
+  'one-agents-md-for-claude-code-cursor-codex': { id: 'agent-config-hygiene-kit', en: 'One AGENTS.md is the start; enforcing it is the hard part. The hygiene kit adds hooks that block the actions your rules forbid.', es: 'Un solo AGENTS.md es el comienzo; hacerlo cumplir es lo difícil. El kit de higiene agrega hooks que bloquean las acciones que tus reglas prohíben.' },
+  'keep-coding-agents-away-from-env-files': { id: 'agent-config-hygiene-kit', en: 'A line in AGENTS.md is not protection. The hygiene kit includes a PreToolUse hook that blocks destructive commands before they run (the free secrets pack covers the deny rules).', es: 'Una línea en AGENTS.md no protege. El kit de higiene incluye un hook PreToolUse que bloquea comandos destructivos antes de ejecutarse (el pack gratis de secretos cubre las reglas deny).' },
+  'hand-off-task-claude-code-to-codex': { id: 'fullstack-pro-bundle', details: 'agent-handoff-kit', en: 'The Agent handoff kit (HANDOFF.md plus a Claude Code Stop hook) is included in Full-stack Pro, with the Next.js + Supabase rules.', es: 'El Agent handoff kit (HANDOFF.md más un hook Stop de Claude Code) está incluido en Full-stack Pro, junto con las reglas de Next.js + Supabase.' },
+  'where-to-put-cursor-rules-mdc': { id: 'kit-club', en: 'Want ready-made rules for more stacks? Kit Club gives you every paid bundle while subscribed, plus new kits as they ship. Cancel anytime.', es: '¿Quieres reglas listas para más stacks? Kit Club te da todos los bundles de pago mientras estés suscrito, más kits nuevos. Cancela cuando quieras.' },
 };
 const go = GUIDE_OFFERS[guide.id];
 const goOffer = go ? offer(go.id) : undefined;
-const goDetails = goOffer ? (goOffer.kits[0] && goOffer.id !== 'all-access' ? url(`/kits/${goOffer.kits[0]}/`, lang) : url('/pricing/', lang)) : '';
+const goDetails = goOffer ? ((go.details || goOffer.kits[0]) && goOffer.id !== 'all-access' ? url(`/kits/${go.details || goOffer.kits[0]}/`, lang) : url('/pricing/', lang)) : '';
+// Related guides: shared kits first, then most recently updated (deterministic); gives every guide crawlable guide-to-guide links.
+const siblings = (await getCollection(es ? 'guidesEs' : 'guides')).filter((x) => x.id !== guide.id);
+const related = siblings
+  .map((x) => ({ x, shared: x.data.kits.filter((k) => g.kits.includes(k)).length }))
+  .sort((a, b) => b.shared - a.shared || b.x.data.updated.getTime() - a.x.data.updated.getTime() || a.x.id.localeCompare(b.x.id))
+  .slice(0, 3).map((r) => r.x);
 // Primary CTA: first kit of the guide (paid kit -> buy, free kit -> get it free)
 const lead = kits[0];
 const leadPaid = lead.data.tier === 'paid' && !!buyUrl(lead);
@@ -77,6 +88,8 @@ const leadTitle = lead.data[lang].title.split(':')[0];
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{es ? 'Fuentes' : 'Sources'}</h2>
       <ul class="prose">{g.sources.map((s) => <li><a href={s} rel="noopener">{s}</a></li>)}</ul>
       <p class="muted" style="font-size:var(--t-sm)">{es ? 'Verificado contra la documentación oficial de arriba el ' : 'Checked against the official docs above on '}<time datetime={date}>{date}</time>.</p>
+      <nav class="related-guides" data-testid="related-guides" aria-labelledby="related-h" style="margin-top:2.5rem"><h2 id="related-h" style="font-size:var(--t-lg)">{es ? 'Guías relacionadas' : 'Related guides'}</h2>
+        <ul class="prose">{related.map((r) => <li><a href={url(`/guides/${r.id}/`, lang)}>{r.data.title}</a></li>)}</ul></nav>
     </article>
     <BundleOffer lang={lang} compact />
     <section class="section" aria-labelledby="kits-h" style="padding-bottom:0"><h2 id="kits-h">{es ? 'Kits listos para usar' : 'Ready-made kits'}</h2><div class="grid grid-3">{kits.map((k) => <KitCard kit={k} lang={lang} />)}</div></section>
