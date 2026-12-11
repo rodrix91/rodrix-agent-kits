@@ -5,7 +5,7 @@ interface Props { lang: Lang; path: string; enOnly?: boolean }
 const { lang, path, enOnly = false } = Astro.props;
 const s = t[lang];
 const other: Lang = lang === 'en' ? 'es' : 'en';
-const links = [['/kits/', s.nav.kits], ['/pricing/', s.nav.pricing], ['/sponsors/', s.nav.sponsors], ['/about/', s.nav.about], ['/changelog/', s.nav.changelog]];
+const links = [['/kits/', s.nav.kits], ['/guides/', s.nav.guides], ['/pricing/', s.nav.pricing], ['/sponsors/', s.nav.sponsors], ['/about/', s.nav.about], ['/changelog/', s.nav.changelog]];
 ---
 <header class="hdr" id="hdr">
   <div class="wrap">

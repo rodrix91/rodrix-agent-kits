@@ -12,7 +12,7 @@ export const asset = (p: string) => BASE + (p.startsWith('/') ? p : '/' + p);
 
 export const t = {
   en: {
-    nav: { kits: 'Kits', pricing: 'Pricing', sponsors: 'Sponsors', about: 'About', changelog: 'Changelog' },
+    nav: { kits: 'Kits', guides: 'Guides', pricing: 'Pricing', sponsors: 'Sponsors', about: 'About', changelog: 'Changelog' },
     skip: 'Skip to content', switchLang: 'Español', switchLangCode: 'es', theme: 'Toggle color theme', menu: 'Menu',
     cta: { browse: 'Browse free kits', club: 'Join Kit Club', soon: 'Coming soon · get notified', buy: 'Buy bundle', copy: 'Copy file', copied: 'Copied', download: 'Download', view: 'View kit' },
     hero: {
@@ -43,7 +43,7 @@ export const t = {
     share: { copy: 'Copy link', copied: 'Link copied' },
   },
   es: {
-    nav: { kits: 'Kits', pricing: 'Precios', sponsors: 'Patrocinio', about: 'Nosotros', changelog: 'Novedades' },
+    nav: { kits: 'Kits', guides: 'Guías', pricing: 'Precios', sponsors: 'Patrocinio', about: 'Nosotros', changelog: 'Novedades' },
     skip: 'Saltar al contenido', switchLang: 'English', switchLangCode: 'en', theme: 'Cambiar tema de color', menu: 'Menú',
     cta: { browse: 'Ver kits gratis', club: 'Unirme al Kit Club', soon: 'Muy pronto · avísame', buy: 'Comprar bundle', copy: 'Copiar archivo', copied: 'Copiado', download: 'Descargar', view: 'Ver kit' },
     hero: {
