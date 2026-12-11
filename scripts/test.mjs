@@ -298,7 +298,21 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
       if (slug === 'best-cursor-rules-claude-code-packs') ok(!howto, `[${tag}] comparison guide has no HowTo (no steps on the page)`);
       else ok(howto && howto.step.length >= 3 && howto.step.every((st) => body.includes(strip(st.name))), `[${tag}] HowTo steps are visible on the page`);
     }
-    ok(!/data-testid="guide-offer"/.test(readFileSync('dist/guides/where-to-put-cursor-rules-mdc/index.html', 'utf8')), 'non-featured guides get no callout (no spam)');
+    // the other 5 guides: callout too (hygiene kit x3, Full-stack Pro via the handoff kit, Kit Club); every guide gets 3 related-guide links
+    const HYG_L = ['Agent config hygiene kit', '$12', WHOP_HYG, 'kits/agent-config-hygiene-kit/'];
+    const REST = { 'agents-md-vs-claude-md-vs-cursor-rules': HYG_L, 'one-agents-md-for-claude-code-cursor-codex': HYG_L, 'keep-coding-agents-away-from-env-files': HYG_L, 'hand-off-task-claude-code-to-codex': ['Full-stack Pro', '$19', 'https://rodrix91.gumroad.com/l/full-stack-pro', 'kits/agent-handoff-kit/'], 'where-to-put-cursor-rules-mdc': ['Kit Club', '$7/mo', 'https://rodrix91.gumroad.com/l/kit-club', 'pricing/'] };
+    for (const [slug, [name, price, checkout, details]] of Object.entries(REST)) for (const lang of ['en', 'es']) {
+      const pre = lang === 'es' ? 'es/' : '', x = readFileSync(`dist/${pre}guides/${slug}/index.html`, 'utf8'), tag = `${lang}/${slug}`;
+      const i = x.indexOf('data-testid="guide-offer"'), box = i < 0 ? '' : x.slice(i, x.indexOf('</aside>', i));
+      ok(i > -1 && (box.includes(`${name} · ${price}`) || (lang === 'es' && price === '$7/mo' && box.includes(`${name} · $7/mes`)) || (lang === 'es' && name === 'Agent config hygiene kit' && box.includes(`Kit de higiene de configuración · ${price}`))), `[${tag}] offer callout (${name} ${price})`);
+      ok(box.includes(`href="/rodrix-agent-kits/${pre}${details}"`) && box.includes(`href="/rodrix-agent-kits/${pre}compare/"`) && box.includes(`href="${checkout}"`), `[${tag}] callout links kit/pricing + compare + intact checkout`);
+    }
+    const ALL_GUIDES = readdirSync('src/content/guides').filter((f) => f.endsWith('.md')).map((f) => f.replace('.md', ''));
+    for (const slug of ALL_GUIDES) for (const lang of ['en', 'es']) {
+      const pre = lang === 'es' ? 'es/' : '', x = readFileSync(`dist/${pre}guides/${slug}/index.html`, 'utf8'), j = x.indexOf('data-testid="related-guides"'), nav = j < 0 ? '' : x.slice(j, x.indexOf('</nav>', j));
+      const links = [...new Set([...nav.matchAll(new RegExp(`href="/rodrix-agent-kits/${pre}guides/([a-z0-9-]+)/"`, 'g'))].map((m) => m[1]))];
+      ok(links.length === 3 && !links.includes(slug) && links.every((l) => ALL_GUIDES.includes(l)), `[${lang}/${slug}] 3 related guides, none self, all real`);
+    }
   }
   // discovery: guides must be one click from every page (nav + footer) and from the homepage (crawl depth 1)
   for (const [f, lang] of [['index.html', 'en'], ['es/index.html', 'es'], ['kits/index.html', 'en'], ['es/pricing/index.html', 'es']]) {
