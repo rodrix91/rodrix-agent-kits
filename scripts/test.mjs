@@ -278,6 +278,28 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     ok(/llms\.txt/.test(RM) && /\$29/.test(RM) && /\$7\/month/.test(RM), 'README links llms.txt and states bundle/Kit Club prices');
     for (const f of ['compare/index.html', 'es/compare/index.html']) { const x = readFileSync('dist/' + f, 'utf8'); ok(/"@type":"ItemList"/.test(x) && /"@type":"Product"/.test(x) && /"@type":"BreadcrumbList"/.test(x) && /"priceCurrency":"USD"/.test(x), `compare JSON-LD ItemList+Product+Offer+Breadcrumb: ${f}`); }
   }
+  // conversion: 6 featured guides x EN/ES carry a contextual offer callout (matching offer, price, checkout, /compare/) + valid JSON-LD that matches visible content
+  { const WHOP_HYG = 'https://whop.com/checkout/ch_Mctcnvq9w99aVix/', WHOP_ALL = 'https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/';
+    const HYG_ES = 'Kit de higiene de configuración';
+    const FEATURED = { 'claude-md-template': ['Agent config hygiene kit', '$12', WHOP_HYG, 'kits/agent-config-hygiene-kit/'], 'agents-md-example': ['Agent config hygiene kit', '$12', WHOP_HYG, 'kits/agent-config-hygiene-kit/'], 'claude-code-hooks-examples': ['Agent config hygiene kit', '$12', WHOP_HYG, 'kits/agent-config-hygiene-kit/'], 'cursor-rules-nextjs': ['Full-stack Pro', '$19', 'https://rodrix91.gumroad.com/l/full-stack-pro', 'kits/supabase-rls-security-rules/'], 'cursor-rules-python': ['Agent Skills Pack', '$12', 'https://rodrix91.gumroad.com/l/agent-skills-pack', 'kits/code-review-agent-skill/'], 'best-cursor-rules-claude-code-packs': ['All-Access Bundle', '$29', WHOP_ALL, 'pricing/'] };
+    const strip = (x) => x.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+    for (const [slug, [name, price, checkout, details]] of Object.entries(FEATURED)) for (const lang of ['en', 'es']) {
+      const pre = lang === 'es' ? 'es/' : '', f = `dist/${pre}guides/${slug}/index.html`, x = readFileSync(f, 'utf8'), tag = `${lang}/${slug}`;
+      const i = x.indexOf('data-testid="guide-offer"'), box = i < 0 ? '' : x.slice(i, x.indexOf('</aside>', i));
+      ok(i > -1 && (box.includes(`${name} · ${price}`) || (lang === 'es' && name === 'Agent config hygiene kit' && box.includes(`${HYG_ES} · ${price}`))), `[${tag}] offer callout names the matching offer + price (${name} ${price})`);
+      ok(box.includes(`href="/rodrix-agent-kits/${pre}${details}"`), `[${tag}] callout links the matching kit/pricing page`);
+      ok(box.includes(`href="/rodrix-agent-kits/${pre}compare/"`), `[${tag}] callout links ${pre}compare/`);
+      ok(box.includes(`href="${checkout}"`), `[${tag}] callout checkout link intact: ${checkout}`);
+      ok(!/<script|onclick/.test(box) && x.indexOf('id="faq-h"') > i, `[${tag}] callout is plain HTML, before the FAQ`);
+      const ld = [...x.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])), types = ld.map((d) => d['@type']), body = strip(x);
+      ok(['Article', 'FAQPage', 'BreadcrumbList'].every((t) => types.includes(t)), `[${tag}] JSON-LD has Article + FAQPage + BreadcrumbList`);
+      const faq = ld.find((d) => d['@type'] === 'FAQPage'); ok(faq.mainEntity.length >= 2 && faq.mainEntity.every((q) => body.includes(strip(q.name)) && body.includes(strip(q.acceptedAnswer.text).slice(0, 60))), `[${tag}] FAQPage questions and answers are visible on the page`);
+      const howto = ld.find((d) => d['@type'] === 'HowTo');
+      if (slug === 'best-cursor-rules-claude-code-packs') ok(!howto, `[${tag}] comparison guide has no HowTo (no steps on the page)`);
+      else ok(howto && howto.step.length >= 3 && howto.step.every((st) => body.includes(strip(st.name))), `[${tag}] HowTo steps are visible on the page`);
+    }
+    ok(!/data-testid="guide-offer"/.test(readFileSync('dist/guides/where-to-put-cursor-rules-mdc/index.html', 'utf8')), 'non-featured guides get no callout (no spam)');
+  }
   // discovery: guides must be one click from every page (nav + footer) and from the homepage (crawl depth 1)
   for (const [f, lang] of [['index.html', 'en'], ['es/index.html', 'es'], ['kits/index.html', 'en'], ['es/pricing/index.html', 'es']]) {
     const x = readFileSync('dist/' + f, 'utf8');

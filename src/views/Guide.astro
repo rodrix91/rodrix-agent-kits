@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import KitCard from '../components/KitCard.astro';
 import Newsletter from '../components/Newsletter.astro';
 import BundleOffer from '../components/BundleOffer.astro';
+import BuyButton from '../components/BuyButton.astro';
+import { offer, priceLabel, type OfferId } from '../lib/offers';
 import { url } from '../lib/i18n';
 import { getKits, buyUrl } from '../lib/kits';
 import { render, getEntry, type CollectionEntry } from 'astro:content';
@@ -29,6 +31,18 @@ const ld = [
     { '@type': 'ListItem', position: 3, name: g.title, item: pageUrl }] },
   ...(g.howto ? [{ '@context': 'https://schema.org', '@type': 'HowTo', name: g.howto.name, inLanguage: lang, step: g.howto.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.name, text: st.text, url: `${pageUrl}#step-${i + 1}` })) }] : []),
 ];
+// Contextual offer callout (featured guides only): matching offer from offers.ts (prices/checkout single-sourced from config).
+const GUIDE_OFFERS: Record<string, { id: OfferId; en: string; es: string }> = {
+  'claude-md-template': { id: 'agent-config-hygiene-kit', en: 'CLAUDE.md is context, not enforcement. The hygiene kit turns your must-never rules into hooks that actually block the action.', es: 'CLAUDE.md es contexto, no una garantía. El kit de higiene convierte tus reglas de nunca-jamás en hooks que sí bloquean la acción.' },
+  'agents-md-example': { id: 'agent-config-hygiene-kit', en: 'Keep one AGENTS.md as the source of truth and back its hard rules with hooks. The hygiene kit ships both, ready to copy.', es: 'Mantén un solo AGENTS.md como fuente de verdad y respalda sus reglas críticas con hooks. El kit de higiene trae ambos, listos para copiar.' },
+  'claude-code-hooks-examples': { id: 'agent-config-hygiene-kit', en: 'Want these hooks wired up without writing them? The hygiene kit includes three tested hook scripts plus the settings.json.', es: '¿Quieres estos hooks ya configurados? El kit de higiene incluye tres scripts de hooks probados y el settings.json.' },
+  'cursor-rules-nextjs': { id: 'fullstack-pro-bundle', en: 'Building on Next.js + Supabase? Full-stack Pro adds multi-tenant RLS rules with policy tests, secure Server Action rules and the handoff kit.', es: '¿Construyes con Next.js + Supabase? Full-stack Pro suma reglas RLS multi-tenant con tests de políticas, reglas para Server Actions seguras y el kit de handoff.' },
+  'cursor-rules-python': { id: 'agent-skills-pack', en: 'Want your agent to review and test Python changes the same way every time? The Agent Skills Pack adds reusable review, test, triage and refactor skills.', es: '¿Quieres que tu agente revise y pruebe cambios de Python siempre igual? El Agent Skills Pack suma skills reutilizables de review, tests, triage y refactor.' },
+  'best-cursor-rules-claude-code-packs': { id: 'all-access', en: 'Not sure which paid kit fits? The All-Access Bundle covers all four for less than buying them separately, and each kit has a free preview first.', es: '¿No sabes qué kit de pago te conviene? El All-Access Bundle incluye los cuatro por menos que por separado, y cada kit tiene vista previa gratis.' },
+};
+const go = GUIDE_OFFERS[guide.id];
+const goOffer = go ? offer(go.id) : undefined;
+const goDetails = goOffer ? (goOffer.kits[0] && goOffer.id !== 'all-access' ? url(`/kits/${goOffer.kits[0]}/`, lang) : url('/pricing/', lang)) : '';
 // Primary CTA: first kit of the guide (paid kit -> buy, free kit -> get it free)
 const lead = kits[0];
 const leadPaid = lead.data.tier === 'paid' && !!buyUrl(lead);
@@ -46,6 +60,18 @@ const leadTitle = lead.data[lang].title.split(':')[0];
       </aside>
       <div class="prose"><Content /></div>
       {g.howto && <section aria-labelledby="howto-h"><h2 id="howto-h" style="font-size:var(--t-lg);margin-top:2.5rem">{g.howto.name}</h2><ol class="prose">{g.howto.steps.map((st, i) => <li id={`step-${i + 1}`}><strong>{st.name}.</strong> {st.text}</li>)}</ol></section>}
+      {goOffer && go && (
+        <aside class="card guide-offer" data-testid="guide-offer" aria-labelledby="guide-offer-h" style="margin:2.5rem 0 0">
+          <h2 id="guide-offer-h" style="font-size:var(--t-md);margin:0 0 .4rem">{goOffer.name[lang]} · {priceLabel(goOffer, lang)}{goOffer.per === 'once' ? (es ? ' pago único' : ' one-time') : ''}</h2>
+          <p style="margin:0 0 .5rem;font-size:var(--t-sm)">{go[lang]}</p>
+          <p class="muted" style="margin:0 0 .8rem;font-size:var(--t-xs)">{goOffer.files[lang]} · {es ? 'Vista previa gratis antes de comprar · 14 días de reembolso' : 'Free preview before you buy · 14-day refund'}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
+            <a class="btn btn-primary btn-sm" href={goDetails} data-testid="guide-offer-details">{es ? 'Ver qué incluye' : "See what's inside"} →</a>
+            <BuyButton href={goOffer.href} label={`${es ? 'Comprar' : 'Buy'} · ${priceLabel(goOffer, lang)}`} lang={lang} primary={false} />
+            <a class="btn btn-ghost btn-sm" href={url('/compare/', lang)} data-testid="guide-offer-compare">{es ? 'Comparar todos los kits' : 'Compare all kits'}</a>
+          </div>
+        </aside>
+      )}
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem" id="faq-h">{es ? 'Preguntas frecuentes' : 'FAQ'}</h2>
       <dl class="faq">{g.faq.map((f) => <><dt style="font-weight:600;margin-top:1rem">{f.q}</dt><dd style="margin:.25rem 0 0">{f.a}</dd></>)}</dl>
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{es ? 'Fuentes' : 'Sources'}</h2>
