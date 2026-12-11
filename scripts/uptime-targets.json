@@ -8,6 +8,8 @@
     { "name": "Gumroad Full-stack Pro", "url": "https://rodrix91.gumroad.com/l/full-stack-pro", "expect": "$19" },
     { "name": "Gumroad Agent Skills Pack", "url": "https://rodrix91.gumroad.com/l/agent-skills-pack", "expect": "$12" },
     { "name": "Gumroad n8n Automation Pack", "url": "https://rodrix91.gumroad.com/l/n8n-automation-pack", "expect": "$15" },
-    { "name": "Whop Kit Club checkout", "url": "https://whop.com/checkout/ch_0clnYxT9fWpgEeV/", "expect": "" }
+    { "name": "Whop Kit Club checkout", "url": "https://whop.com/checkout/ch_0clnYxT9fWpgEeV/", "expect": "" },
+    { "name": "Whop Agent config hygiene kit checkout", "url": "https://whop.com/checkout/ch_Mctcnvq9w99aVix/", "expect": "" },
+    { "name": "Whop All-Access Bundle checkout", "url": "https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/", "expect": "" }
   ]
 }
