@@ -52,7 +52,7 @@ Paid kits show a usable preview on the site before you buy. 14-day refund. Compa
 
 ## Contributing
 
-Issues and PRs with new kits or fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Company site: [Rodrix Labs](https://rodrix91.github.io/).
+Issues and PRs with new kits or fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Brand site: [Rodrix Agent Kits](https://rodrix91.github.io/).
 
 ---
 

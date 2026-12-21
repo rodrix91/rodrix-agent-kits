@@ -508,6 +508,16 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
   ok(sm.includes('/kits/python-cursor-rules/') && sm.includes('/kits/agent-setup-audit-checklist/') && llm.includes('/kits/agent-setup-audit-checklist/') && !/\/thanks\//.test(sm), 'new kits in sitemap + llms.txt, thanks pages excluded');
 }
 
+// brand unification (2026-12-21): public brand is only "Rodrix Agent Kits"; no "Rodrix Labs" anywhere in built public output
+{ const files = [];
+  const walkAll = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = d + '/' + e.name; if (e.isDirectory()) walkAll(p); else if (/\.(html|txt|xml|json|svg|webmanifest|md)$/.test(e.name)) files.push(p); } };
+  walkAll('dist');
+  const bad = files.filter((f) => /rodrix[\s\u00a0]+labs/i.test(readFileSync(f, 'utf8')));
+  ok(files.length > 50 && bad.length === 0, `no "Rodrix Labs" in built public output (${files.length} files checked${bad.length ? '; found in: ' + bad.join(', ') : ''})`);
+  for (const f of ['llms.txt', 'llms-full.txt']) ok(!/rodrix[\s\u00a0]+labs/i.test(readFileSync('dist/' + f, 'utf8')) && readFileSync('dist/' + f, 'utf8').includes('Rodrix Agent Kits'), `${f} uses only the Rodrix Agent Kits brand`);
+  ok(!/rodrix[\s\u00a0]+labs/i.test(readFileSync('README.md', 'utf8')), 'README.md uses only the Rodrix Agent Kits brand');
+}
+
 // support email (F-STV-3)
 { const EMAIL = 'rodrixlabs@mail.grokbot.com'; const re = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
   ok(re.test(EMAIL), 'support email format valid');
@@ -516,7 +526,7 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
     ok(h.includes(`href="mailto:${EMAIL}"`), `support mailto present: /${f}`);
     const org = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((x) => x['@type'] === 'Organization');
     ok(org?.contactPoint?.contactType === 'customer support' && org.contactPoint.email === EMAIL, `Organization ContactPoint: /${f}`);
-    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" data-company-site>Rodrix Labs<\/a>/.test(h), `footer links to the institutional site + Organization.parentOrganization: /${f}`);
+    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" data-company-site>(Brand site|Sitio de la marca)<\/a>/.test(h), `footer links to the brand site + Organization.parentOrganization: /${f}`);
   }
   for (const f of ['pricing/index.html', 'es/pricing/index.html']) ok(/"FAQPage"[\s\S]*rodrixlabs@mail\.grokbot\.com/.test(readFileSync('dist/' + f, 'utf8')), `Gumroad FAQ has support email: /${f}`);
   const all = execSync('grep -rhoE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}" dist src || true').toString().split('\n').filter(Boolean);
