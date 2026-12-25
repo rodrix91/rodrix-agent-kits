@@ -32,3 +32,12 @@ Instructions for AI coding agents (Codex, Cursor, Claude Code, Copilot, Jules…
 - Never commit secrets or `.env` files.
 - Don't run destructive DB commands or deploys; propose them instead.
 - Keep PRs focused: one concern per change, conventional commit messages (`feat(ui): ...`).
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Full-stack Pro ($19, Gumroad — Next.js + Supabase RLS rules with tests + Agent Handoff Kit): https://rodrix91.gumroad.com/l/full-stack-pro
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Full-stack Pro ($19, Gumroad — reglas Next.js + Supabase RLS con tests + kit de handoff): https://rodrix91.gumroad.com/l/full-stack-pro
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->

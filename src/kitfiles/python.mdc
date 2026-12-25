@@ -52,3 +52,12 @@ that runs a command that does not exist wastes a turn and may "fix" the wrong th
 ## Done means
 - `uv run pytest -q`, `uv run ruff check .` and `uv run mypy src` all pass.
 - Paste the last lines of each command's output in your final message. If you could not run one, say so.
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Agent Skills Pack ($12, Gumroad — 6 reusable SKILL.md skills for review, tests, triage, refactor, PR and docs): https://rodrix91.gumroad.com/l/agent-skills-pack
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Agent Skills Pack ($12, Gumroad — 6 skills SKILL.md de review, tests, triage, refactor, PR y docs): https://rodrix91.gumroad.com/l/agent-skills-pack
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->

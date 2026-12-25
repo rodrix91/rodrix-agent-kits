@@ -2,8 +2,9 @@
 // /compare/: side-by-side table of every paid offer + deterministic "which kit fits me" quiz (no tracking, no randomness).
 import Base from '../layouts/Base.astro';
 import TrustStrip from '../components/TrustStrip.astro';
+import BundleOffer from '../components/BundleOffer.astro';
 import { url, type Lang } from '../lib/i18n';
-import { OFFERS, priceLabel } from '../lib/offers';
+import { OFFERS, ANCHOR, priceLabel } from '../lib/offers';
 import { getKits } from '../lib/kits';
 import { BRAND } from '../config';
 const { lang } = Astro.props as { lang: Lang };
@@ -22,7 +23,7 @@ const Q = es ? {
   budget: ['How do you prefer to pay?', [['free', 'Start free'], ['any', 'One-time'], ['monthly', 'Monthly, with new kits']]],
 };
 const rows: [string, (o: typeof OFFERS[number]) => string][] = [
-  [es ? 'Precio' : 'Price', (o) => priceLabel(o, lang) + (o.per === 'once' ? (es ? ' · pago único' : ' · one-time') : '')],
+  [es ? 'Precio' : 'Price', (o) => o.id === 'all-access' ? (es ? `$${ANCHOR.bundle} · pago único ($${ANCHOR.separately} por separado — ahorras $${ANCHOR.save})` : `$${ANCHOR.bundle} · one-time ($${ANCHOR.separately} separately — save $${ANCHOR.save})`) : priceLabel(o, lang) + (o.per === 'once' ? (es ? ' · pago único' : ' · one-time') : '')],
   [es ? 'Ideal si' : 'Best if', (o) => o.best[lang]],
   [es ? 'Qué recibes' : 'What you get', (o) => o.files[lang]],
   [es ? 'Herramientas' : 'Tools', (o) => o.tools],
@@ -70,6 +71,7 @@ const compareLd = [
 
     <section class="section" aria-labelledby="table-h">
       <h2 id="table-h">{es ? 'Tabla comparativa' : 'Comparison table'}</h2>
+      <p class="muted" data-testid="compare-anchor" style="margin:0 0 1rem;font-size:var(--t-sm)">{es ? `Los ${ANCHOR.count} bundles por separado suman $${ANCHOR.separately}. El All-Access Bundle cuesta $${ANCHOR.bundle} (ahorras $${ANCHOR.save}).` : `All ${ANCHOR.count} standalone bundles separately total $${ANCHOR.separately}. The All-Access Bundle is $${ANCHOR.bundle} (save $${ANCHOR.save}).`}</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-h">
         <table class="cmp">
           <thead><tr><th scope="col"><span class="sr-only">{es ? 'Característica' : 'Feature'}</span></th>{OFFERS.map((o) => <th scope="col">{o.name[lang]}</th>)}</tr></thead>
@@ -79,6 +81,7 @@ const compareLd = [
           </tbody>
         </table>
       </div>
+      <BundleOffer lang={lang} />
       <p class="muted" style="font-size:var(--t-xs)">{es ? 'Reembolso de 14 días en todo. ' : '14-day refund on everything. '}<a href={url('/trust/', lang)}>{es ? 'Centro de confianza' : 'Trust center'}</a> · <a href={url('/pricing/', lang)}>{es ? 'Precios' : 'Pricing'}</a> · <a href={url('/kits/', lang) + '?tier=paid'}>{es ? 'Vista previa de cada archivo' : 'Preview every file'}</a></p>
     </section>
   </div>

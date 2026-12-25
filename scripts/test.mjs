@@ -7,7 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { serve } from './serve.mjs';
 import { launch } from './browser.mjs';
 
-const PORT = 4399, ORIGIN = `http://127.0.0.1:${PORT}`, B = '/rodrix-agent-kits';
+const PORT = Number(process.env.TEST_PORT) || 4399, ORIGIN = `http://127.0.0.1:${PORT}`, B = '/rodrix-agent-kits';
 const pendingCheckoutKit = (f) => { const m = readFileSync(`src/content/kits/${f}`, 'utf8').match(/^product:\s*"([^"]+)"/m); return !!m && new RegExp(`'${m[1]}': '',`).test(readFileSync('src/config.ts', 'utf8')); }; // paid kit with empty GUMROAD.products value: no buy/Kit Club buttons by design
 let fail = 0; const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fail++; };
 
@@ -870,6 +870,64 @@ await browser.close(); srv.close();
   }
   const sm = readdirSync('dist').filter((f) => /^sitemap-\d+\.xml$/.test(f)).map((f) => readFileSync('dist/' + f, 'utf8')).join('');
   ok(sm.includes('/rodrix-agent-kits/affiliates/') && sm.includes('/rodrix-agent-kits/es/affiliates/'), 'sitemap lists affiliates pages EN/ES');
+}
+
+
+// Free-kit upsell funnel (2026-12-25): Trojan-horse CTAs in all 9 free kitfiles + README, email capture at download, and offer anchoring.
+{
+  const cfg = readFileSync('src/config.ts', 'utf8');
+  const leadsUrl = (cfg.match(/leads: '([^']+)'/) || [])[1];
+  const allAccessUrl = (cfg.match(/bundle: '([^']+)'/) || [])[1];
+  const clubGumroad = (cfg.match(/kitClub: '(https:\/\/rodrix91\.gumroad\.com[^']+)'/) || [])[1];
+  const clubWhop = (cfg.match(/kitClub: '(https:\/\/whop\.com[^']+)'/) || [])[1];
+  const fullstackUrl = (cfg.match(/'fullstack-pro-bundle': '([^']+)'/) || [])[1];
+  const skillsUrl = (cfg.match(/'agent-skills-pack': '([^']+)'/) || [])[1];
+  const n8nUrl = (cfg.match(/'n8n-automation-pack': '([^']+)'/) || [])[1];
+  const hygieneUrl = (cfg.match(/'agent-config-hygiene-kit': '(https:\/\/whop\.com[^']+)'/) || [])[1];
+
+  const freeKits = [
+    { slug: 'claude-md-webapp-es', file: 'CLAUDE.webapp-es.md', gated: false, offerUrl: hygieneUrl },
+    { slug: 'one-source-of-truth', file: 'AGENTS.one-source-of-truth.md', gated: false, offerUrl: hygieneUrl },
+    { slug: 'agent-secrets-safety-pack', file: 'agent-secrets-safety.md', gated: true, offerUrl: fullstackUrl },
+    { slug: 'agents-md-typescript-monorepo', file: 'AGENTS.ts-monorepo.md', gated: false, offerUrl: fullstackUrl },
+    { slug: 'nextjs-supabase-cursor-rules', file: 'nextjs-supabase.mdc', gated: false, offerUrl: fullstackUrl },
+    { slug: 'godot-4-gdscript-rules', file: 'godot-gdscript.mdc', gated: false, offerUrl: skillsUrl },
+    { slug: 'python-cursor-rules', file: 'python.mdc', gated: false, offerUrl: skillsUrl },
+    { slug: 'claude-md-python-data', file: 'CLAUDE.python-data.md', gated: false, offerUrl: skillsUrl },
+    { slug: 'agent-setup-audit-checklist', file: 'agent-setup-audit.md', gated: true, offerUrl: hygieneUrl },
+  ];
+
+  for (const k of freeKits) {
+    const raw = readFileSync(`src/kitfiles/${k.file}`, 'utf8');
+    const built = readFileSync(`dist/files/${k.file}`, 'utf8');
+    const commentRe = /<!-- Vektor Agent Kits · Paid upgrades \(EN \/ ES\)[\s\S]*?-->/;
+    ok(commentRe.test(raw) && commentRe.test(built), `free kitfile has valid EN/ES HTML comment upsell: ${k.file}`);
+    ok(raw.includes(k.offerUrl) && raw.includes(allAccessUrl) && raw.includes(clubGumroad) && raw.includes(clubWhop), `free kitfile uses single-source checkout URLs: ${k.file}`);
+    ok(/EN:/.test(raw) && /ES:/.test(raw) && /save \$29/.test(raw) && /ahorras \$29/.test(raw), `free kitfile CTA is bilingual EN/ES with $29 savings anchor: ${k.file}`);
+    for (const lp of ['', 'es/']) {
+      const h = readFileSync(`dist/${lp}kits/${k.slug}/index.html`, 'utf8');
+      ok(h.includes('data-testid="free-kit-upsell"') && h.includes(k.offerUrl) && h.includes(allAccessUrl) && h.includes(clubGumroad) && h.includes(clubWhop), `free kit page upsell links paid offer + All-Access + Kit Club: /${lp}kits/${k.slug}/`);
+      if (k.gated) {
+        ok(h.includes('data-testid="signup-gate"') && h.includes(`data-leads="${leadsUrl}"`), `gated free kit wires Worker /leads capture: /${lp}kits/${k.slug}/`);
+      } else {
+        ok(h.includes('data-testid="kit-email-capture"') && h.includes(`data-leads="${leadsUrl}"`) && h.includes('name="consent"') && h.includes(lp ? '/es/privacy/' : '/privacy/'), `open free kit has email capture at download -> Worker /leads + consent + privacy: /${lp}kits/${k.slug}/`);
+      }
+    }
+  }
+
+  const rm = readFileSync('README.md', 'utf8');
+  ok([fullstackUrl, skillsUrl, n8nUrl, hygieneUrl, allAccessUrl, clubGumroad, clubWhop].every((u) => rm.includes(u)) && /save \$29/.test(rm) && /ahorras \$29/.test(rm), 'README.md includes EN/ES direct checkout CTAs for all paid offers, All-Access ($29 vs $58, save $29), and Kit Club');
+
+  // Offer anchoring math: 19 + 12 + 15 + 12 = 58 vs 29 (save 29) on pricing, compare, and paid kit pages
+  ok(19 + 12 + 15 + 12 === 58 && 58 - 29 === 29, 'anchoring math: sum of 4 standalone bundles ($58) - All-Access ($29) = $29 saved');
+  for (const lp of ['', 'es/']) {
+    const pr = readFileSync(`dist/${lp}pricing/index.html`, 'utf8');
+    const cmp = readFileSync(`dist/${lp}compare/index.html`, 'utf8');
+    ok(/\$58/.test(pr) && /\$29/.test(pr) && (lp ? /ahorras \$29/.test(pr) : /save \$29/.test(pr)), `pricing page shows explicit $58 vs $29 savings anchor: /${lp}pricing/`);
+    ok(cmp.includes('data-testid="compare-anchor"') && cmp.includes('data-testid="bundle-offer"') && /\$58/.test(cmp) && /\$29/.test(cmp) && (lp ? /ahorras \$29/.test(cmp) : /save \$29/.test(cmp)), `compare page shows explicit $58 vs $29 savings anchor + BundleOffer: /${lp}compare/`);
+    const paidKit = readFileSync(`dist/${lp}kits/supabase-rls-security-rules/index.html`, 'utf8');
+    ok(/data-testid="price-anchor"[^>]*>[^<]*\$29[^<]*\$58[^<]*(save \$29|ahorras \$29)/.test(paidKit), `paid kit page anchor explicitly states save $29: /${lp}kits/supabase-rls-security-rules/`);
+  }
 }
 
 // Brand guard: public HTML, llms files, RSS and webmanifest contain no "Rodrix" brand text

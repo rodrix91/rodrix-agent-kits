@@ -24,6 +24,19 @@ Free, bilingual (EN/ES) library of **tested** files for AI coding agents (Cursor
 | [Agent secrets & safety pack](https://rodrix91.github.io/rodrix-agent-kits/kits/agent-secrets-safety-pack/) | Claude Code / Cursor / Codex | hooks + deny rules (free, via newsletter signup) |
 | [Agent setup audit: 20-check scorecard](https://rodrix91.github.io/rodrix-agent-kits/kits/agent-setup-audit-checklist/) | Claude Code / Cursor / Codex | checklist (free, via newsletter signup) |
 
+## Paid kits & Kit Club — direct checkout (EN / ES)
+
+Need enforced hooks, multi-tenant RLS rules with policy tests, reusable `SKILL.md` skills, or importable n8n workflows? Buy only what fits your stack or get everything at once:
+
+- **Full-stack Pro ($19 one-time · Gumroad):** Next.js + Supabase RLS rules with policy tests + Agent Handoff Kit — https://rodrix91.gumroad.com/l/full-stack-pro
+- **Agent Skills Pack ($12 one-time · Gumroad):** 6 reusable `SKILL.md` skills (code review, tests, triage, refactor, PR, docs) — https://rodrix91.gumroad.com/l/agent-skills-pack
+- **n8n Automation Pack ($15 one-time · Gumroad):** 5 importable lead & ops workflows — https://rodrix91.gumroad.com/l/n8n-automation-pack
+- **Agent config hygiene kit ($12 one-time · Whop):** 3 Claude Code hook scripts + `settings.json` + EN/ES templates — https://whop.com/checkout/ch_Mctcnvq9w99aVix/
+- **All-Access Bundle ($29 one-time · Whop — $58 separately, save $29):** all 4 paid bundles in one checkout — https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+- **Kit Club ($7/month):** every paid bundle + ongoing updates as tools change — [Gumroad](https://rodrix91.gumroad.com/l/kit-club) · [Whop](https://whop.com/checkout/ch_0clnYxT9fWpgEeV/)
+
+**En español:** Los 4 bundles por separado suman $58; el **All-Access Bundle** cuesta **$29 pago único (ahorras $29)** en Whop, o entra a **Kit Club ($7/mes)** en Gumroad o Whop para recibir todos los bundles y actualizaciones continuas. Reembolso en 14 días.
+
 ## Guides (EN + ES)
 
 - [CLAUDE.md template (copy-paste)](https://rodrix91.github.io/rodrix-agent-kits/guides/claude-md-template/) · [Plantilla CLAUDE.md](https://rodrix91.github.io/rodrix-agent-kits/es/guides/claude-md-template/)

@@ -48,3 +48,12 @@ Sirve para Claude Code, Cursor y Codex. Puntúa cada chequeo con 1 (sí) o 0 (no
 ## Fix it faster / Arréglalo más rápido
 Section B (checks 8–12) is the part people skip. Free walkthrough with copy-paste scripts: https://rodrix91.github.io/rodrix-agent-kits/guides/claude-code-hooks-examples/
 All three hook scripts, the settings.json wiring, the AGENTS.md/CLAUDE.md templates and the checklists, tested and in EN + ES: https://rodrix91.github.io/rodrix-agent-kits/kits/agent-config-hygiene-kit/ ($12 once).
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Agent config hygiene kit ($12, Whop — 3 hook scripts + settings.json + EN/ES templates): https://whop.com/checkout/ch_Mctcnvq9w99aVix/
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Kit de higiene de configuración ($12, Whop — 3 scripts de hooks + settings.json + plantillas EN/ES): https://whop.com/checkout/ch_Mctcnvq9w99aVix/
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->

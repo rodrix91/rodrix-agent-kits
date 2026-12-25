@@ -32,3 +32,12 @@ Run tests and ruff before saying a task is done.
 - Don't install new dependencies without adding them to `pyproject.toml`.
 - Don't silence warnings globally.
 - Don't claim a model "works" without a held-out evaluation.
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Agent Skills Pack ($12, Gumroad — 6 reusable SKILL.md skills for review, tests, triage, refactor, PR and docs): https://rodrix91.gumroad.com/l/agent-skills-pack
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Agent Skills Pack ($12, Gumroad — 6 skills SKILL.md de review, tests, triage, refactor, PR y docs): https://rodrix91.gumroad.com/l/agent-skills-pack
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->

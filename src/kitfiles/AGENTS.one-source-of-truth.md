@@ -38,3 +38,12 @@ tool-specific file starts duplicating rules instead of pointing here.
 ## Tool-specific files (do not put rules there)
 - `CLAUDE.md` → contains only `@AGENTS.md` (+ optional Claude-only notes)
 - `.cursor/rules/agents.mdc` → stub with `alwaysApply: true` that references `@AGENTS.md`
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Agent config hygiene kit ($12, Whop — turns AGENTS.md/CLAUDE.md rules into enforced hooks, EN + ES): https://whop.com/checkout/ch_Mctcnvq9w99aVix/
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Kit de higiene de configuración ($12, Whop — convierte reglas de AGENTS.md/CLAUDE.md en hooks que se cumplen, EN + ES): https://whop.com/checkout/ch_Mctcnvq9w99aVix/
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->

@@ -1,0 +1,96 @@
+---
+import { ANALYTICS } from '../config';
+import { url, asset, type Lang } from '../lib/i18n';
+import { freeKitOffer, ANCHOR, offer, priceLabel } from '../lib/offers';
+interface Props { lang: Lang; kitId: string; file: string; title: string }
+const { lang, kitId, file, title } = Astro.props;
+const es = lang === 'es';
+const nextOffer = freeKitOffer(kitId);
+const allAccess = offer('all-access');
+const dlHref = asset(`/files/${file}`);
+---
+<section class="card kit-capture" data-testid="kit-email-capture" aria-labelledby={`capture-h-${lang}`} style="margin:1.5rem 0">
+  <span class="kicker">{es ? 'Descarga + actualizaciones gratis' : 'Free download + updates'}</span>
+  <h2 id={`capture-h-${lang}`} style="font-size:var(--t-lg);margin:.3rem 0 .4rem">{es ? 'Recibe este kit + actualizaciones por correo' : 'Get this kit + updates by email'}</h2>
+  <p style="margin:0 0 .8rem;font-size:var(--t-sm)">{es
+    ? `Deja tu correo para descargar «${title}» ahora y recibir actualizaciones probadas cuando cambien Cursor, Claude Code o Codex. También puedes copiar el archivo abajo sin registrarte.`
+    : `Enter your email to download "${title}" now and get tested updates when Cursor, Claude Code or Codex change. You can also copy the file below without signing up.`}</p>
+  <form
+    class="kit-capture-form"
+    data-leads={ANALYTICS.leads}
+    data-kit={kitId}
+    data-lang={lang}
+    data-dl={dlHref}
+    data-file={file}
+    data-ok={es ? 'Descarga iniciada. Te enviaremos actualizaciones de este kit y la guía de inicio.' : 'Download started. We will send updates for this kit and the quickstart.'}
+    data-err={es ? 'No pudimos registrar el correo ahora, pero tu descarga ya comenzó.' : 'Could not save your email right now, but your download has started.'}
+    data-required={es ? 'Ingresa un correo válido y marca el consentimiento.' : 'Enter a valid email and check the consent box.'}
+  >
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
+    <div class="nl-row">
+      <label class="sr-only" for={`kcap-email-${lang}`}>{es ? 'Correo electrónico' : 'Email address'}</label>
+      <input class="input" id={`kcap-email-${lang}`} name="email" type="email" required autocomplete="email" placeholder="you@domain.com" />
+      <button class="btn btn-primary" type="submit" style="--h:48px">{es ? 'Enviar y descargar' : 'Send & download'}</button>
+    </div>
+    <label class="lead-consent" style="margin-top:.6rem;display:flex;gap:.5rem;align-items:flex-start;font-size:var(--t-xs)">
+      <input type="checkbox" name="consent" required style="margin-top:.2rem" />
+      <span>{es
+        ? <>Acepto recibir este kit y actualizaciones de Vektor Agent Kits por correo (puedes darte de baja en cualquier momento). <a href={url('/privacy/', lang)}>Política de privacidad</a>.</>
+        : <>I agree to receive this kit and Vektor Agent Kits updates by email (unsubscribe anytime). <a href={url('/privacy/', lang)}>Privacy policy</a>.</>}</span>
+    </label>
+    <p class="status muted" role="status" aria-live="polite" style="margin:.5rem 0 0;font-size:var(--t-sm)"></p>
+  </form>
+  <p class="muted" style="font-size:var(--t-xs);margin:.6rem 0 0">
+    {es ? '¿Quieres el paquete completo?' : 'Want the full system?'}
+    {' '}
+    <a href={nextOffer.href} rel="noopener" data-checkout={`capture-${nextOffer.id}`}>{nextOffer.name[lang]} ({priceLabel(nextOffer, lang)})</a>
+    {' · '}
+    <a href={allAccess.href} rel="noopener" data-checkout="capture-all-access">All-Access (${ANCHOR.bundle}, {es ? `ahorras $${ANCHOR.save}` : `save $${ANCHOR.save}`})</a>
+  </p>
+</section>
+<script>
+  document.querySelectorAll<HTMLFormElement>('.kit-capture-form').forEach((f) => {
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const st = f.querySelector('.status')!;
+      const fd = new FormData(f);
+      if (fd.get('website')) return;
+      const email = String(fd.get('email') || '').trim();
+      const consent = f.querySelector<HTMLInputElement>('[name=consent]')!.checked;
+      if (!consent || !email.includes('@')) { st.textContent = f.dataset.required!; return; }
+      const btn = f.querySelector('button')!;
+      btn.disabled = true;
+      const body = {
+        email,
+        type: 'lead',
+        source: 'free-kit-download',
+        page: location.pathname,
+        interest: f.dataset.kit || '',
+        lang: f.dataset.lang || 'en',
+        consent: true,
+      };
+      try {
+        const r = await fetch(f.dataset.leads!, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+          mode: 'cors',
+          credentials: 'omit',
+          keepalive: true,
+        });
+        const j = await r.json().catch(() => ({}));
+        st.textContent = r.ok && j.ok ? f.dataset.ok! : f.dataset.err!;
+        if (r.ok && j.ok) f.reset();
+      } catch {
+        st.textContent = f.dataset.err!;
+      }
+      const a = document.createElement('a');
+      a.href = f.dataset.dl!;
+      a.download = f.dataset.file!;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      btn.disabled = false;
+    });
+  });
+</script>

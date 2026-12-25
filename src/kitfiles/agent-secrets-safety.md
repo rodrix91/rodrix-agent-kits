@@ -145,3 +145,12 @@ If you installed 2.1.312/2.1.313 from Cursor's marketplace in that window:
 - https://github.com/gitleaks/gitleaks
 - https://cursor.com/blog/claude-code-extension-security-notice
 - https://www.microsoft.com/en-us/security/blog/2026/10/30/inside-malicious-claude-code-branded-cursor-extension-persistent-ssh-backdoor/
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Full-stack Pro ($19, Gumroad — Supabase RLS security rules with policy tests + Agent Handoff Kit): https://rodrix91.gumroad.com/l/full-stack-pro
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Full-stack Pro ($19, Gumroad — reglas de seguridad RLS para Supabase con tests + kit de handoff): https://rodrix91.gumroad.com/l/full-stack-pro
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->
