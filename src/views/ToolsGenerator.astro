@@ -1,0 +1,275 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, type Lang } from '../lib/i18n';
+import { STACKS, AGENTS, PAID_MODULES, generateStackConfig } from '../lib/generator';
+import { offer, offerCheckout, priceLabel } from '../lib/offers';
+import { SITE } from '../site.mjs';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const pagePath = '/tools/generator/';
+const canonical = `${SITE}${url(pagePath, lang)}`;
+
+const title = es
+  ? 'Generador de configuración para agentes IA (Cursor, Claude Code, Codex, Windsurf)'
+  : 'Interactive AI Agent Stack Generator (Cursor, Claude Code, Codex, Windsurf)';
+const description = es
+  ? 'Elige tu stack y tu agente para generar un archivo base gratuito (MIT) listo para copiar o descargar, 100% en tu navegador, con módulos avanzados opcionales.'
+  : 'Pick your stack and AI coding agent to assemble a free MIT base config ready to copy or download — 100% local in your browser, with optional paid enforcement modules.';
+
+const initial = generateStackConfig('nextjs-supabase', 'cursor');
+
+const paidModulesData = PAID_MODULES.map((m) => {
+  const o = offer(m.offerId);
+  return {
+    id: m.id,
+    stacks: m.stacks,
+    title: m.title[lang],
+    desc: m.desc[lang],
+    badge: m.badge[lang],
+    offerName: o.name[lang],
+    price: priceLabel(o, lang),
+    store: o.store,
+    checkoutUrl: offerCheckout(m.offerId, 'generator', `generator-mod-${m.id}`),
+    checkoutTag: `generator-mod-${m.id}`,
+  };
+});
+
+const freeKitUrls = Object.fromEntries(STACKS.map((s) => [s.id, url(`/kits/${s.freeKitSlug}/`, lang)]));
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: title,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any (Browser)',
+    url: canonical,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Vektor Agent Kits', item: `${SITE}${url('/', lang)}` },
+      { '@type': 'ListItem', position: 2, name: es ? 'Generador de Stack' : 'Stack Generator', item: canonical },
+    ],
+  },
+];
+
+const clientData = JSON.stringify({
+  lang,
+  freeKitUrls,
+  copiedLabel: es ? '✓ Copiado' : '✓ Copied',
+  copyLabel: es ? 'Copiar archivo' : 'Copy file',
+});
+---
+<Base title={title} description={description} lang={lang} path={pagePath} jsonLd={jsonLd}>
+  <div class="wrap section" id="gen-app" data-config={clientData}>
+    <p class="eyebrow">{es ? 'Herramienta gratuita · 100% en tu navegador' : 'Free browser tool · 100% local'}</p>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+
+    <div class="tool-privacy" role="note">
+      <strong>{es ? '100% estático en el navegador:' : '100% local in your browser:'}</strong>
+      {' '}
+      {es
+        ? 'Sin APIs, sin registro y sin costo. El archivo generado es licencia MIT para proyectos personales y comerciales.'
+        : 'No APIs, no sign-up, zero data sent. The generated base file is MIT-licensed for personal and commercial client work.'}
+    </div>
+
+    <div class="gen-controls card">
+      <div class="gen-group">
+        <p class="tool-label" id="stack-lbl">{es ? '1. Elige tu stack' : '1. Choose your stack'}</p>
+        <div class="chip-row" role="radiogroup" aria-labelledby="stack-lbl">
+          {STACKS.map((s, i) => (
+            <button
+              type="button"
+              class={`chip ${i === 0 ? 'is-active' : ''}`}
+              role="radio"
+              aria-checked={i === 0 ? 'true' : 'false'}
+              data-stack={s.id}
+            >
+              <strong>{s.label[lang]}</strong>
+              <span class="chip-sub">{s.summary[lang]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="gen-group" style="margin-top:1.25rem">
+        <p class="tool-label" id="agent-lbl">{es ? '2. Elige tu agente' : '2. Choose your AI agent'}</p>
+        <div class="chip-row chip-row-4" role="radiogroup" aria-labelledby="agent-lbl">
+          {AGENTS.map((a, i) => (
+            <button
+              type="button"
+              class={`chip ${i === 0 ? 'is-active' : ''}`}
+              role="radio"
+              aria-checked={i === 0 ? 'true' : 'false'}
+              data-agent={a.id}
+            >
+              <strong>{a.label}</strong>
+              <span class="chip-sub">{a.fileHint[lang]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="gen-output-grid" style="margin-top:1.5rem">
+      <div class="card gen-preview">
+        <div class="tool-bar" style="margin-bottom:.75rem">
+          <div>
+            <span class="muted" style="font-size:var(--t-xs)">{es ? 'Guardar en:' : 'Save to:'}</span>
+            {' '}
+            <code id="gen-install-path">{initial.installPath}</code>
+          </div>
+          <div class="tool-samples">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-gen-copy">
+              {es ? 'Copiar archivo' : 'Copy file'}
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-gen-download">
+              {es ? 'Descargar' : 'Download'}
+            </button>
+          </div>
+        </div>
+        <pre class="code-box" tabindex="0"><code id="gen-code">{initial.content}</code></pre>
+        <div class="tool-actions" style="margin-top:1rem">
+          <a class="btn btn-sm" id="gen-free-kit-link" href={url(`/kits/${initial.freeKitSlug}/`, lang)}>
+            {es ? 'Ver kit gratis completo →' : 'Open full free kit →'}
+          </a>
+          <a class="btn btn-sm" href={url('/tools/audit/', lang)}>
+            {es ? 'Auditar un archivo existente →' : 'Audit an existing config →'}
+          </a>
+        </div>
+      </div>
+
+      <aside class="gen-modules">
+        <h2 style="font-size:var(--t-lg);margin-bottom:.35rem">
+          {es ? 'Módulos avanzados (de pago)' : 'Advanced modules (paid upgrades)'}
+        </h2>
+        <p class="muted" style="margin:0 0 1rem;font-size:var(--t-sm)">
+          {es
+            ? 'El archivo base de la izquierda es gratis (MIT). Estos módulos añaden cumplimiento real con hooks, tests pgTAP y flujos probados.'
+            : 'The base file on the left is free (MIT). Add these modules for enforced hooks, pgTAP RLS tests, reusable Agent Skills, and n8n flows.'}
+        </p>
+        <div class="mod-list" id="gen-mod-list">
+          {paidModulesData.map((m) => (
+            <article class="card mod-card" data-mod-id={m.id} data-mod-stacks={m.stacks === 'all' ? 'all' : m.stacks.join(',')}>
+              <div class="mod-head">
+                <span class="pill pill-pro">{m.badge}</span>
+                <span class="muted" style="font-size:var(--t-xs)">{m.store}</span>
+              </div>
+              <h3 style="margin:.45rem 0 .25rem">{m.title}</h3>
+              <p class="muted" style="margin:0 0 .75rem;font-size:var(--t-sm)">{m.desc}</p>
+              <a
+                class="btn btn-sm btn-primary"
+                href={m.checkoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-checkout={m.checkoutTag}
+              >
+                {es ? `Desbloquear · ${m.price}` : `Unlock · ${m.price}`}
+              </a>
+            </article>
+          ))}
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { generateStackConfig, type StackId, type AgentId } from '../lib/generator';
+
+  const root = document.getElementById('gen-app');
+  if (root) {
+    const cfg = JSON.parse(root.dataset.config || '{}');
+    const stackBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stack]'));
+    const agentBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-agent]'));
+    const pathEl = document.getElementById('gen-install-path')!;
+    const codeEl = document.getElementById('gen-code')!;
+    const freeLink = document.getElementById('gen-free-kit-link') as HTMLAnchorElement;
+    const btnCopy = document.getElementById('btn-gen-copy') as HTMLButtonElement;
+    const btnDl = document.getElementById('btn-gen-download') as HTMLButtonElement;
+    const modCards = Array.from(root.querySelectorAll<HTMLElement>('[data-mod-id]'));
+
+    let stack: StackId = 'nextjs-supabase';
+    let agent: AgentId = 'cursor';
+    let current = generateStackConfig(stack, agent);
+
+    function beacon(event: string, tag: string) {
+      const fn = (window as any).__vektorBeacon;
+      if (typeof fn === 'function') fn(event, tag);
+    }
+
+    function update(emitBeacon: boolean) {
+      current = generateStackConfig(stack, agent);
+      pathEl.textContent = current.installPath;
+      codeEl.textContent = current.content;
+      if (cfg.freeKitUrls && cfg.freeKitUrls[stack]) {
+        freeLink.href = cfg.freeKitUrls[stack];
+      }
+      modCards.forEach((card) => {
+        const allowed = card.dataset.modStacks || 'all';
+        const relevant = allowed === 'all' || allowed.split(',').includes(stack);
+        card.style.display = relevant ? '' : 'none';
+      });
+      if (emitBeacon) {
+        beacon('tool', `gen-${stack}-${agent}`);
+      }
+    }
+
+    stackBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        stack = (b.dataset.stack as StackId) || 'nextjs-supabase';
+        stackBtns.forEach((x) => {
+          const on = x === b;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-checked', String(on));
+        });
+        update(true);
+      }),
+    );
+
+    agentBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        agent = (b.dataset.agent as AgentId) || 'cursor';
+        agentBtns.forEach((x) => {
+          const on = x === b;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-checked', String(on));
+        });
+        update(true);
+      }),
+    );
+
+    btnCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(current.content);
+        btnCopy.textContent = cfg.copiedLabel || 'Copied';
+      } catch {
+        btnCopy.textContent = 'Ctrl+C';
+      }
+      beacon('tool', `gen-copy-${stack}`);
+      setTimeout(() => (btnCopy.textContent = cfg.copyLabel || 'Copy file'), 1800);
+    });
+
+    btnDl.addEventListener('click', () => {
+      const blob = new Blob([current.content], { type: 'text/plain;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = current.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      beacon('tool', `gen-dl-${stack}`);
+    });
+
+    update(false);
+  }
+</script>

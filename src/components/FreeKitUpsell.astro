@@ -36,4 +36,9 @@ const clubSecondaryHref = offerCheckout('kit-club', 'kit', 'free-upsell-kit-club
       ? <>Los {ANCHOR.count} bundles por separado suman ${ANCHOR.separately}; All-Access cuesta ${ANCHOR.bundle} (ahorras ${ANCHOR.save}). <a href={url('/compare/', lang)}>Comparar todos los kits</a>.</>
       : <>All {ANCHOR.count} bundles separately total ${ANCHOR.separately}; All-Access is ${ANCHOR.bundle} (save ${ANCHOR.save}). <a href={url('/compare/', lang)}>Compare all kits</a>.</>}
   </p>
+  <p class="muted" style="font-size:var(--t-xs);margin:.45rem 0 0">
+    {es
+      ? <>Herramientas gratis en tu navegador: <a href={url('/tools/audit/', lang)}>Auditar tu configuración (20 reglas)</a> · <a href={url('/tools/generator/', lang)}>Generar archivo para tu stack</a>.</>
+      : <>Free browser tools: <a href={url('/tools/audit/', lang)}>Audit your config (20 rules)</a> · <a href={url('/tools/generator/', lang)}>Generate for your stack</a>.</>}
+  </p>
 </section>

@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, type Lang } from '../lib/i18n';
+import { LANDING_PAGES, type LandingPageDef } from '../lib/landings';
+import { offer, offerCheckout, priceLabel, ANCHOR } from '../lib/offers';
+import { SITE } from '../site.mjs';
+
+interface Props { lang: Lang; def: LandingPageDef }
+const { lang, def } = Astro.props;
+const es = lang === 'es';
+const copy = def[lang];
+const pagePath = `/solutions/${def.slug}/`;
+const canonical = `${SITE}${url(pagePath, lang)}`;
+
+const primaryOffer = offer(def.paidOfferId);
+const primaryCheckout = offerCheckout(def.paidOfferId, 'landing', `lp-${def.slug}`);
+const allAccessCheckout = offerCheckout('all-access', 'landing', `lp-${def.slug}-all-access`);
+const kitClubCheckout = offerCheckout('kit-club', 'landing', `lp-${def.slug}-kit-club`);
+const freeKitUrl = url(`/kits/${def.freeKitSlug}/`, lang);
+const auditUrl = url('/tools/audit/', lang);
+const genUrl = url('/tools/generator/', lang);
+
+const others = LANDING_PAGES.filter((p) => p.slug !== def.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `Vektor Agent Kits — ${primaryOffer.name[lang]}`,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    url: canonical,
+    description: copy.description,
+    offers: {
+      '@type': 'Offer',
+      price: String(primaryOffer.price),
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: primaryCheckout,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: copy.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Vektor Agent Kits', item: `${SITE}${url('/', lang)}` },
+      { '@type': 'ListItem', position: 2, name: copy.title, item: canonical },
+    ],
+  },
+];
+---
+<Base title={copy.metaTitle} description={copy.description} lang={lang} path={pagePath} jsonLd={jsonLd}>
+  <article class="wrap section lp-article">
+    <p class="eyebrow">{copy.eyebrow}</p>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+
+    <div class="tool-actions" style="margin:1.25rem 0 2rem">
+      <a class="btn btn-primary" href={primaryCheckout} target="_blank" rel="noopener noreferrer" data-checkout={`lp-${def.slug}`}>
+        {es ? `Comprar ${primaryOffer.name.es} · ${priceLabel(primaryOffer, lang)}` : `Get ${primaryOffer.name.en} · ${priceLabel(primaryOffer, lang)}`}
+      </a>
+      <a class="btn" href={freeKitUrl}>
+        {es ? 'Ver kit gratis relacionado →' : 'Inspect matching free kit →'}
+      </a>
+      <a class="btn" href={auditUrl}>
+        {es ? 'Auditar tu archivo gratis →' : 'Audit your config free →'}
+      </a>
+    </div>
+
+    <section class="card" style="margin-bottom:1.5rem">
+      <h2>{copy.problemTitle}</h2>
+      <ul class="lp-list">
+        {copy.problemPoints.map((pt) => <li>{pt}</li>)}
+      </ul>
+    </section>
+
+    <section style="margin-bottom:2rem">
+      <h2>{copy.comparisonTitle}</h2>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>{es ? 'Criterio' : 'Criterion'}</th>
+              <th>{copy.otherCol}</th>
+              <th>{copy.vektorCol}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copy.rows.map((row) => (
+              <tr>
+                <td><strong>{row.criterion}</strong></td>
+                <td class="muted">{row.other}</td>
+                <td>{row.vektor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:2rem">
+      <h2>{copy.snippetTitle}</h2>
+      <p class="muted" style="margin-top:0">{copy.snippetCaption}</p>
+      <pre class="code-box" tabindex="0"><code>{copy.snippetCode}</code></pre>
+      <div class="tool-actions" style="margin-top:1rem">
+        <a class="btn btn-sm" href={freeKitUrl}>{es ? 'Abrir kit gratis (MIT) →' : 'Open free MIT kit →'}</a>
+        <a class="btn btn-sm" href={genUrl}>{es ? 'Generar archivo para tu stack →' : 'Generate for your stack →'}</a>
+        <a class="btn btn-sm" href={auditUrl}>{es ? 'Probar en el Auditor (20 reglas) →' : 'Check in 20-rule Auditor →'}</a>
+      </div>
+    </section>
+
+    <section class="card lp-cta-box" style="margin-bottom:2rem">
+      <h2>{copy.ctaHeadline}</h2>
+      <p class="muted">{copy.ctaSub}</p>
+      <div class="tool-actions">
+        <a class="btn btn-primary" href={primaryCheckout} target="_blank" rel="noopener noreferrer" data-checkout={`lp-${def.slug}`}>
+          {primaryOffer.name[lang]} · {priceLabel(primaryOffer, lang)} ({primaryOffer.store})
+        </a>
+        <a class="btn" href={allAccessCheckout} target="_blank" rel="noopener noreferrer" data-checkout={`lp-${def.slug}-all-access`}>
+          {es ? `All-Access · $${ANCHOR.bundle} (ahorras $${ANCHOR.save})` : `All-Access · $${ANCHOR.bundle} (save $${ANCHOR.save})`}
+        </a>
+        <a class="btn" href={kitClubCheckout} target="_blank" rel="noopener noreferrer" data-checkout={`lp-${def.slug}-kit-club`}>
+          {es ? 'Kit Club · $7/mes' : 'Kit Club · $7/mo'}
+        </a>
+      </div>
+    </section>
+
+    <section style="margin-bottom:2rem">
+      <h2>{es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</h2>
+      <div class="faq-stack">
+        {copy.faq.map((item) => (
+          <details class="card faq-item" open>
+            <summary><strong>{item.q}</strong></summary>
+            <p class="muted" style="margin:.6rem 0 0">{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section style="padding-top:1rem;border-top:1px solid var(--line)">
+      <h2 style="font-size:var(--t-lg)">{es ? 'Más comparativas y soluciones' : 'More comparisons & solutions'}</h2>
+      <div class="grid grid-2" style="margin-top:.75rem">
+        {others.map((o) => (
+          <a class="card lp-rel" href={url(`/solutions/${o.slug}/`, lang)}>
+            <strong>{o[lang].title}</strong>
+            <span class="muted" style="display:block;font-size:var(--t-sm);margin-top:.25rem">{o[lang].eyebrow}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</Base>

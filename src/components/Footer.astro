@@ -14,6 +14,8 @@ const es = lang === 'es';
         <li><a href={url('/kits/', lang)}>{s.nav.kits}</a></li>
         <li><a href={url('/guides/', lang)}>{s.nav.guides}</a></li>
         <li><a href={url('/pricing/', lang)}>{s.nav.pricing}</a></li>
+        <li><a href={url('/tools/audit/', lang)}>{es ? 'Auditor (20 reglas)' : 'Config Auditor'}</a></li>
+        <li><a href={url('/tools/generator/', lang)}>{es ? 'Generador de Stack' : 'Stack Generator'}</a></li>
         <li><a href={url('/compare/', lang)}>{es ? 'Comparar kits' : 'Compare kits'}</a></li>
         <li><a href={url('/faq/', lang)}>FAQ</a></li>
         <li><a href={url('/trust/', lang)}>{es ? 'Confianza' : 'Trust center'}</a></li>
@@ -33,6 +35,7 @@ const es = lang === 'es';
         <li><a href={url('/privacy/', lang)}>{s.footer.privacy}</a></li>
         <li><a href={url('/terms/', lang)}>{s.footer.terms}</a></li>
         <li><a href={asset('/llms.txt')}>llms.txt</a></li>
+        <li><a href={asset('/llms-full.txt')}>llms-full.txt</a></li>
       </ul></div>
     </div>
     <p class="ftr-disclaimer muted" data-testid="trademark-disclaimer" style="font-size:var(--t-xs);margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid var(--line)">

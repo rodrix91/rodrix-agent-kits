@@ -7,6 +7,7 @@ import SignupGate from '../components/SignupGate.astro';
 import BundleOffer from '../components/BundleOffer.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, type Lang } from '../lib/i18n';
+import { LANDING_PAGES } from '../lib/landings';
 import { getKits } from '../lib/kits';
 import { getCollection } from 'astro:content';
 const { lang } = Astro.props as { lang: Lang };
@@ -69,6 +70,35 @@ const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vekt
     <div class="wrap">
       <div class="section-head"><div><span class="kicker">02</span><h2 id="feat-h">{s.featured}</h2></div><a class="btn btn-ghost" href={url('/kits/', lang)}>{s.allKits} →</a></div>
       <div class="grid grid-3">{featured.map((k) => <KitCard kit={k} lang={lang} />)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tools-h">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">{lang === 'es' ? 'Herramientas gratis · 100% en tu navegador' : 'Free browser tools · 100% local'}</span>
+          <h2 id="tools-h">{lang === 'es' ? 'Audita o genera tu configuración de agentes' : 'Audit or generate your AI agent config'}</h2>
+        </div>
+      </div>
+      <div class="tools-strip">
+        <div class="card">
+          <h3>{lang === 'es' ? 'Auditor de AGENTS.md / CLAUDE.md / .cursorrules' : 'AGENTS.md / CLAUDE.md / .cursorrules Auditor'}</h3>
+          <p class="muted" style="margin:.35rem 0 .85rem">{lang === 'es' ? 'Pega tu archivo y ejecuta 20 reglas de seguridad, comandos e higiene en local. Puntaje 0–100 sin enviar datos.' : 'Paste your file and run 20 local security, command and hygiene rules. 0–100 score — nothing leaves your browser.'}</p>
+          <a class="btn btn-primary btn-sm" href={url('/tools/audit/', lang)}>{lang === 'es' ? 'Abrir Auditor →' : 'Open Auditor →'}</a>
+        </div>
+        <div class="card">
+          <h3>{lang === 'es' ? 'Generador interactivo de Stack' : 'Interactive Stack Generator'}</h3>
+          <p class="muted" style="margin:.35rem 0 .85rem">{lang === 'es' ? 'Elige stack (Next.js+Supabase, Python, TS monorepo, Godot, n8n) y agente para obtener tu archivo base MIT listo para copiar.' : 'Pick your stack (Next.js+Supabase, Python, TS monorepo, Godot, n8n) and agent to get a free MIT base file ready to copy.'}</p>
+          <a class="btn btn-primary btn-sm" href={url('/tools/generator/', lang)}>{lang === 'es' ? 'Abrir Generador →' : 'Open Generator →'}</a>
+        </div>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+        <span class="muted" style="font-size:var(--t-xs)">{lang === 'es' ? 'Comparativas y soluciones:' : 'Comparisons & solutions:'}</span>
+        {LANDING_PAGES.map((lp) => (
+          <a class="btn btn-ghost btn-sm" style="white-space:normal;text-align:left" href={url(`/solutions/${lp.slug}/`, lang)}>{lp[lang].title}</a>
+        ))}
+      </div>
     </div>
   </section>
 
