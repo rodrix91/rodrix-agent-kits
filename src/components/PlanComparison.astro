@@ -1,0 +1,71 @@
+---
+import { ANCHOR, offerCheckout, priceLabel, offer } from '../lib/offers';
+import { url, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; medium: string }
+const { lang, medium } = Astro.props;
+const es = lang === 'es';
+const club = offer('kit-club');
+const rows = es
+  ? [
+      ['Precio', '$0', '$12 – $19 pago único', `$${ANCHOR.bundle} pago único (ahorras $${ANCHOR.save})`, '$7 / mes (cancela cuando quieras)'],
+      ['Qué incluye', '9 kits gratis probados (EN/ES)', '1 paquete enfocado (Full-stack Pro, Skills, n8n o Higiene)', 'Los 4 paquetes pagos actuales ($58 por separado)', 'Los 4 paquetes pagos + nuevos kits mensuales'],
+      ['Actualizaciones', 'En el repo público', 'Updates menores del paquete', 'Updates menores de los 4 paquetes', 'Actualizaciones continuas cuando cambian Cursor / Claude Code / Codex / n8n'],
+      ['Licencia', 'MIT (uso personal y con clientes)', 'Comercial no revendible (personal y con clientes)', 'Comercial no revendible (personal y con clientes)', 'Comercial no revendible (personal y con clientes)'],
+      ['Reembolso', 'Gratis', '14 días completos', '14 días completos', '14 días completos'],
+      ['Ideal si…', 'Quieres probar el formato primero', 'Solo necesitas resolver 1 cuello de botella hoy', 'Quieres los 4 kits hoy sin suscripción', 'Usas agentes a diario y quieres kits nuevos + mantenimiento continuo'],
+    ]
+  : [
+      ['Price', '$0', '$12 – $19 one-time', `$${ANCHOR.bundle} one-time (save $${ANCHOR.save})`, '$7 / month (cancel anytime)'],
+      ['What is included', '9 tested free kits (EN/ES)', '1 focused pack (Full-stack Pro, Skills, n8n or Hygiene)', 'All 4 current paid packs ($58 separately)', 'All 4 paid packs + new monthly kits'],
+      ['Updates', 'Public repo updates', 'Minor updates for that pack', 'Minor updates for the 4 packs', 'Continuous updates as Cursor / Claude Code / Codex / n8n change'],
+      ['License', 'MIT (personal & client work)', 'Commercial non-resale (personal & client work)', 'Commercial non-resale (personal & client work)', 'Commercial non-resale (personal & client work)'],
+      ['Refund', 'Free', '14-day full refund', '14-day full refund', '14-day full refund'],
+      ['Best if…', 'You want to test the format first', 'You only need to fix 1 workflow bottleneck today', 'You want all 4 packs today with zero recurring billing', 'You ship with agents weekly and want ongoing updates + new kits'],
+    ];
+---
+<section class="section" aria-labelledby={`plan-cmp-h-${lang}`} data-testid="plan-comparison" style="padding-top:2rem;padding-bottom:2rem">
+  <span class="kicker">{es ? 'Comparativa directa' : 'Side-by-side comparison'}</span>
+  <h2 id={`plan-cmp-h-${lang}`}>{es ? 'Gratis vs. Kits individuales vs. All-Access ($29) vs. Kit Club ($7/mes)' : 'Free vs. Single Kits vs. All-Access ($29) vs. Kit Club ($7/mo)'}</h2>
+  <div class="table-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th scope="col">{es ? 'Criterio' : 'Feature'}</th>
+          <th scope="col">{es ? 'Gratis (MIT)' : 'Free (MIT)'}</th>
+          <th scope="col">{es ? 'Kits individuales' : 'Single kits'}</th>
+          <th scope="col">All-Access (${ANCHOR.bundle})</th>
+          <th scope="col">Kit Club ({priceLabel(club, lang)})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([label, free, single, bundle, monthly]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            <td>{free}</td>
+            <td>{single}</td>
+            <td><strong>{bundle}</strong></td>
+            <td><strong>{monthly}</strong></td>
+          </tr>
+        ))}
+        <tr>
+          <th scope="row">{es ? 'Acción' : 'Action'}</th>
+          <td><a class="btn btn-sm" href={url('/kits/', lang)}>{es ? 'Ver 9 gratis' : 'Browse 9 free'}</a></td>
+          <td><a class="btn btn-sm" href={url('/kits/', lang) + '?tier=paid'}>{es ? 'Elegir 1 kit' : 'Pick 1 kit'}</a></td>
+          <td><a class="btn btn-primary btn-sm" href={offerCheckout('all-access', medium, 'plan-table-all-access')} rel="noopener noreferrer" data-checkout="plan-table-all-access">{`All-Access · $${ANCHOR.bundle}`}</a></td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:.35rem">
+              <a class="btn btn-primary btn-sm" href={offerCheckout('kit-club', medium, 'plan-table-kit-club')} rel="noopener noreferrer" data-checkout="plan-table-kit-club">{es ? 'Kit Club · $7/mes (Whop)' : 'Kit Club · $7/mo (Whop)'}</a>
+              <a class="muted" style="font-size:var(--t-xs)" href={offerCheckout('kit-club', medium, 'plan-table-kit-club-gumroad', true)} rel="noopener noreferrer" data-checkout="plan-table-kit-club-gumroad">{es ? 'O paga con Gumroad' : 'Or pay with Gumroad'}</a>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:1.25rem;padding:1.1rem 1.25rem">
+    <h3 style="margin:0 0 .4rem;font-size:var(--t-md)">{es ? '¿Cuándo conviene Kit Club ($7/mes) frente a All-Access ($29 pago único)?' : 'When does Kit Club ($7/mo) beat All-Access ($29 one-time) — and vice versa?'}</h3>
+    <p style="margin:0;font-size:var(--t-sm)">{es
+      ? 'Elige All-Access ($29 pago único) si solo necesitas los 4 kits actuales hoy y prefieres no tener cargos recurrentes: después del cuarto mes ya cuesta menos que una suscripción si no buscas lanzamientos futuros. Elige Kit Club ($7/mes) si quieres entrar con $7, recibir actualizaciones cada vez que cambian Cursor, Claude Code, Codex o n8n, y descargar los nuevos kits mensuales que se publiquen — puedes cancelar cuando quieras.'
+      : 'Choose All-Access ($29 one-time) if you want the 4 existing packs today with zero recurring billing — after month 4 it costs less than a subscription if you do not need future releases. Choose Kit Club ($7/mo) if you want to start for $7, get continuous updates when Cursor, Claude Code, Codex or n8n change, and receive every new monthly kit — cancel anytime.'}</p>
+  </div>
+</section>

@@ -1,10 +1,10 @@
 ---
 import { url, t, type Lang } from '../lib/i18n';
-const { href, label, lang, primary = true } = Astro.props as { href: string; label: string; lang: Lang; primary?: boolean };
+const { href, label, lang, primary = true, checkout } = Astro.props as { href: string; label: string; lang: Lang; primary?: boolean; checkout?: string };
 const s = t[lang];
 ---
 {href
   ? (href.includes('gumroad.com')
-    ? <a class={`btn ${primary ? 'btn-primary' : ''} gumroad-button`} href={href} data-gumroad-overlay-checkout="true" rel="noopener">{label}</a>
-    : <a class={`btn ${primary ? 'btn-primary' : ''}`} href={href} rel="noopener" data-checkout="whop">{label}</a>)
+    ? <a class={`btn ${primary ? 'btn-primary' : ''} gumroad-button`} href={href} data-gumroad-overlay-checkout="true" rel="noopener noreferrer" data-checkout={checkout || 'gumroad'}>{label}</a>
+    : <a class={`btn ${primary ? 'btn-primary' : ''}`} href={href} rel="noopener noreferrer" data-checkout={checkout || 'whop'}>{label}</a>)
   : <a class={`btn ${primary ? 'btn-primary' : ''}`} href={url('/#newsletter', lang)} aria-disabled="true" title="Checkout not live yet">{s.cta.soon}</a>}

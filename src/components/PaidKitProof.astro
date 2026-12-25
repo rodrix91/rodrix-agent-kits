@@ -1,0 +1,114 @@
+---
+import { PAID_PROOF } from '../lib/paid-proof';
+import type { Lang } from '../lib/i18n';
+
+interface Extras {
+  tree: { en: string; es: string };
+  ba: {
+    title: { en: string; es: string };
+    beforeLabel: { en: string; es: string };
+    afterLabel: { en: string; es: string };
+    beforeNote: { en: string; es: string };
+    afterNote: { en: string; es: string };
+    before: string;
+    after: string;
+  };
+}
+
+interface Props { lang: Lang; kitId: string; extras?: Extras }
+const { lang, kitId, extras } = Astro.props;
+const es = lang === 'es';
+const proof = PAID_PROOF[kitId];
+const fmtBytes = (b: number) => (b >= 1024 ? `${(b / 1024).toFixed(1)} KB` : `${b} B`);
+const grouped = new Map<string, { name: string; bytes: number }[]>();
+if (proof) {
+  for (const f of proof.files) {
+    const idx = f.path.lastIndexOf('/');
+    const dir = idx === -1 ? '/' : f.path.slice(0, idx + 1);
+    const name = idx === -1 ? f.path : f.path.slice(idx + 1);
+    if (!grouped.has(dir)) grouped.set(dir, []);
+    grouped.get(dir)!.push({ name, bytes: f.bytes });
+  }
+}
+const totalBytes = proof ? proof.files.reduce((s, f) => s + f.bytes, 0) : 0;
+---
+{proof && (
+  <section class="proof-wrap" data-testid="paid-kit-proof" aria-labelledby={`proof-h-${kitId}`}>
+    <div class="card proof-badge" data-testid="technical-badge">
+      <span class="kicker">{es ? 'Sello técnico verificable' : 'Verifiable technical badge'}</span>
+      <h2 id={`proof-h-${kitId}`} style="font-size:var(--t-lg);margin:.25rem 0 .75rem">{es ? 'Evidencia real del paquete (sin testimonios inventados)' : 'Real package evidence (zero invented testimonials)'}</h2>
+      <dl class="badge-grid">
+        <div><dt>{es ? 'Última verificación' : 'Last verified'}</dt><dd><code>{proof.lastTested}</code></dd></div>
+        <div><dt>{es ? 'Archivo ZIP' : 'Shipped ZIP'}</dt><dd><code>{proof.zipName}</code> ({proof.files.length} {es ? 'archivos' : 'files'}, {fmtBytes(totalBytes)})</dd></div>
+        <div><dt>{es ? 'Versiones y herramientas' : 'Verified versions'}</dt><dd>{proof.verifiedVersions[lang]}</dd></div>
+        <div><dt>{es ? 'Escaneo de dependencias' : 'Dependency scan'}</dt><dd><span class="badge-ok">{proof.dependencyScan[lang]}</span></dd></div>
+      </dl>
+    </div>
+
+    {extras && (
+      <div class="card ba-card" data-testid="before-after-comparator" style="margin-top:1.25rem">
+        <span class="kicker">{es ? 'Comparador Antes vs. Después' : 'Before vs. After comparator'}</span>
+        <h3 style="margin:.25rem 0 .75rem">{extras.ba.title[lang]}</h3>
+        <div class="ba-tabs" role="tablist" aria-label={es ? 'Comparar sin Vektor y con Vektor' : 'Compare without Vektor and with Vektor'}>
+          <button type="button" role="tab" class="ba-tab" aria-selected="false" data-ba-tab="before" id={`tab-before-${kitId}`} aria-controls={`panel-before-${kitId}`}>{es ? 'Sin Vektor (Antes)' : 'Without Vektor (Before)'}</button>
+          <button type="button" role="tab" class="ba-tab is-active" aria-selected="true" data-ba-tab="after" id={`tab-after-${kitId}`} aria-controls={`panel-after-${kitId}`}>{es ? 'Con Vektor (Después)' : 'With Vektor (After)'}</button>
+          <button type="button" role="tab" class="ba-tab" aria-selected="false" data-ba-tab="both" id={`tab-both-${kitId}`} aria-controls={`panel-both-${kitId}`}>{es ? 'Lado a lado' : 'Side by side'}</button>
+        </div>
+        <div class="ba-panels" data-ba-mode="after" id={`panel-both-${kitId}`}>
+          <div class="ba-panel" data-ba-panel="before" id={`panel-before-${kitId}`} role="tabpanel" aria-labelledby={`tab-before-${kitId}`}>
+            <p class="ba-label">{extras.ba.beforeLabel[lang]}</p>
+            <div class="code-block"><pre><code>{extras.ba.before}</code></pre></div>
+            <p class="muted" style="font-size:var(--t-xs);margin:.5rem 0 0">{extras.ba.beforeNote[lang]}</p>
+          </div>
+          <div class="ba-panel" data-ba-panel="after" id={`panel-after-${kitId}`} role="tabpanel" aria-labelledby={`tab-after-${kitId}`}>
+            <p class="ba-label ba-label-after">{extras.ba.afterLabel[lang]}</p>
+            <div class="code-block"><pre><code>{extras.ba.after}</code></pre></div>
+            <p class="muted" style="font-size:var(--t-xs);margin:.5rem 0 0">{extras.ba.afterNote[lang]}</p>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <div class="card" data-testid="test-evidence" style="margin-top:1.25rem">
+      <span class="kicker">{es ? 'Prueba técnica del código' : 'Code & test proof'}</span>
+      <h3 style="margin:.25rem 0 .4rem">{proof.evidenceTitle[lang]}</h3>
+      <p style="font-size:var(--t-sm);margin:0 0 .75rem">{proof.evidenceNote[lang]}</p>
+      <div class="code-block"><pre><code>{proof.evidenceCode}</code></pre></div>
+    </div>
+
+    <div class="card" data-testid="zip-tree" style="margin-top:1.25rem">
+      <span class="kicker">{es ? 'Contenido exacto del ZIP' : 'Exact ZIP file tree'}</span>
+      <h3 style="margin:.25rem 0 .6rem"><code>{proof.zipName}</code> ({proof.files.length} {es ? 'archivos' : 'files'})</h3>
+      <div class="zip-tree">
+        {[...grouped.entries()].map(([dir, items]) => (
+          <details open class="zip-dir">
+            <summary><code>{dir}</code> <span class="muted">({items.length})</span></summary>
+            <ul>
+              {items.map((f) => (
+                <li><code>{f.name}</code><span class="muted">{fmtBytes(f.bytes)}</span></li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+<script>
+  document.querySelectorAll<HTMLElement>('[data-testid="before-after-comparator"]').forEach((box) => {
+    const tabs = box.querySelectorAll<HTMLButtonElement>('[data-ba-tab]');
+    const panels = box.querySelector<HTMLElement>('.ba-panels');
+    if (!panels) return;
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.baTab || 'after';
+        panels.dataset.baMode = mode;
+        tabs.forEach((t) => {
+          const active = t === btn;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+      });
+    });
+  });
+</script>

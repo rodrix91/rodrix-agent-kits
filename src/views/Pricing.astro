@@ -4,30 +4,31 @@ import BuyButton from '../components/BuyButton.astro';
 import Newsletter from '../components/Newsletter.astro';
 import WhopLink from '../components/WhopLink.astro';
 import BundleOffer from '../components/BundleOffer.astro';
+import PlanComparison from '../components/PlanComparison.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, type Lang } from '../lib/i18n';
 import { GUMROAD, PRICES, BRAND, WHOP } from '../config';
-import { ANCHOR } from '../lib/offers';
+import { ANCHOR, offer, offerCheckout } from '../lib/offers';
 const { lang } = Astro.props as { lang: Lang };
 const s = t[lang]; const es = lang === 'es';
 const plans = [
   { name: es ? 'Gratis' : 'Free', price: '$0', per: es ? 'para siempre' : 'forever', desc: es ? 'La biblioteca abierta.' : 'The open library.', feats: es ? ['Todos los kits gratis, completos', 'Copiar y descargar', 'Licencia MIT', 'Newsletter semanal'] : ['Every free kit, complete', 'Copy & download', 'MIT license', 'Weekly newsletter'], link: url('/kits/', lang), linkLabel: s.cta.browse },
-  { hot: true, name: 'Kit Club', price: `$${PRICES.kitClubMonthly}`, per: es ? '/mes' : '/month', desc: es ? 'Todo lo de pago, siempre actualizado.' : 'Everything paid, always updated.', feats: es ? ['Todos los bundles actuales y futuros', 'Actualizaciones cuando cambian las herramientas', 'Pedidos de kits con prioridad', 'Cancela cuando quieras'] : ['All current & future bundles', 'Updates when tools change', 'Priority kit requests', 'Cancel anytime'], href: GUMROAD.kitClub, label: s.cta.club },
+  { hot: true, name: 'Kit Club', price: `$${PRICES.kitClubMonthly}`, per: es ? '/mes' : '/month', desc: es ? 'Todo lo de pago, siempre actualizado.' : 'Everything paid, always updated.', feats: es ? ['Todos los bundles actuales y futuros', 'Actualizaciones cuando cambian las herramientas', 'Pedidos de kits con prioridad', 'Cancela cuando quieras'] : ['All current & future bundles', 'Updates when tools change', 'Priority kit requests', 'Cancel anytime'], href: offerCheckout('kit-club', 'pricing', 'pricing-plan-card'), label: `${s.cta.club} (Whop)` },
   { name: 'Bundles', price: `$${PRICES.bundleMin}–${PRICES.bundleMax}`, per: es ? 'pago único' : 'one-time', desc: es ? 'Compra solo el stack que usas.' : 'Buy just the stack you use.', feats: es ? ['Full-stack Pro ($19)', 'Agent Skills Pack ($12)', 'n8n Automation Pack ($15)', 'Kit de higiene de configuración ($12)', `Por separado: $${ANCHOR.separately} · All-Access: $${ANCHOR.bundle} (ahorras $${ANCHOR.save})`] : ['Full-stack Pro ($19)', 'Agent Skills Pack ($12)', 'n8n Automation Pack ($15)', 'Agent config hygiene kit ($12)', `Separately: $${ANCHOR.separately} · All-Access: $${ANCHOR.bundle} (save $${ANCHOR.save})`], link: url('/kits/', lang) + '?tier=paid', linkLabel: es ? 'Ver bundles' : 'See bundles' },
 ];
 const faq = es ? [
   ['¿Los kits gratis son realmente gratis?', 'Sí. Licencia MIT y completos. Casi todos sin registro; el pack de secretos y seguridad y la auditoría de configuración de agentes se entregan gratis al suscribirte al newsletter. El dinero viene de bundles y Kit Club, no de esconder lo básico.'],
-  ['¿Qué es Kit Club?', 'Una membresía de $7/mes con acceso a todos los bundles de pago y sus actualizaciones. Se cobra a través de Gumroad, o de Whop si lo prefieres.'],
-  ['¿Puedo cancelar?', 'Sí, en cualquier momento desde tu cuenta de Gumroad. Mantienes acceso hasta el final del periodo pagado.'],
+  ['¿Qué es Kit Club?', 'Una membresía de $7/mes con acceso a todos los bundles de pago y sus actualizaciones. El checkout principal es en Whop, y también puedes pagar con Gumroad si lo prefieres.'],
+  ['¿Puedo cancelar?', 'Sí, en cualquier momento desde tu cuenta de Whop o Gumroad. Mantienes acceso hasta el final del periodo pagado.'],
   ['¿Con qué herramientas funcionan?', 'Cursor, Claude Code, Codex y cualquier agente que lea AGENTS.md, además de n8n. Cada kit indica la ruta de instalación exacta.'],
   ['¿Hay una opción de pago único con todo?', `Sí: el All-Access Bundle trae los 4 kits de pago (Full-stack Pro, Agent Skills Pack, n8n Automation Pack y el kit de higiene de configuración) por $${ANCHOR.bundle} en un solo pago, en vez de $${ANCHOR.separately} por separado (ahorras $${ANCHOR.save}). Se paga en Whop y la descarga aparece en tu área de miembro. Kit Club ($7/mes) suma los kits nuevos cada mes.`],
   ['¿Reembolsos?', `Si un kit de pago no te sirve, escríbenos a ${BRAND.email} dentro de 14 días y te devolvemos el dinero.`],
   ['¿Problemas con una compra en Gumroad?', `Escríbenos a ${BRAND.email} con el correo que usaste en Gumroad y te ayudamos.`],
-  ['¿Cómo pago?', 'Con tarjeta o PayPal en el checkout seguro de Gumroad. Nunca vemos los datos de tu tarjeta.'],
+  ['¿Cómo pago?', 'Con tarjeta o PayPal en el checkout seguro de Whop o Gumroad. Nunca vemos los datos de tu tarjeta.'],
 ] : [
   ['Are the free kits really free?', 'Yes. MIT-licensed and complete. Almost all need no signup; the Agent secrets & safety pack and the Agent setup audit are delivered free when you subscribe to the newsletter. Revenue comes from bundles and Kit Club, not from hiding the basics.'],
-  ['What is Kit Club?', 'A $7/month membership that unlocks every paid bundle and its updates. Billed through Gumroad, or Whop if you prefer.'],
-  ['Can I cancel?', 'Anytime, from your Gumroad account. You keep access until the end of the paid period.'],
+  ['What is Kit Club?', 'A $7/month membership that unlocks every paid bundle and its updates. Primary checkout is on Whop, with Gumroad available as a secondary option.'],
+  ['Can I cancel?', 'Anytime, from your Whop or Gumroad account. You keep access until the end of the paid period.'],
   ['Which tools do kits work with?', 'Cursor, Claude Code, Codex and any agent that reads AGENTS.md, plus n8n. Every kit lists its exact install path.'],
   ['Is there a one-time option with everything?', `Yes: the All-Access Bundle includes all 4 paid kits (Full-stack Pro, Agent Skills Pack, n8n Automation Pack and the Agent config hygiene kit) for $${ANCHOR.bundle} once, instead of $${ANCHOR.separately} separately. Checkout is on Whop and the downloads appear in your member area. Kit Club ($7/month) adds new kits every month.`],
   ['Refunds?', `If a paid kit does not help you, email ${BRAND.email} within 14 days for a full refund.`],
@@ -35,7 +36,7 @@ const faq = es ? [
   ['How do I pay?', 'Card or PayPal through Gumroad\'s secure checkout. We never see your card details.'],
 ];
 const club = { '@context': 'https://schema.org', '@type': 'Product', name: 'Kit Club', description: es ? 'Membresía: todos los bundles y kits gratis, con kits nuevos.' : 'Membership: every bundle and free kit, plus new kits as they ship.', brand: { '@type': 'Brand', name: 'Vektor Agent Kits' },
-  offers: { '@type': 'Offer', price: String(PRICES.kitClubMonthly), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: GUMROAD.kitClub,
+  offers: { '@type': 'Offer', price: String(PRICES.kitClubMonthly), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: offer('kit-club').href,
     priceSpecification: { '@type': 'UnitPriceSpecification', price: String(PRICES.kitClubMonthly), priceCurrency: 'USD', billingDuration: 'P1M', unitCode: 'MON' } } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 ---
@@ -45,7 +46,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
       <span class="kicker">{s.nav.pricing}</span>
       <h1>{es ? 'Gratis para empezar. Barato para escalar.' : 'Free to start. Cheap to scale.'}</h1>
       <p style="margin:0 auto">{es ? 'Sin planes confusos. Usa la biblioteca gratis; paga solo si quieres los bundles profundos.' : 'No confusing tiers. Use the library free; pay only for the deep bundles.'}</p>
-      {GUMROAD.kitClub && <div class="head-cta" data-testid="pricing-top-cta"><BuyButton href={GUMROAD.kitClub} label={`${s.cta.club} · $${PRICES.kitClubMonthly}${es ? '/mes' : '/mo'}`} lang={lang} /><WhopLink lang={lang} /></div>}
+      {offer('kit-club').href && <div class="head-cta" data-testid="pricing-top-cta"><BuyButton href={offerCheckout('kit-club', 'pricing', 'pricing-top-cta')} label={`${s.cta.club} · ${PRICES.kitClubMonthly}${es ? '/mes' : '/mo'} (Whop)`} lang={lang} checkout="pricing-top-cta" /><WhopLink lang={lang} medium="pricing" placement="pricing-top-gumroad" /></div>}
       <div style="display:flex;justify-content:center"><TrustStrip lang={lang} /></div>
     </header>
     <div class="plans">
@@ -55,12 +56,13 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
           <div class="price">{p.price} <small>{p.per}</small></div>
           <p style="margin:0">{p.desc}</p>
           <ul class="check">{p.feats.map((f) => <li>{f}</li>)}</ul>
-          {p.link ? <a class="btn" href={p.link}>{p.linkLabel}</a> : <><BuyButton href={p.href!} label={p.label!} lang={lang} />{p.hot && <WhopLink lang={lang} block />}</>}
+          {p.link ? <a class="btn" href={p.link}>{p.linkLabel}</a> : <><BuyButton href={p.href!} label={p.label!} lang={lang} checkout="pricing-plan-card" />{p.hot && <WhopLink lang={lang} medium="pricing" placement="pricing-card-gumroad" block />}</>}
         </div>
       ))}
     </div>
     <p class="pricing-links" data-testid="pricing-compare"><a class="btn" href={url('/compare/', lang)}>{es ? 'Comparar kits · test de 3 preguntas' : 'Compare kits · 3-question quiz'}</a> <a class="btn btn-ghost" href={url('/trust/', lang)}>{es ? 'Garantía, licencia y pruebas' : 'Guarantee, license and testing'}</a></p>
-    <BundleOffer lang={lang} />
+    <PlanComparison lang={lang} medium="pricing" />
+    <BundleOffer lang={lang} medium="pricing" />
     <section class="section" aria-labelledby="faq-h">
       <h2 id="faq-h">FAQ</h2>
       <div class="faq">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a.includes(BRAND.email) ? <>{a.split(BRAND.email)[0]}<a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>{a.split(BRAND.email)[1]}</> : a}</p></details>)}</div>

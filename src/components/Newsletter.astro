@@ -1,46 +1,104 @@
 ---
-import { t, asset, type Lang } from '../lib/i18n';
-import { NEWSLETTER, BRAND } from '../config';
+import { t, url, asset, type Lang } from '../lib/i18n';
+import { ANALYTICS, BRAND } from '../config';
 const { lang } = Astro.props as { lang: Lang };
 const s = t[lang].news;
-const live = Boolean(NEWSLETTER.action);
+const es = lang === 'es';
+const zipHref = asset('/files/vektor-9-free-kits.zip');
 ---
 <section class="section" id="newsletter" aria-labelledby="news-h">
   <div class="wrap">
     <div class="news reveal">
       <div>
-        <span class="kicker">Newsletter</span>
+        <span class="kicker">{es ? 'Descarga gratuita · 9 kits en 1 ZIP' : 'Free download · 9 kits in 1 ZIP'}</span>
         <h2 id="news-h">{s.title}</h2>
         <p style="margin:0">{s.sub}</p>
       </div>
       <div>
-        <form class="nl-form" action={NEWSLETTER.action || '#'} method="post" target={live ? '_blank' : undefined} rel={live ? 'noopener noreferrer' : undefined} data-live={String(live)} data-sent={s.sent} data-soon={live ? undefined : s.soon}>
+        <form
+          class="nl-form"
+          data-leads={ANALYTICS.leads}
+          data-lang={lang}
+          data-zip={zipHref}
+          data-ok={s.ok}
+          data-err={s.err}
+          data-required={es ? 'Ingresa un correo válido y marca el consentimiento.' : 'Enter a valid email and check the consent box.'}
+          data-dl-label={es ? 'Descargar vektor-9-free-kits.zip ahora' : 'Download vektor-9-free-kits.zip now'}
+        >
           <label class="nl-label" for={`nl-${lang}`}>{s.email}</label>
           <div class="nl-row">
-            <input class="input" id={`nl-${lang}`} name={NEWSLETTER.emailField} type="email" autocomplete="email" required placeholder="you@domain.com" />
+            <input class="input" id={`nl-${lang}`} name="email" type="email" autocomplete="email" required placeholder="you@domain.com" />
             <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
             <button class="btn btn-primary" type="submit" style="--h:48px">{s.submit}</button>
           </div>
+          <label class="lead-consent" style="margin-top:.6rem;display:flex;gap:.5rem;align-items:flex-start;font-size:var(--t-xs)">
+            <input type="checkbox" name="consent" required style="margin-top:.2rem" />
+            <span>{es
+              ? <>Acepto recibir los 9 kits gratis y 1 kit probado por semana de Vektor Agent Kits (baja en cualquier momento). <a href={url('/privacy/', lang)}>Privacidad</a>.</>
+              : <>I agree to receive the 9 free kits and 1 tested kit per week from Vektor Agent Kits (unsubscribe anytime). <a href={url('/privacy/', lang)}>Privacy</a>.</>}</span>
+          </label>
         </form>
-        <p class="status muted" role="status" aria-live="polite">{!live && s.soon}</p>
-        {live && <p class="nl-privacy muted" data-nl-live>{s.privacy} <a href={NEWSLETTER.publicPage} rel="noopener">{s.alt}</a> · <a href={asset(lang === 'es' ? '/es/privacy/' : '/privacy/')}>{lang === 'es' ? 'Privacidad' : 'Privacy'}</a></p>}
-        <p class="nl-fallback muted" data-nl-fallback={live ? undefined : ''} style="margin:.5rem 0 0">
-          {live ? s.also : (lang === 'es' ? 'Mientras tanto:' : 'Meanwhile:')}{' '}
-          <a href={asset(lang === 'es' ? '/es/rss.xml' : '/rss.xml')}>RSS</a>{' · '}
-          <a href={BRAND.x} rel="noopener">X</a>
+        <p class="status muted" role="status" aria-live="polite" style="margin:.6rem 0 0"></p>
+        <p class="nl-fallback muted" style="margin:.5rem 0 0;font-size:var(--t-xs)">
+          {s.also}{' '}
+          <a href={asset(es ? '/es/rss.xml' : '/rss.xml')}>RSS</a>{' · '}
+          <a href={BRAND.x} rel="noopener noreferrer">X</a>
         </p>
       </div>
     </div>
   </div>
 </section>
 <script>
-  // Progressive enhancement only: the form is a plain POST that works without JS.
   document.querySelectorAll<HTMLFormElement>('.nl-form').forEach((f) => {
-    f.addEventListener('submit', (e) => {
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
       const st = f.parentElement!.querySelector('.status')!;
-      if (f.dataset.live !== 'true') { e.preventDefault(); st.textContent = f.dataset.soon || ''; return; }
-      if ((f.querySelector('input[name=website]') as HTMLInputElement).value) { e.preventDefault(); return; }
-      st.textContent = f.dataset.sent!;
+      const fd = new FormData(f);
+      if (fd.get('website')) return;
+      const email = String(fd.get('email') || '').trim();
+      const consent = f.querySelector<HTMLInputElement>('[name=consent]')!.checked;
+      if (!consent || !email.includes('@')) { st.textContent = f.dataset.required!; return; }
+      const btn = f.querySelector('button')!;
+      btn.disabled = true;
+      try {
+        const r = await fetch(f.dataset.leads!, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            type: 'lead',
+            source: 'free-9-kits-zip',
+            page: location.pathname,
+            interest: 'all-9-free-kits-zip',
+            lang: f.dataset.lang || 'en',
+            consent: true,
+          }),
+          mode: 'cors',
+          credentials: 'omit',
+          keepalive: true,
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) {
+          st.textContent = f.dataset.ok! + ' ';
+          const link = document.createElement('a');
+          link.href = f.dataset.zip!;
+          link.download = 'vektor-9-free-kits.zip';
+          link.textContent = f.dataset.dlLabel!;
+          st.appendChild(link);
+          const a = document.createElement('a');
+          a.href = f.dataset.zip!;
+          a.download = 'vektor-9-free-kits.zip';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          f.reset();
+        } else {
+          st.textContent = f.dataset.err!;
+        }
+      } catch {
+        st.textContent = f.dataset.err!;
+      }
+      btn.disabled = false;
     });
   });
 </script>

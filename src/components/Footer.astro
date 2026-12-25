@@ -4,6 +4,7 @@ import { t, url, asset, type Lang } from '../lib/i18n';
 import { BRAND } from '../config';
 const { lang } = Astro.props as { lang: Lang };
 const s = t[lang];
+const es = lang === 'es';
 ---
 <footer class="ftr">
   <div class="wrap">
@@ -13,19 +14,20 @@ const s = t[lang];
         <li><a href={url('/kits/', lang)}>{s.nav.kits}</a></li>
         <li><a href={url('/guides/', lang)}>{s.nav.guides}</a></li>
         <li><a href={url('/pricing/', lang)}>{s.nav.pricing}</a></li>
-        <li><a href={url('/compare/', lang)}>{lang === 'es' ? 'Comparar kits' : 'Compare kits'}</a></li>
-        <li><a href={url('/trust/', lang)}>{lang === 'es' ? 'Confianza' : 'Trust center'}</a></li>
+        <li><a href={url('/compare/', lang)}>{es ? 'Comparar kits' : 'Compare kits'}</a></li>
+        <li><a href={url('/faq/', lang)}>FAQ</a></li>
+        <li><a href={url('/trust/', lang)}>{es ? 'Confianza' : 'Trust center'}</a></li>
         <li><a href={url('/changelog/', lang)}>{s.nav.changelog}</a></li>
-        <li><a href={asset(lang === 'es' ? '/es/rss.xml' : '/rss.xml')}>{s.footer.rss}</a></li>
+        <li><a href={asset(es ? '/es/rss.xml' : '/rss.xml')}>{s.footer.rss}</a></li>
       </ul></div>
       <div><h2>{s.footer.company}</h2><ul>
         <li><a href={url('/about/', lang)}>{s.nav.about}</a></li>
-        <li><a href={lang === 'es' ? BRAND.labs + 'es/' : BRAND.labs} data-company-site>Vektor</a></li>
+        <li><a href={es ? BRAND.labs + 'es/' : BRAND.labs} rel="noopener noreferrer" data-company-site>Vektor</a></li>
         <li><a href={url('/sponsors/', lang)}>{s.nav.sponsors}</a></li>
-        <li><a href={url('/affiliates/', lang)}>{lang === 'es' ? 'Afiliados' : 'Affiliates'}</a></li>
+        <li><a href={url('/affiliates/', lang)}>{es ? 'Afiliados' : 'Affiliates'}</a></li>
         <li><a href={`mailto:${BRAND.email}`} data-support-email>{BRAND.email}</a></li>
-        <li><a href={BRAND.x} rel="me noopener">X</a></li>
-        <li><a href={BRAND.github} rel="noopener">GitHub</a></li>
+        <li><a href={BRAND.x} rel="me noopener noreferrer">X</a></li>
+        <li><a href={BRAND.github} rel="noopener noreferrer">GitHub</a></li>
       </ul></div>
       <div><h2>{s.footer.legal}</h2><ul>
         <li><a href={url('/privacy/', lang)}>{s.footer.privacy}</a></li>
@@ -33,6 +35,11 @@ const s = t[lang];
         <li><a href={asset('/llms.txt')}>llms.txt</a></li>
       </ul></div>
     </div>
+    <p class="ftr-disclaimer muted" data-testid="trademark-disclaimer" style="font-size:var(--t-xs);margin:1.5rem 0 0;padding-top:1rem;border-top:1px solid var(--line)">
+      {es
+        ? 'Vektor Agent Kits es independiente y no está afiliado ni respaldado por Anthropic, Cursor, OpenAI, n8n ni Supabase.'
+        : 'Vektor Agent Kits is independent and not affiliated with or endorsed by Anthropic, Cursor, OpenAI, n8n or Supabase.'}
+    </p>
     <div class="ftr-bottom"><span>© {new Date().getFullYear()} Vektor Agent Kits</span><span>{s.footer.made}</span></div>
   </div>
 </footer>

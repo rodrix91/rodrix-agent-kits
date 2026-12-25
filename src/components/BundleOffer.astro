@@ -1,11 +1,10 @@
 ---
-// All-Access Bundle (growth 2026-12-03, anchored from offers.ts 2026-12-25): every paid kit, one-time on Whop.
-// Anchor = real sum of separate prices from offers.ts (single source of truth).
 import { WHOP, BRAND } from '../config';
-import { STANDALONE_BUNDLES, ANCHOR } from '../lib/offers';
+import { STANDALONE_BUNDLES, ANCHOR, offerCheckout } from '../lib/offers';
 import { url, type Lang } from '../lib/i18n';
-const { lang, compact = false } = Astro.props as { lang: Lang; compact?: boolean };
+const { lang, compact = false, medium = 'site' } = Astro.props as { lang: Lang; compact?: boolean; medium?: string };
 const es = lang === 'es';
+const bundleHref = offerCheckout('all-access', medium, 'bundle-offer');
 ---
 {WHOP.bundle && <section class="card bundle-offer" data-testid="bundle-offer" aria-labelledby={`bundle-h-${lang}`} style="border-color:var(--accent, currentColor);margin:2rem 0">
   <span class="kicker">{es ? 'Todo en uno · pago único' : 'Everything · one-time'}</span>
@@ -13,7 +12,7 @@ const es = lang === 'es';
   <p class="price" style="margin:.2rem 0">${ANCHOR.bundle} <small><s aria-label={es ? `antes $${ANCHOR.separately} por separado` : `$${ANCHOR.separately} if bought separately`}>${ANCHOR.separately}</s> · {es ? `ahorras $${ANCHOR.save}` : `save $${ANCHOR.save}`}</small></p>
   {!compact && <ul class="check" style="margin:.6rem 0">{STANDALONE_BUNDLES.map((o) => <li><strong>{o.name[lang]}</strong> (${o.price}): {o.files[lang]}</li>)}</ul>}
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem">
-    <a class="btn btn-primary" href={WHOP.bundle} rel="noopener" data-checkout="whop-bundle">{es ? `Obtener los ${ANCHOR.count} kits · $${ANCHOR.bundle}` : `Get all ${ANCHOR.count} kits · $${ANCHOR.bundle}`}</a>
+    <a class="btn btn-primary" href={bundleHref} rel="noopener noreferrer" data-checkout="bundle-offer">{es ? `Obtener los ${ANCHOR.count} kits · $${ANCHOR.bundle}` : `Get all ${ANCHOR.count} kits · $${ANCHOR.bundle}`}</a>
     <a class="btn btn-ghost btn-sm" href={url('/kits/', lang) + '?tier=paid'}>{es ? 'Ver vista previa de cada archivo' : 'Preview every file first'}</a>
   </div>
   <p class="muted" style="font-size:var(--t-xs);margin:.6rem 0 0">{es ? `Tuyo para siempre. Checkout seguro de Whop. Reembolso dentro de 14 días escribiendo a ${BRAND.email}.` : `Yours to keep. Secure Whop checkout. 14-day refund: email ${BRAND.email}.`}</p>

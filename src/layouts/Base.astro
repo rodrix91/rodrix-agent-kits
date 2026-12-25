@@ -65,8 +65,11 @@ const beaconEndpoint = ANALYTICS.endpoint;
       var sticky=el.closest('[data-testid="sticky-cta"]')?'-sticky':'',t,e='cta';
       if(el.tagName==='BUTTON'){t='copy'}
       else{var u=new URL(el.href,location.href),host=u.hostname;
-        if(/(^|\.)whop\.com$/.test(host)&&/checkout/.test(u.pathname)||el.hasAttribute('data-checkout')){e='checkout';t=clean(el.getAttribute('data-checkout')||'whop')+sticky}
-        else if(/(^|\.)gumroad\.com$/.test(host)){e='checkout';t='gumroad-'+clean(u.pathname.split('/').pop())+sticky}
+        if(/(^|\.)whop\.com$/.test(host)&&/checkout/.test(u.pathname)||/(^|\.)gumroad\.com$/.test(host)||el.hasAttribute('data-checkout')){
+          e='checkout';
+          var uc=u.searchParams.get('utm_content')||el.getAttribute('data-checkout')||(host.indexOf('gumroad')!==-1?'gumroad-'+u.pathname.split('/').pop():'whop');
+          t=clean(uc)+sticky;
+        }
         else if(el.hasAttribute('download')){t='download'}
         else if(el.getAttribute('href')==='#get-pack'){t='lead-magnet'}
         else return}

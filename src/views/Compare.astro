@@ -3,15 +3,16 @@
 import Base from '../layouts/Base.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import BundleOffer from '../components/BundleOffer.astro';
+import PlanComparison from '../components/PlanComparison.astro';
 import { url, type Lang } from '../lib/i18n';
-import { OFFERS, ANCHOR, priceLabel } from '../lib/offers';
+import { OFFERS, ANCHOR, priceLabel, offerCheckout } from '../lib/offers';
 import { getKits } from '../lib/kits';
 import { BRAND } from '../config';
 const { lang } = Astro.props as { lang: Lang };
 const es = lang === 'es';
 const kits = await getKits();
 const kitTitle = (id: string) => kits.find((k) => k.id === id)?.data[lang].title ?? id;
-const offersJson = JSON.stringify(OFFERS.map((o) => ({ id: o.id, name: o.name[lang], price: priceLabel(o, lang), href: o.href, store: o.store, best: o.best[lang] })));
+const offersJson = JSON.stringify(OFFERS.map((o) => ({ id: o.id, name: o.name[lang], price: priceLabel(o, lang), href: offerCheckout(o.id, 'compare', `quiz-${o.id}`), store: o.store, best: o.best[lang] })));
 const freeJson = JSON.stringify(Object.fromEntries(kits.filter((k) => k.data.tier === 'free').map((k) => [k.id, { title: k.data[lang].title, href: url(`/kits/${k.id}/`, lang) }])));
 const Q = es ? {
   stack: ['¿Con qué stack trabajas?', [['nextjs', 'Next.js / Supabase'], ['python', 'Python / datos'], ['n8n', 'n8n / automatización'], ['other', 'Otro / varios']]],
@@ -77,11 +78,12 @@ const compareLd = [
           <thead><tr><th scope="col"><span class="sr-only">{es ? 'Característica' : 'Feature'}</span></th>{OFFERS.map((o) => <th scope="col">{o.name[lang]}</th>)}</tr></thead>
           <tbody>
             {rows.map(([label, fn]) => <tr><th scope="row">{label}</th>{OFFERS.map((o) => <td>{fn(o)}</td>)}</tr>)}
-            <tr><th scope="row"><span class="sr-only">{es ? 'Comprar' : 'Buy'}</span></th>{OFFERS.map((o) => <td>{o.href ? (o.store === 'Gumroad' ? <a class="btn btn-sm btn-primary gumroad-button" href={o.href} rel="noopener" data-gumroad-overlay-checkout="true" data-checkout="gumroad">{es ? 'Comprar' : 'Buy'} <span class="sr-only">{o.name[lang]}</span></a> : <a class="btn btn-sm btn-primary" href={o.href} rel="noopener" data-checkout="whop">{es ? 'Comprar' : 'Buy'} <span class="sr-only">{o.name[lang]}</span></a>) : <span class="muted">{es ? 'Pronto' : 'Soon'}</span>}</td>)}</tr>
+            <tr><th scope="row"><span class="sr-only">{es ? 'Comprar' : 'Buy'}</span></th>{OFFERS.map((o) => <td>{o.href ? (o.store === 'Gumroad' ? <a class="btn btn-sm btn-primary gumroad-button" href={offerCheckout(o.id, 'compare', `table-${o.id}`)} rel="noopener noreferrer" data-gumroad-overlay-checkout="true" data-checkout={`table-${o.id}`}>{es ? 'Comprar' : 'Buy'} <span class="sr-only">{o.name[lang]}</span></a> : <a class="btn btn-sm btn-primary" href={offerCheckout(o.id, 'compare', `table-${o.id}`)} rel="noopener noreferrer" data-checkout={`table-${o.id}`}>{es ? 'Comprar' : 'Buy'} <span class="sr-only">{o.name[lang]}</span></a>) : <span class="muted">{es ? 'Pronto' : 'Soon'}</span>}</td>)}</tr>
           </tbody>
         </table>
       </div>
-      <BundleOffer lang={lang} />
+      <PlanComparison lang={lang} medium="compare" />
+      <BundleOffer lang={lang} medium="compare" />
       <p class="muted" style="font-size:var(--t-xs)">{es ? 'Reembolso de 14 días en todo. ' : '14-day refund on everything. '}<a href={url('/trust/', lang)}>{es ? 'Centro de confianza' : 'Trust center'}</a> · <a href={url('/pricing/', lang)}>{es ? 'Precios' : 'Pricing'}</a> · <a href={url('/kits/', lang) + '?tier=paid'}>{es ? 'Vista previa de cada archivo' : 'Preview every file'}</a></p>
     </section>
   </div>
@@ -99,7 +101,7 @@ const compareLd = [
     const r = recommend({ stack: String(fd.get('stack')), goal: String(fd.get('goal')), budget: String(fd.get('budget')) });
     const card = (id: string, label: string) => {
       const o = offers.find((x) => x.id === id); if (!o) return '';
-      return `<div class="quiz-res"><span class="kicker">${esc(label)}</span><h3>${esc(o.name)} · ${esc(o.price)}</h3><p>${esc(o.best)}</p>${o.href ? `<a class="btn btn-primary" href="${esc(o.href)}" rel="noopener" data-checkout="quiz-${esc(o.id)}">${esc(root.dataset.buy!)} (${esc(o.store)})</a>` : ''}</div>`;
+      return `<div class="quiz-res"><span class="kicker">${esc(label)}</span><h3>${esc(o.name)} · ${esc(o.price)}</h3><p>${esc(o.best)}</p>${o.href ? `<a class="btn btn-primary" href="${esc(o.href)}" rel="noopener noreferrer" data-checkout="quiz-${esc(o.id)}">${esc(root.dataset.buy!)} (${esc(o.store)})</a>` : ''}</div>`;
     };
     let html = '';
     if (r.primary === 'free') {

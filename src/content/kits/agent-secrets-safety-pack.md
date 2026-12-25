@@ -49,7 +49,7 @@ Your coding agent can read your `.env` unless a tool rule stops it. A line in `A
 
 Every value in the file is a fake placeholder. To test the hook yourself, generate a fake token at test time; don't commit a real-looking one.
 
-Want more security rules? The [Full-stack Pro bundle](https://rodrix91.gumroad.com/l/full-stack-pro) includes the [Supabase RLS security rules](../supabase-rls-security-rules/) kit, and [Kit Club](https://rodrix91.gumroad.com/l/kit-club) unlocks every paid bundle. This pack stays free.
+Want more security rules? The [Full-stack Pro bundle](https://rodrix91.gumroad.com/l/full-stack-pro?utm_source=vektor-site&utm_medium=kit&utm_campaign=fullstack-pro-bundle&utm_content=inline-secrets) includes the [Supabase RLS security rules](../supabase-rls-security-rules/) kit, and [Kit Club](https://whop.com/checkout/ch_0clnYxT9fWpgEeV/?utm_source=vektor-site&utm_medium=kit&utm_campaign=kit-club&utm_content=inline-secrets) unlocks every paid bundle. This pack stays free.
 
 **Sources (checked 2026-10-31)**
 

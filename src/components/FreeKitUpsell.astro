@@ -1,12 +1,15 @@
 ---
-import { ANCHOR, freeKitOffer, offer, priceLabel, KIT_CLUB_LINKS } from '../lib/offers';
+import { ANCHOR, freeKitOffer, offer, priceLabel, offerCheckout } from '../lib/offers';
 import { url, type Lang } from '../lib/i18n';
 interface Props { lang: Lang; kitId: string }
 const { lang, kitId } = Astro.props;
 const es = lang === 'es';
 const rec = freeKitOffer(kitId);
-const allAccess = offer('all-access');
 const club = offer('kit-club');
+const recHref = offerCheckout(rec.id, 'kit', `free-upsell-${rec.id}`);
+const allAccessHref = offerCheckout('all-access', 'kit', 'free-upsell-all-access');
+const clubPrimaryHref = offerCheckout('kit-club', 'kit', 'free-upsell-kit-club');
+const clubSecondaryHref = offerCheckout('kit-club', 'kit', 'free-upsell-kit-club-gumroad', true);
 ---
 <section class="card free-upsell" data-testid="free-kit-upsell" aria-labelledby={`fup-h-${lang}`} style="margin-top:2rem">
   <span class="kicker">{es ? 'Siguiente paso práctico' : 'Practical next step'}</span>
@@ -15,17 +18,17 @@ const club = offer('kit-club');
     <strong>{rec.name[lang]} ({priceLabel(rec, lang)} · {es ? 'pago único' : 'one-time'}):</strong> {rec.best[lang]}. {rec.files[lang]}.
   </p>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-    <a class="btn btn-primary" style="white-space:normal;text-align:center" href={rec.href} rel="noopener" data-checkout={`free-upsell-${rec.id}`}>
+    <a class="btn btn-primary" style="white-space:normal;text-align:center" href={recHref} rel="noopener noreferrer" data-checkout={`free-upsell-${rec.id}`}>
       {es ? `Comprar · ${priceLabel(rec, lang)} (${rec.store})` : `Get it · ${priceLabel(rec, lang)} (${rec.store})`}
     </a>
-    <a class="btn" href={allAccess.href} rel="noopener" data-checkout="free-upsell-all-access">
+    <a class="btn" href={allAccessHref} rel="noopener noreferrer" data-checkout="free-upsell-all-access">
       {es ? `All-Access · $${ANCHOR.bundle} (ahorras $${ANCHOR.save})` : `All-Access · $${ANCHOR.bundle} (save $${ANCHOR.save})`}
     </a>
-    <a class="btn btn-ghost btn-sm" href={KIT_CLUB_LINKS.gumroad} rel="noopener" data-checkout="free-upsell-kit-club-gumroad">
-      {es ? `Kit Club · ${priceLabel(club, lang)} (Gumroad)` : `Kit Club · ${priceLabel(club, lang)} (Gumroad)`}
-    </a>
-    <a class="btn btn-ghost btn-sm" href={KIT_CLUB_LINKS.whop} rel="noopener" data-checkout="free-upsell-kit-club-whop">
+    <a class="btn btn-ghost btn-sm" href={clubPrimaryHref} rel="noopener noreferrer" data-checkout="free-upsell-kit-club">
       {es ? `Kit Club · ${priceLabel(club, lang)} (Whop)` : `Kit Club · ${priceLabel(club, lang)} (Whop)`}
+    </a>
+    <a class="muted" style="font-size:var(--t-xs)" href={clubSecondaryHref} rel="noopener noreferrer" data-checkout="free-upsell-kit-club-gumroad">
+      {es ? 'O Gumroad' : 'Or Gumroad'}
     </a>
   </div>
   <p class="muted" style="font-size:var(--t-xs);margin:.6rem 0 0">
