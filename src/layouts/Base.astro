@@ -60,6 +60,7 @@ const beaconEndpoint = ANALYTICS.endpoint;
     var ref='direct';try{if(document.referrer){var h=new URL(document.referrer).hostname;ref=h===location.hostname?'internal':h}}catch(e){}
     send({e:'pv',p:location.pathname,r:ref});
     var clean=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)};
+    window.__vektorBeacon=function(e,t){send({e:clean(e)||'cta',p:location.pathname,t:clean(t)||'event'})};
     document.addEventListener('click',function(ev){try{
       var el=ev.target&&ev.target.closest&&ev.target.closest('a[href],button.copy');if(!el)return;
       var sticky=el.closest('[data-testid="sticky-cta"]')?'-sticky':'',t,e='cta';

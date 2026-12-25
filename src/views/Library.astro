@@ -27,6 +27,22 @@ const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListEl
       <h1>{L.title}</h1>
       <p>{L.sub}</p>
     </header>
+    <div class="tools-strip" style="margin:1rem 0 1.25rem">
+      <div class="card" style="padding:1rem 1.15rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap">
+        <div>
+          <strong>{lang === 'es' ? 'Auditor de 20 reglas (gratis)' : '20-Rule Config Auditor (free)'}</strong>
+          <span class="muted" style="display:block;font-size:var(--t-xs)">{lang === 'es' ? 'Pega tu AGENTS.md o CLAUDE.md · 100% local' : 'Paste your AGENTS.md or CLAUDE.md · 100% local'}</span>
+        </div>
+        <a class="btn btn-sm btn-primary" href={url('/tools/audit/', lang)}>{lang === 'es' ? 'Auditar →' : 'Audit →'}</a>
+      </div>
+      <div class="card" style="padding:1rem 1.15rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap">
+        <div>
+          <strong>{lang === 'es' ? 'Generador de Stack (gratis)' : 'Stack Generator (free)'}</strong>
+          <span class="muted" style="display:block;font-size:var(--t-xs)">{lang === 'es' ? 'Arma tu archivo base por stack y agente' : 'Assemble a base file by stack and agent'}</span>
+        </div>
+        <a class="btn btn-sm" href={url('/tools/generator/', lang)}>{lang === 'es' ? 'Generar →' : 'Generate →'}</a>
+      </div>
+    </div>
     <div class="filters" id="filters">
       <div class="lib-bar">
         <label class="sr-only" for="q">{L.search}</label>

@@ -1,0 +1,317 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, type Lang } from '../lib/i18n';
+import { AUDIT_RULES, SAMPLE_WEAK, SAMPLE_SOLID } from '../lib/auditor';
+import { offer, offerCheckout, priceLabel, ANCHOR } from '../lib/offers';
+import { SITE } from '../site.mjs';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const es = lang === 'es';
+const pagePath = '/tools/audit/';
+const canonical = `${SITE}${url(pagePath, lang)}`;
+
+const title = es
+  ? 'Auditor gratuito de AGENTS.md, CLAUDE.md y .cursorrules'
+  : 'Free AGENTS.md, CLAUDE.md & .cursorrules Auditor';
+const description = es
+  ? 'Pega tu AGENTS.md, CLAUDE.md o .cursorrules y ejecuta 20 reglas de auditoría 100% en tu navegador. Puntaje 0–100 y soluciones concretas sin enviar datos a ningún servidor.'
+  : 'Paste your AGENTS.md, CLAUDE.md, or .cursorrules and run 20 local audit rules in your browser. Get a 0–100 score and exact fixes — nothing ever leaves your device.';
+
+const ruleMeta = Object.fromEntries(
+  AUDIT_RULES.map((r) => {
+    const o = offer(r.paidOffer);
+    return [
+      r.id,
+      {
+        freeUrl: url(`/kits/${r.freeKit}/`, lang),
+        freeSlug: r.freeKit,
+        offerName: o.name[lang],
+        offerPrice: priceLabel(o, lang),
+        offerStore: o.store,
+        checkoutUrl: offerCheckout(r.paidOffer, 'auditor', `auditor-${r.id}`),
+        checkoutTag: `auditor-${r.id}`,
+      },
+    ];
+  }),
+);
+
+const allAccessUrl = offerCheckout('all-access', 'auditor', 'auditor-all-access');
+const hygieneUrl = offerCheckout('agent-config-hygiene-kit', 'auditor', 'auditor-hygiene-cta');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: title,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any (Browser)',
+    url: canonical,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Vektor Agent Kits', item: `${SITE}${url('/', lang)}` },
+      { '@type': 'ListItem', position: 2, name: es ? 'Auditor' : 'Auditor', item: canonical },
+    ],
+  },
+];
+
+const clientData = JSON.stringify({
+  lang,
+  ruleMeta,
+  sampleWeak: SAMPLE_WEAK,
+  sampleSolid: SAMPLE_SOLID,
+  labels: es
+    ? {
+        pass: 'Pasa',
+        fail: 'Falla',
+        fixLabel: 'Cómo corregirlo:',
+        freeCta: 'Ver kit gratis',
+        paidCta: 'Solucionar con',
+        solid: 'Sólido — buen nivel de higiene y cumplimiento',
+        needsWork: 'Mejorable — corrige primero seguridad y hooks',
+        critical: 'Crítico — faltan guardrails esenciales de seguridad y comandos',
+        empty: 'Pega el contenido de tu AGENTS.md, CLAUDE.md, .cursorrules o .mdc y haz clic en "Auditar 20 reglas".',
+      }
+    : {
+        pass: 'Pass',
+        fail: 'Fail',
+        fixLabel: 'How to fix:',
+        freeCta: 'Free kit',
+        paidCta: 'Fix with',
+        solid: 'Solid — strong hygiene and enforcement baseline',
+        needsWork: 'Needs work — fix security and enforcement gaps first',
+        critical: 'Critical — missing essential safety guardrails and commands',
+        empty: 'Paste your AGENTS.md, CLAUDE.md, .cursorrules, or .mdc file and click "Run 20-rule audit".',
+      },
+});
+---
+<Base title={title} description={description} lang={lang} path={pagePath} jsonLd={jsonLd}>
+  <div class="wrap section" id="audit-app" data-config={clientData}>
+    <p class="eyebrow">{es ? 'Herramienta gratuita · 100% en tu navegador' : 'Free browser tool · 100% local'}</p>
+    <h1>{title}</h1>
+    <p class="lead">{description}</p>
+
+    <div class="tool-privacy" role="note">
+      <strong>{es ? 'Privacidad garantizada:' : 'Privacy guaranteed:'}</strong>
+      {' '}
+      {es
+        ? 'Las 20 reglas corren en JavaScript local dentro de tu navegador. Nada de lo que pegues se envía a ningún servidor ni API.'
+        : 'All 20 rules run in local JavaScript inside your browser. Nothing you paste ever leaves your device — zero APIs, zero server storage.'}
+    </div>
+
+    <div class="tool-grid">
+      <div class="card tool-input-card">
+        <div class="tool-bar">
+          <label for="audit-textarea" class="tool-label">
+            {es ? 'Pega tu AGENTS.md, CLAUDE.md, .cursorrules o .mdc' : 'Paste your AGENTS.md, CLAUDE.md, .cursorrules, or .mdc'}
+          </label>
+          <div class="tool-samples">
+            <button type="button" class="btn btn-sm" id="btn-sample-weak">
+              {es ? 'Probar archivo débil' : 'Load weak sample'}
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-sample-solid">
+              {es ? 'Probar archivo sólido' : 'Load solid sample'}
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-clear">
+              {es ? 'Limpiar' : 'Clear'}
+            </button>
+          </div>
+        </div>
+        <textarea
+          id="audit-textarea"
+          class="tool-textarea"
+          rows="14"
+          spellcheck="false"
+          placeholder={es ? '# AGENTS.md\n## Stack\n- Next.js 15...\n## Commands\n- pnpm test' : '# AGENTS.md\n## Stack\n- Next.js 15...\n## Commands\n- pnpm test'}
+        ></textarea>
+        <div class="tool-actions">
+          <button type="button" class="btn btn-primary" id="btn-run-audit">
+            {es ? 'Auditar 20 reglas' : 'Run 20-rule audit'}
+          </button>
+          <a class="btn" href={url('/tools/generator/', lang)}>
+            {es ? '¿Sin archivo? Usa el Generador de Stack →' : 'Starting fresh? Use Stack Generator →'}
+          </a>
+        </div>
+      </div>
+
+      <aside class="card tool-score-card" aria-live="polite">
+        <div class="score-ring" id="audit-score-ring" data-band="idle">
+          <span class="score-num" id="audit-score-num">—</span>
+          <span class="score-max">/ 100</span>
+        </div>
+        <p class="score-band" id="audit-band-text">
+          {es ? 'Pega tu archivo y ejecuta la auditoría.' : 'Paste a config file and run the audit.'}
+        </p>
+        <p class="muted score-meta" id="audit-meta-text">
+          {es ? '20 reglas · 5 puntos cada una · 0 datos enviados' : '20 rules · 5 points each · 0 bytes uploaded'}
+        </p>
+        <div class="score-counts">
+          <span class="pill pill-pass" id="audit-pass-count">0 {es ? 'ok' : 'pass'}</span>
+          <span class="pill pill-fail" id="audit-fail-count">0 {es ? 'fallos' : 'fail'}</span>
+        </div>
+        <hr class="tool-hr" />
+        <div class="tool-aside-upsell">
+          <p class="muted" style="margin:0 0 .6rem;font-size:var(--t-sm)">
+            {es
+              ? '¿Quieres aplicar estas reglas con hooks reales que el agente no pueda ignorar?'
+              : 'Want to enforce these rules with real hooks the agent cannot ignore?'}
+          </p>
+          <a class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:.5rem" href={hygieneUrl} target="_blank" rel="noopener noreferrer" data-checkout="auditor-hygiene-cta">
+            {es ? 'Kit de higiene · $12 (Whop)' : 'Agent Config Hygiene Kit · $12 (Whop)'}
+          </a>
+          <a class="btn" style="width:100%;justify-content:center" href={allAccessUrl} target="_blank" rel="noopener noreferrer" data-checkout="auditor-all-access">
+            {es ? `All-Access · $${ANCHOR.bundle} (ahorras $${ANCHOR.save})` : `All-Access · $${ANCHOR.bundle} (save $${ANCHOR.save})`}
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="section" aria-labelledby="results-h" style="padding-bottom:0">
+      <div class="tool-bar" style="margin-bottom:1rem">
+        <h2 id="results-h" style="margin:0">{es ? 'Resultados de las 20 reglas' : '20-rule audit breakdown'}</h2>
+        <div class="tool-samples" role="group" aria-label={es ? 'Filtrar reglas' : 'Filter rules'}>
+          <button type="button" class="btn btn-sm is-active" data-filter="all">{es ? 'Todas (20)' : 'All (20)'}</button>
+          <button type="button" class="btn btn-sm" data-filter="fail">{es ? 'Solo fallos' : 'Failures only'}</button>
+          <button type="button" class="btn btn-sm" data-filter="pass">{es ? 'Solo ok' : 'Passing only'}</button>
+        </div>
+      </div>
+      <div id="audit-results" class="audit-list">
+        {AUDIT_RULES.map((r) => (
+          <article class="card audit-item" data-rule-id={r.id}>
+            <div class="audit-item-head">
+              <span class="audit-badge" data-state="idle">•</span>
+              <h3>{r.title[lang]}</h3>
+              <span class="muted audit-cat">{r.category}</span>
+            </div>
+            <p class="muted" style="margin:.35rem 0 0">{r.fix[lang]}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { auditConfig } from '../lib/auditor';
+
+  const root = document.getElementById('audit-app');
+  if (root) {
+    const cfg = JSON.parse(root.dataset.config || '{}');
+    const lang: 'en' | 'es' = cfg.lang === 'es' ? 'es' : 'en';
+    const textarea = document.getElementById('audit-textarea') as HTMLTextAreaElement;
+    const btnRun = document.getElementById('btn-run-audit') as HTMLButtonElement;
+    const btnWeak = document.getElementById('btn-sample-weak') as HTMLButtonElement;
+    const btnSolid = document.getElementById('btn-sample-solid') as HTMLButtonElement;
+    const btnClear = document.getElementById('btn-clear') as HTMLButtonElement;
+    const scoreNum = document.getElementById('audit-score-num')!;
+    const scoreRing = document.getElementById('audit-score-ring')!;
+    const bandText = document.getElementById('audit-band-text')!;
+    const metaText = document.getElementById('audit-meta-text')!;
+    const passCount = document.getElementById('audit-pass-count')!;
+    const failCount = document.getElementById('audit-fail-count')!;
+    const listEl = document.getElementById('audit-results')!;
+    const filterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+
+    let currentFilter: 'all' | 'fail' | 'pass' = 'all';
+    let lastReport: ReturnType<typeof auditConfig> | null = null;
+
+    function beacon(event: string, tag: string) {
+      const fn = (window as any).__vektorBeacon;
+      if (typeof fn === 'function') fn(event, tag);
+    }
+
+    function escHtml(s: string) {
+      return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+    }
+
+    function renderResults() {
+      if (!lastReport) return;
+      const items = lastReport.results.filter((r) => {
+        if (currentFilter === 'fail') return !r.passed;
+        if (currentFilter === 'pass') return r.passed;
+        return true;
+      });
+      const sorted = currentFilter === 'all'
+        ? [...items].sort((a, b) => Number(a.passed) - Number(b.passed))
+        : items;
+
+      listEl.innerHTML = sorted
+        .map((r) => {
+          const meta = cfg.ruleMeta[r.id];
+          const state = r.passed ? 'pass' : 'fail';
+          const badgeTxt = r.passed ? cfg.labels.pass : cfg.labels.fail;
+          const actions = !r.passed && meta
+            ? `<div class="audit-item-actions">
+                <a class="btn btn-sm" href="${escHtml(meta.freeUrl)}">${escHtml(cfg.labels.freeCta)} →</a>
+                <a class="btn btn-sm btn-primary" href="${escHtml(meta.checkoutUrl)}" target="_blank" rel="noopener noreferrer" data-checkout="${escHtml(meta.checkoutTag)}">${escHtml(cfg.labels.paidCta)} ${escHtml(meta.offerName)} (${escHtml(meta.offerPrice)})</a>
+              </div>`
+            : '';
+          return `<article class="card audit-item" data-rule-id="${escHtml(r.id)}" data-state="${state}">
+            <div class="audit-item-head">
+              <span class="audit-badge" data-state="${state}">${escHtml(badgeTxt)}</span>
+              <h3>${escHtml(r.title[lang])}</h3>
+              <span class="muted audit-cat">${escHtml(r.category)} · ${r.passed ? '+' + r.weight : '0'}/${r.weight}</span>
+            </div>
+            <p class="audit-msg">${escHtml(r.message[lang])}</p>
+            ${!r.passed ? `<p class="muted audit-fix"><strong>${escHtml(cfg.labels.fixLabel)}</strong> ${escHtml(r.fix[lang])}</p>` : ''}
+            ${actions}
+          </article>`;
+        })
+        .join('');
+    }
+
+    function runAudit(emitBeacon = true) {
+      const report = auditConfig(textarea.value);
+      lastReport = report;
+      scoreNum.textContent = String(report.score);
+      scoreRing.dataset.band = report.band;
+      bandText.textContent =
+        report.band === 'solid'
+          ? cfg.labels.solid
+          : report.band === 'needs-work'
+            ? cfg.labels.needsWork
+            : cfg.labels.critical;
+      metaText.textContent = lang === 'es'
+        ? `${report.lines} líneas · ~${report.estTokens} tokens estimados`
+        : `${report.lines} lines · ~${report.estTokens} est. tokens`;
+      passCount.textContent = `${report.passedCount} ${lang === 'es' ? 'ok' : 'pass'}`;
+      failCount.textContent = `${report.failedCount} ${lang === 'es' ? 'fallos' : 'fail'}`;
+      renderResults();
+      if (emitBeacon) {
+        beacon('tool', 'audit-run');
+        beacon('tool', 'audit-band-' + report.band);
+      }
+    }
+
+    btnRun.addEventListener('click', () => runAudit(true));
+    btnWeak.addEventListener('click', () => {
+      textarea.value = cfg.sampleWeak;
+      runAudit(true);
+    });
+    btnSolid.addEventListener('click', () => {
+      textarea.value = cfg.sampleSolid;
+      runAudit(true);
+    });
+    btnClear.addEventListener('click', () => {
+      textarea.value = '';
+      scoreNum.textContent = '—';
+      scoreRing.dataset.band = 'idle';
+      bandText.textContent = cfg.labels.empty;
+      passCount.textContent = `0 ${lang === 'es' ? 'ok' : 'pass'}`;
+      failCount.textContent = `0 ${lang === 'es' ? 'fallos' : 'fail'}`;
+    });
+
+    filterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        currentFilter = (b.dataset.filter as any) || 'all';
+        filterBtns.forEach((x) => x.classList.toggle('is-active', x === b));
+        renderResults();
+      }),
+    );
+  }
+</script>

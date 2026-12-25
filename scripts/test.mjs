@@ -866,6 +866,112 @@ for (const l of ['', 'es/']) {
   }
   await mctx.close();
 }
+
+// Interactive tools (Auditor & Stack Generator) + 10 buying-intent landing pages
+{
+  const EPRE = /^https:\/\/rodrix-kits-hooks\.comercio-global\.workers\.dev\/m$/;
+  const ctx = await browser.newContext();
+  await stubGc(ctx);
+  const hits = [];
+  await ctx.addInitScript('Object.defineProperty(navigator,"webdriver",{get:()=>false})');
+  await ctx.route(EPRE, (r) => {
+    hits.push(JSON.parse(r.request().postData() || '{}'));
+    return r.fulfill({ status: 204, body: '' });
+  });
+
+  // 1) Interactive Auditor EN + ES
+  for (const lp of ['', 'es/']) {
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(ORIGIN + B + '/' + lp + 'tools/audit/', { waitUntil: 'networkidle' });
+    await pg.click('#btn-sample-weak');
+    await pg.waitForTimeout(250);
+    const weakScore = Number(await pg.textContent('#audit-score-num'));
+    ok(weakScore > 0 && weakScore < 50, 'auditor weak sample scores critical (' + weakScore + '): /' + lp + 'tools/audit/');
+    const utmHref = await pg.getAttribute('#audit-results a[data-checkout^="auditor-"]', 'href');
+    ok(utmHref && /utm_content=auditor-/.test(utmHref), 'auditor failed rule links paid checkout with utm_content=auditor-<rule>: /' + lp + 'tools/audit/');
+    await pg.click('#btn-sample-solid');
+    await pg.waitForTimeout(250);
+    const solidScore = Number(await pg.textContent('#audit-score-num'));
+    ok(solidScore === 100, 'auditor solid sample scores 100 (' + solidScore + '): /' + lp + 'tools/audit/');
+    const axeR = await new AxeBuilder({ page: pg }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    ok(axeR.violations.length === 0, 'axe auditor /' + lp + 'tools/audit/: ' + axeR.violations.length + ' violations');
+    ok(errs.length === 0, 'no page errors on /' + lp + 'tools/audit/');
+    await pg.close();
+  }
+  ok(hits.some((h) => h.e === 'tool' && h.t === 'audit-run'), 'beacon records auditor runs');
+  ok(hits.some((h) => h.e === 'tool' && h.t === 'audit-band-critical') && hits.some((h) => h.e === 'tool' && h.t === 'audit-band-solid'), 'beacon records auditor score bands');
+  ok(!JSON.stringify(hits).includes('supabase') && !JSON.stringify(hits).includes('/Users/alex'), 'beacon never sends pasted auditor content');
+
+  // 2) Stack Generator EN + ES
+  for (const lp of ['', 'es/']) {
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on('pageerror', (e) => errs.push(e.message));
+    await pg.goto(ORIGIN + B + '/' + lp + 'tools/generator/', { waitUntil: 'networkidle' });
+    await pg.click('[data-stack="python-data"]');
+    await pg.click('[data-agent="claude-code"]');
+    await pg.waitForTimeout(200);
+    const installPath = (await pg.textContent('#gen-install-path'))?.trim();
+    const code = (await pg.textContent('#gen-code')) || '';
+    ok(installPath === 'CLAUDE.md' && code.includes('Python 3.12') && code.includes('uv run pytest'), 'generator assembles Python + Claude Code config: /' + lp + 'tools/generator/');
+    const modHref = await pg.getAttribute('#gen-mod-list a[data-checkout^="generator-mod-"]', 'href');
+    ok(modHref && /utm_content=generator-mod-/.test(modHref), 'generator paid modules have UTM checkout links: /' + lp + 'tools/generator/');
+    const axeR = await new AxeBuilder({ page: pg }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    ok(axeR.violations.length === 0, 'axe generator /' + lp + 'tools/generator/: ' + axeR.violations.length + ' violations');
+    ok(errs.length === 0, 'no page errors on /' + lp + 'tools/generator/');
+    await pg.close();
+  }
+  ok(hits.some((h) => h.e === 'tool' && h.t === 'gen-python-data-claude-code'), 'beacon records stack generator runs');
+
+  // 3) 10 Buying-intent landing pages (5 EN + 5 ES)
+  const lpSlugs = [
+    'vektor-vs-github-cursor-rules',
+    'vektor-vs-mega-n8n-packs',
+    'claude-code-hooks-block-rm-rf',
+    'supabase-rls-rules-for-ai-agents',
+    'agents-md-template-for-teams',
+  ];
+  const sm = readFileSync('dist/sitemap-0.xml', 'utf8');
+  const llmsFullTxt = readFileSync('dist/llms-full.txt', 'utf8');
+  for (const slug of lpSlugs) {
+    for (const lp of ['', 'es/']) {
+      const f = 'dist/' + lp + 'solutions/' + slug + '/index.html';
+      ok(existsSync(f), 'landing page built: ' + f);
+      const h = readFileSync(f, 'utf8');
+      ok(h.includes('hreflang="en"') && h.includes('hreflang="es"') && h.includes('hreflang="x-default"'), 'landing page hreflang: ' + f);
+      ok(h.includes('"@type":"FAQPage"') && h.includes('"@type":"SoftwareApplication"'), 'landing page JSON-LD: ' + f);
+      ok(h.includes('/tools/audit/') && h.includes('/tools/generator/'), 'landing page links auditor & generator: ' + f);
+      ok(h.includes('utm_content=lp-' + slug), 'landing page paid checkout UTM: ' + f);
+      ok(sm.includes('/rodrix-agent-kits/' + lp + 'solutions/' + slug + '/'), 'sitemap includes landing page: ' + f);
+    }
+    ok(llmsFullTxt.includes('/solutions/' + slug + '/'), 'llms-full.txt includes landing page: ' + slug);
+  }
+  ok(llmsFullTxt.includes('/tools/audit/') && llmsFullTxt.includes('/tools/generator/'), 'llms-full.txt includes auditor & generator');
+
+  // Axe check on sample EN & ES landing pages
+  for (const p of ['/solutions/vektor-vs-github-cursor-rules/', '/es/solutions/claude-code-hooks-block-rm-rf/']) {
+    const pg = await ctx.newPage();
+    await pg.goto(ORIGIN + B + p, { waitUntil: 'networkidle' });
+    const axeR = await new AxeBuilder({ page: pg }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    ok(axeR.violations.length === 0, 'axe landing ' + p + ': ' + axeR.violations.length + ' violations');
+    await pg.close();
+  }
+
+  // 4) Cross-links from home, kits index, free kit page, and 9-kit ZIP README
+  for (const lp of ['', 'es/']) {
+    for (const p of [lp + 'index.html', lp + 'kits/index.html', lp + 'kits/nextjs-supabase-cursor-rules/index.html']) {
+      const h = readFileSync('dist/' + p, 'utf8');
+      ok(h.includes('/' + lp + 'tools/audit/') && h.includes('/' + lp + 'tools/generator/'), 'tools linked from dist/' + p);
+    }
+  }
+  const zipCheck = readFileSync('src/pages/files/vektor-9-free-kits.zip.ts', 'utf8');
+  ok(zipCheck.includes('/tools/audit/') && zipCheck.includes('/tools/generator/'), '9-kit ZIP README links auditor & generator');
+
+  await ctx.close();
+}
+
 await browser.close(); srv.close();
 
 // Affiliates page (EN/ES): 40% commission, Whop + Gumroad affiliate signup links, contact fallback, footer link, reciprocal hreflang.
