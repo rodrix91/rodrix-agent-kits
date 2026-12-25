@@ -9,7 +9,7 @@ const links = [['/kits/', s.nav.kits], ['/guides/', s.nav.guides], ['/pricing/',
 ---
 <header class="hdr" id="hdr">
   <div class="wrap">
-    <a class="logo" href={url('/', lang)} aria-label="rodrix/kits — home"><Logo /></a>
+    <a class="logo" href={url('/', lang)} aria-label="vektor/kits — home"><Logo /></a>
     <nav class="nav" id="nav" aria-label="Main">
       {links.map(([p, label]) => <a href={url(p, lang)} aria-current={path.startsWith(p) ? 'page' : undefined}>{label}</a>)}
     </nav>

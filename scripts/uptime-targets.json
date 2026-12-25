@@ -1,8 +1,8 @@
 {
   "note": "Public pages checked by .github/workflows/uptime.yml. `expect` is a plain-text marker that must appear in the body (case-sensitive). Keep prices equal to src/config.ts and the kit frontmatter.",
   "targets": [
-    { "name": "Site home (EN)", "url": "https://rodrix91.github.io/rodrix-agent-kits/", "expect": "Rodrix Agent Kits" },
-    { "name": "Site home (ES)", "url": "https://rodrix91.github.io/rodrix-agent-kits/es/", "expect": "Rodrix Agent Kits" },
+    { "name": "Site home (EN)", "url": "https://rodrix91.github.io/rodrix-agent-kits/", "expect": "Vektor Agent Kits" },
+    { "name": "Site home (ES)", "url": "https://rodrix91.github.io/rodrix-agent-kits/es/", "expect": "Vektor Agent Kits" },
     { "name": "Pricing", "url": "https://rodrix91.github.io/rodrix-agent-kits/pricing/", "expect": "Kit Club" },
     { "name": "Gumroad Kit Club", "url": "https://rodrix91.gumroad.com/l/kit-club", "expect": "$7" },
     { "name": "Gumroad Full-stack Pro", "url": "https://rodrix91.gumroad.com/l/full-stack-pro", "expect": "$19" },

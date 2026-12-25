@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # Agent setup audit: 20 checks in 30 minutes / Auditoría de configuración de agentes: 20 chequeos en 30 minutos
 
 Works for Claude Code, Cursor and Codex. Score each check 1 (yes) or 0 (no). Facts checked against the official docs on 2026-12-04.

@@ -30,7 +30,7 @@ tested: "Policy patterns follow Supabase's RLS performance guide ((select auth.u
 extras:
   tree:
     en: |
-      rodrix-full-stack-pro/
+      vektor-full-stack-pro/
       ├── README.md
       ├── LICENSE.md
       ├── AGENTS.md                      # stack, commands, definition of done, never list
@@ -45,7 +45,7 @@ extras:
           ├── migrations/0001_multitenant.sql   # orgs, members, projects, audit log, rate limiter
           └── tests/rls_multitenant.test.sql    # pgTAP: members can, outsiders cannot
     es: |
-      rodrix-full-stack-pro/
+      vektor-full-stack-pro/
       ├── README.md
       ├── LICENSE.md
       ├── AGENTS.md                      # stack, comandos, definición de terminado, lista de nunca

@@ -36,7 +36,7 @@ const origin = Astro.site!.origin;
 const pageUrl = origin + url(`/kits/${kit.id}/`, lang);
 const product = {
   '@context': 'https://schema.org', '@type': 'Product', name: L.title, description: L.summary, url: pageUrl, image: origin + asset(`/og/${kit.id}.png`),
-  brand: { '@type': 'Brand', name: 'Rodrix Agent Kits' }, category: `${d.tool} / ${d.category}`,
+  brand: { '@type': 'Brand', name: 'Vektor Agent Kits' }, category: `${d.tool} / ${d.category}`,
   offers: { '@type': 'Offer', price: d.tier === 'free' ? '0' : String(d.price), priceCurrency: 'USD', availability: soon ? 'https://schema.org/PreOrder' : d.tier === 'free' || href ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', url: d.tier === 'free' ? pageUrl : href || pageUrl },
 };
 const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [

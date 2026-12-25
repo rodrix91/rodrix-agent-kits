@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # HANDOFF.md
 <!-- Written by the outgoing agent before it stops. Keep under 60 lines. -->
 <!-- Durable rules live in AGENTS.md. This file holds task state only. -->

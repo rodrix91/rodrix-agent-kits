@@ -17,7 +17,7 @@ faq:
   - q: "Do rules files guarantee the agent follows them?"
     a: "No. Instruction files are advice the model can forget, especially after context compaction. Claude Code hooks and permissions are enforced by the tool; keep tests, linters and CI either way."
   - q: "Is there a pack in Spanish?"
-    a: "Rodrix Agent Kits ships every kit and guide in English and Spanish. Among the paid packs we checked, we did not find another one with Spanish versions."
+    a: "Vektor Agent Kits ships every kit and guide in English and Spanish. Among the paid packs we checked, we did not find another one with Spanish versions."
 ---
 ## Short answer
 
@@ -30,7 +30,7 @@ Use a free list first. Pay for a pack only if it saves you real setup time for *
 | [awesome-cursorrules](https://github.com/PatrickJS/awesome-cursorrules) | Community `.mdc` rules for most frameworks; CC0; about 41,200 stars (GitHub API, 2026-12-03) | Free | Quality and freshness vary by contributor; last push 2026-05-30 |
 | [cursor.directory](https://cursor.directory/) | Browsable rules and plugins by framework | Free | Popular is not the same as right for your project |
 | [Cursor's rules docs](https://cursor.com/docs/rules) and `/create-rule` | The official format and examples | Free | You write the rules yourself |
-| [Rodrix free kits](../../kits/) | 7 complete MIT kits: Cursor rules, CLAUDE.md, AGENTS.md, a code-review skill, an n8n flow; EN + ES | Free | Smaller catalog than the big lists |
+| [Vektor free kits](../../kits/) | 7 complete MIT kits: Cursor rules, CLAUDE.md, AGENTS.md, a code-review skill, an n8n flow; EN + ES | Free | Smaller catalog than the big lists |
 
 ## Paid packs compared
 
@@ -46,9 +46,9 @@ Prices are what each Gumroad page returned on 2026-12-03. We list only pages tha
 | Cairo Labs, Claude Code Power Kit | 14 CLAUDE.md templates, 11 hooks, 14 skills, 11 subagents, test harness | $29 | 30 days |
 | NyxTools, Complete Claude Code Kit | 20 CLAUDE.md templates, 20 hooks, 200+ prompts | $39 | 14 days |
 
-## Where Rodrix fits (our own kits)
+## Where Vektor fits (our own kits)
 
-| Rodrix option | What it is | Price |
+| Vektor option | What it is | Price |
 |---|---|---|
 | [Agent config hygiene kit](../../kits/agent-config-hygiene-kit/) | Turns the CLAUDE.md rules that must never break into Claude Code hooks and permissions, keeps the rest in one AGENTS.md; 8 files in EN + ES; hook scripts passed 60/60 local checks | $12 one-time |
 | [All-Access Bundle](../../pricing/) | All 4 paid kits: Full-stack Pro, Agent Skills Pack, n8n Automation Pack, hygiene kit ($58 separately) | $29 one-time |

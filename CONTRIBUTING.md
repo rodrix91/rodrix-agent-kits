@@ -1,4 +1,4 @@
-# Contributing to Rodrix Agent Kits
+# Contributing to Vektor Agent Kits
 
 Thank you for helping improve this bilingual, static-site reference library. Contributions should make the examples more accurate, safer to review, or easier to use. All kit instructions and workflows are **examples**, not independently security-certified or production-ready integrations.
 

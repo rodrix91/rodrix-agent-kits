@@ -3,6 +3,7 @@ description: Python conventions, exact commands, data-safety rules and definitio
 globs: **/*.py, pyproject.toml, tests/**
 alwaysApply: false
 ---
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # Python rules
 
 Save as `.cursor/rules/python.mdc`. Replace the commands with the ones your project really uses; an agent

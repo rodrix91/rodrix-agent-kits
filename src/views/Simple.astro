@@ -7,7 +7,7 @@ import { BRAND, HANDOFF_IN_BUNDLE } from '../config';
 const { lang, page } = Astro.props as { lang: Lang; page: 'about' | 'sponsors' | 'changelog' | 'privacy' | 'terms' };
 const es = lang === 'es';
 const meta = {
-  about: [es ? 'Nosotros' : 'About', es ? 'Rodrix Agent Kits lo crea Rodrigo Pantoja, data science manager, que prueba cada regla de Cursor, CLAUDE.md y AGENTS.md antes de publicarla. Gratis, MIT, EN/ES.' : 'Rodrix Agent Kits is built by Rodrigo Pantoja, a data science manager, who tests every Cursor rule, CLAUDE.md and AGENTS.md before publishing. Free, MIT, EN/ES.'],
+  about: [es ? 'Nosotros' : 'About', es ? 'Vektor Agent Kits lo crea Rodrigo Pantoja, data science manager, que prueba cada regla de Cursor, CLAUDE.md y AGENTS.md antes de publicarla. Gratis, MIT, EN/ES.' : 'Vektor Agent Kits is built by Rodrigo Pantoja, a data science manager, who tests every Cursor rule, CLAUDE.md and AGENTS.md before publishing. Free, MIT, EN/ES.'],
   sponsors: [es ? 'Patrocina' : 'Sponsor us', es ? 'Llega a desarrolladores que construyen con agentes de IA.' : 'Reach developers who build with AI agents.'],
   changelog: [es ? 'Novedades' : 'Changelog', es ? 'Todo lo que se agrega o cambia.' : 'Everything added or changed.'],
   privacy: [es ? 'Privacidad' : 'Privacy', es ? 'Qué datos recogemos (casi ninguno).' : 'What data we collect (almost none).'],
@@ -20,11 +20,11 @@ const updated = '2026-12-04';
     <header class="page-head"><span class="kicker">{meta[0]}</span><h1>{meta[1]}</h1></header>
     <div class="legal prose">
     {page === 'about' && (es ? <>
-      <p>Rodrix Agent Kits es una biblioteca de archivos de configuración probados para agentes de programación con IA. La creó Rodrigo Pantoja, gerente de ciencia de datos en Bolivia, cansado de repetirle lo mismo a cada agente en cada proyecto.</p>
+      <p>Vektor Agent Kits es una biblioteca de archivos de configuración probados para agentes de programación con IA. La creó Rodrigo Pantoja, gerente de ciencia de datos en Bolivia, cansado de repetirle lo mismo a cada agente en cada proyecto.</p>
       <h2>Principios</h2><ul><li>Lo gratis es completo, no un señuelo.</li><li>Cada kit dice cómo se verificó. Si no estamos seguros, lo decimos.</li><li>Bilingüe: inglés y español desde el día uno.</li><li>Sin métricas infladas ni testimonios inventados.</li></ul>
       <h2>Cómo se hace</h2><p>Los kits se redactan y mantienen con ayuda de agentes de IA y se revisan contra la documentación oficial de cada herramienta. El sitio es estático, de código abierto y se publica en GitHub.</p>
       <p><a href={BRAND.github}>Código en GitHub</a> · <a href={BRAND.x}>X</a></p></> : <>
-      <p>Rodrix Agent Kits is a library of tested configuration files for AI coding agents. It was started by Rodrigo Pantoja, a data science manager in Bolivia, who got tired of re-explaining the same rules to every agent in every project.</p>
+      <p>Vektor Agent Kits is a library of tested configuration files for AI coding agents. It was started by Rodrigo Pantoja, a data science manager in Bolivia, who got tired of re-explaining the same rules to every agent in every project.</p>
       <h2>Principles</h2><ul><li>Free means complete, not a teaser.</li><li>Every kit says how it was checked. If we are not sure, we say so.</li><li>Bilingual: English and Spanish from day one.</li><li>No inflated numbers, no invented testimonials.</li></ul>
       <h2>How it's made</h2><p>Kits are drafted and maintained with help from AI agents and reviewed against each tool's official documentation. The site is static, open source and published on GitHub.</p>
       <p><a href={BRAND.github}>Source on GitHub</a> · <a href={BRAND.x}>X</a></p></>)}

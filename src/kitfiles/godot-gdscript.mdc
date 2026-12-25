@@ -3,6 +3,7 @@ description: Godot 4.x GDScript conventions for game projects
 globs: ["**/*.gd", "**/*.tscn", "project.godot"]
 alwaysApply: false
 ---
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 
 # Godot 4 + GDScript rules
 

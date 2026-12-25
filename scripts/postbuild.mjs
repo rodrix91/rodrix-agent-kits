@@ -7,23 +7,23 @@ import { validatedOgKits, wrapOgText } from './og-slugs.mjs';
 import { listBuildHtmlFiles, validatePostbuildDestinations, validatePostbuildInputs } from './safe-dist-html.mjs';
 
 const DIST = 'dist';
-const fonts = ['scripts/fonts/geist.ttf', 'scripts/fonts/geist-mono.ttf'];
+const fonts = ['scripts/fonts/space-grotesk.ttf', 'scripts/fonts/inter.ttf', 'scripts/fonts/jetbrains-mono.ttf'];
 const esc = (s) => s.replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
 
 
 function og(title, sub, tag) {
   const t = wrapOgText(title, 30).slice(0, 3), s = wrapOgText(sub, 62).slice(0, 2);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs><radialGradient id="g" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#c6f432" stop-opacity=".22"/><stop offset="1" stop-color="#08090b" stop-opacity="0"/></radialGradient>
-  <pattern id="p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#22262d" stroke-width="1"/></pattern></defs>
-  <rect width="1200" height="630" fill="#08090b"/><rect width="1200" height="630" fill="url(#p)" opacity=".5"/><rect width="1200" height="630" fill="url(#g)"/>
-  <g transform="translate(80 78)"><rect x="1" y="1" width="40" height="40" rx="11" fill="none" stroke="#eef0f2" stroke-opacity=".35" stroke-width="2"/><path d="M13 13l8 8-8 8" fill="none" stroke="#c6f432" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="26" width="8" height="3.5" rx="1.7" fill="#eef0f2"/>
-  <text x="60" y="30" font-family="Geist" font-size="28" font-weight="600" fill="#eef0f2">rodrix<tspan fill="#8a929e">/kits</tspan></text></g>
-  ${tag ? `<g transform="translate(80 200)"><rect width="${tag.length * 13 + 36}" height="40" rx="20" fill="#c6f432" fill-opacity=".12" stroke="#c6f432" stroke-opacity=".4"/><text x="18" y="26" font-family="Geist Mono" font-size="19" fill="#c6f432">${esc(tag)}</text></g>` : ''}
-  ${t.map((l, i) => `<text x="80" y="${310 + i * 76}" font-family="Geist" font-size="68" font-weight="650" letter-spacing="-2.5" fill="#eef0f2">${esc(l)}</text>`).join('')}
-  ${s.map((l, i) => `<text x="80" y="${330 + t.length * 76 + i * 38}" font-family="Geist" font-size="28" fill="#aab1bb">${esc(l)}</text>`).join('')}
+  <defs><radialGradient id="g" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#00D1FF" stop-opacity=".20"/><stop offset="1" stop-color="#0B0F14" stop-opacity="0"/></radialGradient>
+  <pattern id="p" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#1F2A37" stroke-width="1"/></pattern></defs>
+  <rect width="1200" height="630" fill="#0B0F14"/><rect width="1200" height="630" fill="url(#p)" opacity=".65"/><rect width="1200" height="630" fill="url(#g)"/>
+  <g transform="translate(80 78)"><rect x="1" y="1" width="40" height="40" rx="10" fill="#131A22" stroke="#1F2A37" stroke-width="2"/><path d="M11 12L21 30L31 12" fill="none" stroke="#00D1FF" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"/><circle cx="21" cy="30" r="2.4" fill="#10B981"/>
+  <text x="58" y="30" font-family="Space Grotesk" font-size="28" font-weight="700" fill="#F4F7FA">vektor<tspan fill="#8A99AD">/kits</tspan></text></g>
+  ${tag ? `<g transform="translate(80 200)"><rect width="${tag.length * 13 + 36}" height="40" rx="20" fill="#00D1FF" fill-opacity=".12" stroke="#00D1FF" stroke-opacity=".4"/><text x="18" y="26" font-family="JetBrains Mono" font-size="19" fill="#00D1FF">${esc(tag)}</text></g>` : ''}
+  ${t.map((l, i) => `<text x="80" y="${310 + i * 76}" font-family="Space Grotesk" font-size="68" font-weight="700" letter-spacing="-2.5" fill="#F4F7FA">${esc(l)}</text>`).join('')}
+  ${s.map((l, i) => `<text x="80" y="${330 + t.length * 76 + i * 38}" font-family="Inter" font-size="28" fill="#8A99AD">${esc(l)}</text>`).join('')}
 </svg>`;
-  return new Resvg(svg, { font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: 'Geist' } }).render().asPng();
+  return new Resvg(svg, { font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: 'Space Grotesk' } }).render().asPng();
 }
 
 // Validate both generated read sources before parsing or copying them.

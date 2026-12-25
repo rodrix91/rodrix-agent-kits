@@ -1,4 +1,4 @@
-# Rodrix Agent Kits: Cursor rules, CLAUDE.md, AGENTS.md and agent skills you can copy
+# Vektor Agent Kits: Cursor rules, CLAUDE.md, AGENTS.md and agent skills you can copy
 
 Free, bilingual (EN/ES) library of **tested** files for AI coding agents (Cursor, Claude Code, Codex): Cursor rules (`.mdc`), `CLAUDE.md` templates, `AGENTS.md` examples, Claude Code hooks, Agent Skills (`SKILL.md`) and n8n flows. Each kit is checked against the official docs and shows its last-updated date. Free kits are MIT-licensed.
 
@@ -52,7 +52,7 @@ Paid kits show a usable preview on the site before you buy. 14-day refund. Compa
 
 ## Contributing
 
-Issues and PRs with new kits or fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Company site: [Rodrix Labs](https://rodrix91.github.io/).
+Issues and PRs with new kits or fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Company site: [Vektor Agent Kits](https://rodrix91.github.io/).
 
 ---
 
@@ -60,7 +60,7 @@ Issues and PRs with new kits or fixes are welcome; see [CONTRIBUTING.md](CONTRIB
 
 ## Stack
 - **Astro 7.4.4** static output, content collections (`src/content/kits/*.md`), zero client framework.
-- Hand-written CSS design system (`src/styles/global.css`), self-hosted **Geist / Geist Mono** variable fonts, dark + light themes, `prefers-reduced-motion` respected.
+- Hand-written CSS design system (`src/styles/global.css`), self-hosted **Space Grotesk / Inter / JetBrains Mono** variable fonts, dark + light themes, `prefers-reduced-motion` respected.
 - Client JS only for: theme toggle, mobile menu, library filters, copy-to-clipboard, newsletter form, local kit finder (`src/lib/match.ts`, BM25 + synonyms, no network). The finder accepts Spanish queries with or without accent marks, precomputes document frequencies once for growing catalogs, and has offline relevance regressions in `scripts/finder.test.mjs` (`npm test`). Merely focusing the finder input no longer downloads the catalog. Empty, punctuation-only and stop-word-only submissions display the localized no-results message without fetching a catalog or showing an offline error. Search submissions now invalidate earlier in-flight results and errors: when someone submits a new query during a slow catalog fetch, only the latest query can update the visible recommendations. A synthetic delayed-fetch browser regression in `scripts/test.mjs` checks that stale links are never inserted. Library filters also match Spanish with or without accent marks and split natural punctuation, including adjacent plus signs (for example `¿n8n, automatización?` and `n8n+workflow`), without losing technical names like `CLAUDE.md`, `Next.js`, `C++` or `C#`. The filter matches both visible card text and the kit's existing search keywords (such as `workflow`), while preserving shareable query URLs. New offline (`scripts/library-search.test.mjs`) and browser tests cover this; the `/` keyboard shortcut respects other text inputs.
 - Post-build (`scripts/postbuild.mjs`): OG images (resvg), per-page CSP with script hashes, `_headers`, `.nojekyll`. OG image filenames are validated against safe lowercase slugs, duplicate IDs and the reserved `default.png` name *before* writing images; `scripts/og-slugs.test.mjs` covers malformed catalog values, path traversal and collisions.
 - SEO/AEO: canonical + hreflang, OG/Twitter, JSON-LD (Organization, WebSite, Product, BreadcrumbList, ItemList, FAQPage), sitemap, robots.txt, `llms.txt`, `llms-full.txt`, RSS (EN + ES), raw kit files at `/files/*`.

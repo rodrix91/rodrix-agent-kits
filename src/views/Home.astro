@@ -20,9 +20,9 @@ const freeCount = kits.filter((k) => k.data.tier === 'free').length;
 const desc = lang === 'es'
   ? 'Biblioteca gratuita y bilingüe de kits probados para agentes de IA: reglas de Cursor, CLAUDE.md, AGENTS.md, skills y flujos n8n.'
   : 'Free, bilingual library of tested AI agent kits: Cursor rules, CLAUDE.md, AGENTS.md, agent skills and n8n flows. Copy, paste, ship.';
-const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rodrix Agent Kits', url: Astro.site!.origin + url('/', lang), inLanguage: lang };
+const site = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Vektor Agent Kits', url: Astro.site!.origin + url('/', lang), inLanguage: lang };
 ---
-<Base title={lang === 'es' ? 'Reglas de Cursor, CLAUDE.md y AGENTS.md — Rodrix Agent Kits' : 'Cursor rules, CLAUDE.md & AGENTS.md kits — Rodrix Agent Kits'} description={desc} lang={lang} path="/" jsonLd={[site]}>
+<Base title={lang === 'es' ? 'Reglas de Cursor, CLAUDE.md y AGENTS.md — Vektor Agent Kits' : 'Cursor rules, CLAUDE.md & AGENTS.md kits — Vektor Agent Kits'} description={desc} lang={lang} path="/" jsonLd={[site]}>
   <section class="hero">
     <div class="wrap hero-grid">
       <div>

@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # AGENTS.md — one source of truth for every coding agent
 
 <!--

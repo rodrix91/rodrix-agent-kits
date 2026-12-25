@@ -36,7 +36,7 @@ const desc = es ? 'Tabla de todos los kits y bundles de pago con precio, conteni
 const origin = Astro.site!.origin;
 const pageUrl = origin + url('/compare/', lang);
 const compareLd = [
-  { '@context': 'https://schema.org', '@type': 'ItemList', name: es ? 'Kits y bundles de pago de Rodrix Agent Kits' : 'Rodrix Agent Kits paid kits and bundles', itemListElement: OFFERS.map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: {
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: es ? 'Kits y bundles de pago de Vektor Agent Kits' : 'Vektor Agent Kits paid kits and bundles', itemListElement: OFFERS.map((o, i) => ({ '@type': 'ListItem', position: i + 1, item: {
     '@type': 'Product', name: o.name[lang], description: `${o.files[lang]}. ${o.best[lang]}.`, brand: { '@type': 'Brand', name: BRAND.name }, url: pageUrl,
     offers: { '@type': 'Offer', price: o.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: o.href, ...(o.per === 'month' ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: o.price, priceCurrency: 'USD', billingDuration: 1, unitCode: 'MON' } } : {}) } } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [

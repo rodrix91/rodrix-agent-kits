@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # Agent secrets & safety pack (Claude Code, Cursor, Codex)
 
 Copy each block to the path in its heading. All values are FAKE placeholders.

@@ -20,7 +20,7 @@ const s = t[lang];
       </ul></div>
       <div><h2>{s.footer.company}</h2><ul>
         <li><a href={url('/about/', lang)}>{s.nav.about}</a></li>
-        <li><a href={lang === 'es' ? BRAND.labs + 'es/' : BRAND.labs} data-company-site>Rodrix Labs</a></li>
+        <li><a href={lang === 'es' ? BRAND.labs + 'es/' : BRAND.labs} data-company-site>Vektor</a></li>
         <li><a href={url('/sponsors/', lang)}>{s.nav.sponsors}</a></li>
         <li><a href={`mailto:${BRAND.email}`} data-support-email>{BRAND.email}</a></li>
         <li><a href={BRAND.x} rel="me noopener">X</a></li>
@@ -32,6 +32,6 @@ const s = t[lang];
         <li><a href={asset('/llms.txt')}>llms.txt</a></li>
       </ul></div>
     </div>
-    <div class="ftr-bottom"><span>© {new Date().getFullYear()} Rodrix Agent Kits</span><span>{s.footer.made}</span></div>
+    <div class="ftr-bottom"><span>© {new Date().getFullYear()} Vektor Agent Kits</span><span>{s.footer.made}</span></div>
   </div>
 </footer>

@@ -33,7 +33,7 @@ const faq = es ? [
   ['Problem with a Gumroad purchase?', `Email ${BRAND.email} with the address you used on Gumroad and we will help.`],
   ['How do I pay?', 'Card or PayPal through Gumroad\'s secure checkout. We never see your card details.'],
 ];
-const club = { '@context': 'https://schema.org', '@type': 'Product', name: 'Kit Club', description: es ? 'Membresía: todos los bundles y kits gratis, con kits nuevos.' : 'Membership: every bundle and free kit, plus new kits as they ship.', brand: { '@type': 'Brand', name: 'Rodrix Agent Kits' },
+const club = { '@context': 'https://schema.org', '@type': 'Product', name: 'Kit Club', description: es ? 'Membresía: todos los bundles y kits gratis, con kits nuevos.' : 'Membership: every bundle and free kit, plus new kits as they ship.', brand: { '@type': 'Brand', name: 'Vektor Agent Kits' },
   offers: { '@type': 'Offer', price: String(PRICES.kitClubMonthly), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: GUMROAD.kitClub,
     priceSpecification: { '@type': 'UnitPriceSpecification', price: String(PRICES.kitClubMonthly), priceCurrency: 'USD', billingDuration: 'P1M', unitCode: 'MON' } } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };

@@ -122,7 +122,7 @@ if (typeof leadNormalizer?.parameters?.jsCode === 'string') {
 for (const locale of ['', 'es/']) {
   const html = readFileSync(`dist/${locale}index.html`, 'utf8');
   const logoLink = html.match(/<a class="logo"[^>]*aria-label="([^"]+)"/);
-  ok(Boolean(logoLink && logoLink[1].toLowerCase().includes('rodrix/kits')), `logo accessible name contains visible brand: /${locale}`);
+  ok(Boolean(logoLink && logoLink[1].toLowerCase().includes('vektor/kits')), `logo accessible name contains visible brand: /${locale}`);
   const languageLink = html.match(/<a class="icon-btn"[^>]*aria-label="([^"]+)"[^>]*>(EN|ES)<\/a>/);
   ok(Boolean(languageLink && languageLink[1].includes(languageLink[2])), `language-switch accessible name contains visible EN/ES text: /${locale}`);
 }
@@ -516,7 +516,7 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
     ok(h.includes(`href="mailto:${EMAIL}"`), `support mailto present: /${f}`);
     const org = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((x) => x['@type'] === 'Organization');
     ok(org?.contactPoint?.contactType === 'customer support' && org.contactPoint.email === EMAIL, `Organization ContactPoint: /${f}`);
-    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" data-company-site>Rodrix Labs<\/a>/.test(h), `footer links to the institutional site + Organization.parentOrganization: /${f}`);
+    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && org?.parentOrganization?.name === 'Vektor Agent Kits' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" data-company-site>Vektor<\/a>/.test(h), `footer links to the institutional site + Organization.parentOrganization: /${f}`);
   }
   for (const f of ['pricing/index.html', 'es/pricing/index.html']) ok(/"FAQPage"[\s\S]*rodrixlabs@mail\.grokbot\.com/.test(readFileSync('dist/' + f, 'utf8')), `Gumroad FAQ has support email: /${f}`);
   const all = execSync('grep -rhoE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}" dist src || true').toString().split('\n').filter(Boolean);
@@ -847,5 +847,50 @@ for (const l of ['', 'es/']) {
   await mctx.close();
 }
 await browser.close(); srv.close();
+
+// Brand guard: public HTML, llms files, RSS and webmanifest contain no "Rodrix" brand text
+// (allow-list only technical identifiers kept for compatibility).
+{
+  const ALLOW = [
+    /https?:\/\/rodrix91\.github\.io/gi,
+    /\/rodrix-agent-kits\b/gi,
+    /%2Frodrix-agent-kits\b/gi,
+    /https?:\/\/github\.com\/rodrix91/gi,
+    /https?:\/\/rodrix91\.gumroad\.com/gi,
+    /rodrixlabs@mail\.grokbot\.com/gi,
+    /https?:\/\/buttondown\.com\/(api\/emails\/embed-subscribe\/)?rodrixlabs/gi,
+    /https?:\/\/rodrix-kits-hooks\.comercio-global\.workers\.dev/gi,
+    /https?:\/\/whop\.com\/rodrixagentkits/gi,
+    /rodrix-lead-capture/gi,
+  ];
+  const stripAllowed = (txt) => ALLOW.reduce((acc, re) => acc.replace(re, ''), txt);
+  const walkHtml = (dir) => {
+    const out = [];
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      const p = dir + '/' + ent.name;
+      if (ent.isDirectory()) out.push(...walkHtml(p));
+      else if (ent.name.endsWith('.html')) out.push(p);
+    }
+    return out;
+  };
+  const targets = [
+    ...walkHtml('dist'),
+    'dist/llms.txt',
+    'dist/llms-full.txt',
+    'dist/rss.xml',
+    'dist/es/rss.xml',
+    'dist/site.webmanifest',
+  ];
+  const leaks = [];
+  for (const f of targets) {
+    const cleaned = stripAllowed(readFileSync(f, 'utf8'));
+    const m = cleaned.match(/.{0,30}rodrix.{0,30}/i);
+    if (m) leaks.push(`${f}: ${m[0]}`);
+  }
+  ok(leaks.length === 0, `brand guard: 0 non-technical "rodrix" leaks across ${targets.length} public files${leaks.length ? ' — ' + leaks.slice(0, 5).join(' | ') : ''}`);
+  ok(readFileSync('dist/index.html', 'utf8').includes('Vektor Agent Kits') && readFileSync('dist/es/index.html', 'utf8').includes('Vektor Agent Kits'), 'brand guard: Vektor Agent Kits visible on EN and ES home');
+  ok(existsSync('dist/site.webmanifest') && JSON.parse(readFileSync('dist/site.webmanifest', 'utf8')).name === 'Vektor Agent Kits', 'site.webmanifest has Vektor Agent Kits name');
+}
+
 console.log(fail ? `\n${fail} check(s) FAILED` : '\nAll checks passed');
 process.exit(fail ? 1 : 0);

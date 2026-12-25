@@ -3,6 +3,7 @@ description: Supabase Row Level Security & Postgres hardening (Pro bundle previe
 globs: ["supabase/migrations/**/*.sql"]
 alwaysApply: false
 ---
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 
 # Supabase RLS & database security rules
 
