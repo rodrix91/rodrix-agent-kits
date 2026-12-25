@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ProUpsell from '../components/ProUpsell.astro';
 import BundleOffer from '../components/BundleOffer.astro';
+import FreeKitUpsell from '../components/FreeKitUpsell.astro';
 import { t, url, asset, type Lang } from '../lib/i18n';
 import { kitFile, type Kit } from '../lib/kits';
 import { thanksPath } from '../config';
@@ -25,6 +26,7 @@ const src = kitFile(kit);
       <div class="code-head"><span>{d.file}</span></div>
       <pre tabindex="0" aria-label={d.file}><code id="kit-src">{src}</code></pre>
     </div>
+    <FreeKitUpsell lang={lang} kitId={kit.id} />
     <BundleOffer lang={lang} compact />
     <ProUpsell lang={lang} />
   </div>

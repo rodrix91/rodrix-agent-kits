@@ -7,10 +7,13 @@ import SignupGate from '../components/SignupGate.astro';
 import ProUpsell from '../components/ProUpsell.astro';
 import WhopLink from '../components/WhopLink.astro';
 import BundleOffer from '../components/BundleOffer.astro';
+import KitEmailCapture from '../components/KitEmailCapture.astro';
+import FreeKitUpsell from '../components/FreeKitUpsell.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, asset, type Lang } from '../lib/i18n';
 import { getKits, kitFile, buyUrl, bundlePending, checkoutPending, whopOnly, signupGated, SOON, type Kit } from '../lib/kits';
-import { GUMROAD, WHOP, BUNDLE, BRAND } from '../config';
+import { GUMROAD, WHOP, BRAND } from '../config';
+import { ANCHOR } from '../lib/offers';
 import { render, getCollection } from 'astro:content';
 const { lang, kit } = Astro.props as { lang: Lang; kit: Kit };
 const s = t[lang], K = s.kit, d = kit.data, L = d[lang];
@@ -24,7 +27,7 @@ const inside = soon ? L.inside.map((i) => i.replace(/^Bundle: /, es ? 'Próximam
 const buyLabel = viaWhop ? (es ? `Comprar el kit · $${d.price}` : `Buy the kit · $${d.price}`) : soon ? (es ? 'Ver Full-stack Pro (kit de handoff próximamente)' : 'Get Full-stack Pro — handoff kit coming soon') : s.cta.buy;
 const clubLabel = soon ? (es ? 'Kit Club (kit de handoff próximamente)' : 'Kit Club — handoff kit coming soon') : s.cta.club;
 const showBundle = d.tier === 'paid' && !soon && !pending && !!WHOP.bundle;
-const anchorNote = es ? `O llévate los 4 kits de pago por $${BUNDLE.price} (por separado $${BUNDLE.separately})` : `Or get all 4 paid kits for $${BUNDLE.price} ($${BUNDLE.separately} separately)`;
+const anchorNote = es ? `O llévate los ${ANCHOR.count} kits de pago por $${ANCHOR.bundle} ($${ANCHOR.separately} por separado — ahorras $${ANCHOR.save})` : `Or get all ${ANCHOR.count} paid kits for $${ANCHOR.bundle} ($${ANCHOR.separately} separately — save $${ANCHOR.save})`;
 const src = kitFile(kit);
 const lines = src.split('\n');
 const preview = d.tier === 'paid' ? lines.slice(0, d.previewLines).join('\n') : src;
@@ -99,7 +102,8 @@ const date = d.added.toISOString().slice(0, 10);
           <div class="code"><div class="code-head"><span>{d.extras.ba.afterLabel[lang]}</span></div><pre tabindex="0" aria-label={d.extras.ba.afterLabel[lang]}><code>{d.extras.ba.after}</code></pre></div>
           <p class="muted" style="font-size:var(--t-sm)">{d.extras.ba.afterNote[lang]}</p>
         </section>}
-        {gated ? <><SignupGate lang={lang} kitId={kit.id} title={L.title} /><ProUpsell lang={lang} /></> : <>
+        {gated ? <><SignupGate lang={lang} kitId={kit.id} title={L.title} /><FreeKitUpsell lang={lang} kitId={kit.id} /><ProUpsell lang={lang} /></> : <>
+        {d.tier === 'free' && <KitEmailCapture lang={lang} kitId={kit.id} file={d.file} title={L.title} />}
         <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{K.file}</h2>
         <div class="code">
           <div class="code-head"><span>{fname}</span>
@@ -114,6 +118,7 @@ const date = d.added.toISOString().slice(0, 10);
         <section aria-labelledby="faq-h" lang="en"><h2 id="faq-h" style="font-size:var(--t-lg);margin-top:2.5rem">FAQ</h2>
           <dl class="faq">{faq.map(([q, a]) => <><dt style="font-weight:600;margin-top:1rem">{q}</dt><dd style="margin:.25rem 0 0">{a}</dd></>)}</dl>
         </section>
+        {d.tier === 'free' && !gated && <FreeKitUpsell lang={lang} kitId={kit.id} />}
         {(showBundle || (d.tier === 'free' && !gated)) && <BundleOffer lang={lang} compact />}
         {d.tier === 'paid' && <p class="muted" style="margin-top:1rem;font-size:var(--t-sm)">{viaWhop ? (es ? 'La vista previa sirve por sí sola. El kit completo (8 archivos, EN + ES) se entrega como descarga en tu área de miembro de Whop justo después del pago.' : 'The preview is usable on its own. The full kit (8 files, EN + ES) is delivered as a download in your Whop member area right after payment.') : pending ? (es ? 'La vista previa sirve por sí sola. El kit completo (8 archivos, EN + ES) estará a la venta cuando abra la compra; todavía no se vende.' : 'The preview is usable on its own. The full kit (8 files, EN + ES) goes on sale when checkout opens; it is not for sale yet.') : soon ? (es ? 'La plantilla HANDOFF.md se puede usar sola. El hook, el prompt y el snippet llegarán a Full-stack Pro y Kit Club; aún no están incluidos.' : 'The HANDOFF.md template is usable on its own. The hook, prompt and snippet are coming to Full-stack Pro and Kit Club; they are not included yet.') : K.paidNote}</p>}
       </article>

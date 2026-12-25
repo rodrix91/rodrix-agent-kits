@@ -6,20 +6,21 @@ import WhopLink from '../components/WhopLink.astro';
 import BundleOffer from '../components/BundleOffer.astro';
 import TrustStrip from '../components/TrustStrip.astro';
 import { t, url, type Lang } from '../lib/i18n';
-import { GUMROAD, PRICES , BRAND, WHOP, BUNDLE } from '../config';
+import { GUMROAD, PRICES, BRAND, WHOP } from '../config';
+import { ANCHOR } from '../lib/offers';
 const { lang } = Astro.props as { lang: Lang };
 const s = t[lang]; const es = lang === 'es';
 const plans = [
   { name: es ? 'Gratis' : 'Free', price: '$0', per: es ? 'para siempre' : 'forever', desc: es ? 'La biblioteca abierta.' : 'The open library.', feats: es ? ['Todos los kits gratis, completos', 'Copiar y descargar', 'Licencia MIT', 'Newsletter semanal'] : ['Every free kit, complete', 'Copy & download', 'MIT license', 'Weekly newsletter'], link: url('/kits/', lang), linkLabel: s.cta.browse },
   { hot: true, name: 'Kit Club', price: `$${PRICES.kitClubMonthly}`, per: es ? '/mes' : '/month', desc: es ? 'Todo lo de pago, siempre actualizado.' : 'Everything paid, always updated.', feats: es ? ['Todos los bundles actuales y futuros', 'Actualizaciones cuando cambian las herramientas', 'Pedidos de kits con prioridad', 'Cancela cuando quieras'] : ['All current & future bundles', 'Updates when tools change', 'Priority kit requests', 'Cancel anytime'], href: GUMROAD.kitClub, label: s.cta.club },
-  { name: 'Bundles', price: `$${PRICES.bundleMin}–${PRICES.bundleMax}`, per: es ? 'pago único' : 'one-time', desc: es ? 'Compra solo el stack que usas.' : 'Buy just the stack you use.', feats: es ? ['Full-stack Pro (Next.js + Supabase)', 'Agent Skills Pack', 'n8n Automation Pack', 'Kit de higiene de configuración', 'Tuyo para siempre + updates menores'] : ['Full-stack Pro (Next.js + Supabase)', 'Agent Skills Pack', 'n8n Automation Pack', 'Agent config hygiene kit', 'Yours forever + minor updates'], link: url('/kits/', lang) + '?tier=paid', linkLabel: es ? 'Ver bundles' : 'See bundles' },
+  { name: 'Bundles', price: `$${PRICES.bundleMin}–${PRICES.bundleMax}`, per: es ? 'pago único' : 'one-time', desc: es ? 'Compra solo el stack que usas.' : 'Buy just the stack you use.', feats: es ? ['Full-stack Pro ($19)', 'Agent Skills Pack ($12)', 'n8n Automation Pack ($15)', 'Kit de higiene de configuración ($12)', `Por separado: $${ANCHOR.separately} · All-Access: $${ANCHOR.bundle} (ahorras $${ANCHOR.save})`] : ['Full-stack Pro ($19)', 'Agent Skills Pack ($12)', 'n8n Automation Pack ($15)', 'Agent config hygiene kit ($12)', `Separately: $${ANCHOR.separately} · All-Access: $${ANCHOR.bundle} (save $${ANCHOR.save})`], link: url('/kits/', lang) + '?tier=paid', linkLabel: es ? 'Ver bundles' : 'See bundles' },
 ];
 const faq = es ? [
   ['¿Los kits gratis son realmente gratis?', 'Sí. Licencia MIT y completos. Casi todos sin registro; el pack de secretos y seguridad y la auditoría de configuración de agentes se entregan gratis al suscribirte al newsletter. El dinero viene de bundles y Kit Club, no de esconder lo básico.'],
   ['¿Qué es Kit Club?', 'Una membresía de $7/mes con acceso a todos los bundles de pago y sus actualizaciones. Se cobra a través de Gumroad, o de Whop si lo prefieres.'],
   ['¿Puedo cancelar?', 'Sí, en cualquier momento desde tu cuenta de Gumroad. Mantienes acceso hasta el final del periodo pagado.'],
   ['¿Con qué herramientas funcionan?', 'Cursor, Claude Code, Codex y cualquier agente que lea AGENTS.md, además de n8n. Cada kit indica la ruta de instalación exacta.'],
-  ['¿Hay una opción de pago único con todo?', `Sí: el All-Access Bundle trae los 4 kits de pago (Full-stack Pro, Agent Skills Pack, n8n Automation Pack y el kit de higiene de configuración) por $${BUNDLE.price} en un solo pago, en vez de $${BUNDLE.separately} por separado. Se paga en Whop y la descarga aparece en tu área de miembro. Kit Club ($7/mes) suma los kits nuevos cada mes.`],
+  ['¿Hay una opción de pago único con todo?', `Sí: el All-Access Bundle trae los 4 kits de pago (Full-stack Pro, Agent Skills Pack, n8n Automation Pack y el kit de higiene de configuración) por $${ANCHOR.bundle} en un solo pago, en vez de $${ANCHOR.separately} por separado (ahorras $${ANCHOR.save}). Se paga en Whop y la descarga aparece en tu área de miembro. Kit Club ($7/mes) suma los kits nuevos cada mes.`],
   ['¿Reembolsos?', `Si un kit de pago no te sirve, escríbenos a ${BRAND.email} dentro de 14 días y te devolvemos el dinero.`],
   ['¿Problemas con una compra en Gumroad?', `Escríbenos a ${BRAND.email} con el correo que usaste en Gumroad y te ayudamos.`],
   ['¿Cómo pago?', 'Con tarjeta o PayPal en el checkout seguro de Gumroad. Nunca vemos los datos de tu tarjeta.'],
@@ -28,7 +29,7 @@ const faq = es ? [
   ['What is Kit Club?', 'A $7/month membership that unlocks every paid bundle and its updates. Billed through Gumroad, or Whop if you prefer.'],
   ['Can I cancel?', 'Anytime, from your Gumroad account. You keep access until the end of the paid period.'],
   ['Which tools do kits work with?', 'Cursor, Claude Code, Codex and any agent that reads AGENTS.md, plus n8n. Every kit lists its exact install path.'],
-  ['Is there a one-time option with everything?', `Yes: the All-Access Bundle includes all 4 paid kits (Full-stack Pro, Agent Skills Pack, n8n Automation Pack and the Agent config hygiene kit) for $${BUNDLE.price} once, instead of $${BUNDLE.separately} separately. Checkout is on Whop and the downloads appear in your member area. Kit Club ($7/month) adds new kits every month.`],
+  ['Is there a one-time option with everything?', `Yes: the All-Access Bundle includes all 4 paid kits (Full-stack Pro, Agent Skills Pack, n8n Automation Pack and the Agent config hygiene kit) for $${ANCHOR.bundle} once, instead of $${ANCHOR.separately} separately. Checkout is on Whop and the downloads appear in your member area. Kit Club ($7/month) adds new kits every month.`],
   ['Refunds?', `If a paid kit does not help you, email ${BRAND.email} within 14 days for a full refund.`],
   ['Problem with a Gumroad purchase?', `Email ${BRAND.email} with the address you used on Gumroad and we will help.`],
   ['How do I pay?', 'Card or PayPal through Gumroad\'s secure checkout. We never see your card details.'],

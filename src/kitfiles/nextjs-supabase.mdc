@@ -36,3 +36,12 @@ alwaysApply: false
 - Named exports, small components, `async` Server Components.
 - Tailwind for styling; no inline style objects except for dynamic values.
 - When unsure about an API, say so and point to the official docs instead of guessing.
+
+<!-- Vektor Agent Kits · Paid upgrades (EN / ES)
+EN: Next step -> Full-stack Pro ($19, Gumroad — multi-tenant Supabase RLS rules with policy tests + Agent Handoff Kit): https://rodrix91.gumroad.com/l/full-stack-pro
+    All-Access Bundle ($29 one-time vs $58 separately, save $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mo, all bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+ES: Siguiente paso -> Full-stack Pro ($19, Gumroad — reglas RLS multi-tenant para Supabase con tests + kit de handoff): https://rodrix91.gumroad.com/l/full-stack-pro
+    All-Access Bundle ($29 pago único vs $58 por separado, ahorras $29): https://whop.com/checkout/ch_Br2QnQHWX7WLNkq/
+    Kit Club ($7/mes, todos los bundles + updates): https://rodrix91.gumroad.com/l/kit-club | https://whop.com/checkout/ch_0clnYxT9fWpgEeV/
+-->
