@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628">
+  <defs><pattern id="ap" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#1F2A37" stroke-width="1"/></pattern></defs>
+  <rect width="1200" height="628" fill="#0B0F14"/><rect width="1200" height="628" fill="url(#ap)" opacity=".6"/>
+  <g transform="translate(76 72)"><rect width="46" height="46" rx="11" fill="#131A22" stroke="#1F2A37" stroke-width="2"/><path d="M12 13L23 33L34 13" fill="none" stroke="#00D1FF" stroke-width="3.8" stroke-linecap="square"/><circle cx="23" cy="33" r="2.6" fill="#10B981"/><text x="64" y="34" font-family="Space Grotesk" font-size="32" font-weight="700" fill="#F4F7FA">Vektor Agent Kits</text></g>
+  <text x="76" y="235" font-family="Space Grotesk" font-size="64" font-weight="700" fill="#F4F7FA">Tested AI Agent Kits (EN / ES)</text>
+  <text x="76" y="305" font-family="Inter" font-size="28" fill="#9AA9BC">Stop agents from drifting, leaking .env or breaking RLS.</text>
+  <text x="76" y="370" font-family="JetBrains Mono" font-size="22" fill="#10B981">Cursor .mdc · CLAUDE.md · AGENTS.md · SKILL.md · n8n JSON</text>
+  <rect x="76" y="438" width="420" height="68" rx="14" fill="#00D1FF"/><text x="286" y="481" text-anchor="middle" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#06131A">9 Free Kits · All-Access $29</text>
+  <text x="76" y="566" font-family="Inter" font-size="20" fill="#9AA9BC">9 free MIT kits · Bundles $12–$29 · All-Access $29 · Kit Club $7/mo</text>
+</svg>
