@@ -1,0 +1,69 @@
+---
+// /affiliates/ (EN/ES): affiliate program, 40% commission. Signup links are the public Whop and Gumroad affiliate forms.
+import Base from '../layouts/Base.astro';
+import { url, type Lang } from '../lib/i18n';
+import { BRAND } from '../config';
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const WHOP_AFF = 'https://whop.com/rodrixagentkits/affiliates/';
+const GUMROAD_AFF = 'https://rodrix91.gumroad.com/affiliates';
+const MAIL = `mailto:${BRAND.email}?subject=Affiliate`;
+const title = es ? 'Afiliados' : 'Affiliates';
+const desc = es
+  ? 'Recomienda Vektor Agent Kits y gana 40% de comisión por cada venta: kits de USD $12 a $29 y Kit Club a USD $7/mes.'
+  : 'Recommend Vektor Agent Kits and earn a 40% commission on every sale: kits from USD $12 to $29 and Kit Club at USD $7/month.';
+---
+<Base title={title} description={desc} lang={lang} path="/affiliates/">
+  <div class="wrap">
+    <header class="page-head"><span class="kicker">{title}</span><h1>{es ? 'Gana 40% de comisión recomendando Vektor Agent Kits' : 'Earn 40% commission recommending Vektor Agent Kits'}</h1></header>
+    <div class="legal prose" data-testid="affiliates">
+      {es ? <>
+        <p>Vektor Agent Kits vende kits probados y bilingües (inglés y español) para agentes de IA: reglas para Cursor, plantillas de <code>CLAUDE.md</code> y <code>AGENTS.md</code>, skills y flujos de n8n. Hay 9 kits gratis, paquetes de USD $12 a $29 y Kit Club a USD $7/mes.</p>
+        <h2>Qué ganas</h2>
+        <ul>
+          <li><strong>40% de comisión</strong> por cada venta que llegue con tu enlace.</li>
+          <li>Kit Club: la comisión se aplica también a las renovaciones mientras la suscripción siga activa, según las reglas de cada plataforma.</li>
+          <li>Por venta: USD $4.80 en un kit de $12, $6 en el pack de n8n de $15, $7.60 en Full-stack Pro de $19, $11.60 en el All-Access Bundle de $29 y $2.80 por mes en Kit Club.</li>
+          <li>Acceso gratis a todos los kits para que los pruebes antes de recomendarlos.</li>
+        </ul>
+        <h2>Cómo sumarte</h2>
+        <ol>
+          <li><a href={WHOP_AFF} rel="noopener" data-affiliate-signup="whop">Regístrate como afiliado en Whop</a>.</li>
+          <li><a href={GUMROAD_AFF} rel="noopener" data-affiliate-signup="gumroad">Solicita ser afiliado en Gumroad</a> (necesitas una cuenta de Gumroad para cobrar).</li>
+          <li>Comparte tu enlace. Los 9 kits gratis sirven como puerta de entrada para tu audiencia.</li>
+        </ol>
+        <p>¿Dudas o quieres material para tu audiencia? Escribe a <a href={MAIL}>{BRAND.email}</a> con el asunto "Affiliate".</p>
+        <h2>Reglas simples</h2>
+        <ul>
+          <li>Sin spam, sin anuncios pagados con nuestra marca y sin prometer resultados que los kits no dan.</li>
+          <li>Las comisiones de ventas reembolsadas se revierten.</li>
+          <li>Los pagos los gestionan Whop y Gumroad según sus plazos.</li>
+        </ul>
+        <p><a href={url('/kits/', lang)}>Ver los kits</a> · <a href={url('/compare/', lang)}>Comparar kits</a></p>
+      </> : <>
+        <p>Vektor Agent Kits sells tested, bilingual (English and Spanish) kits for AI agents: Cursor rules, <code>CLAUDE.md</code> and <code>AGENTS.md</code> templates, skills and n8n flows. There are 9 free kits, bundles from USD $12 to $29, and Kit Club at USD $7/month.</p>
+        <h2>What you earn</h2>
+        <ul>
+          <li><strong>40% commission</strong> on every sale that comes through your link.</li>
+          <li>Kit Club: commission also applies to renewals while the subscription stays active, following each platform's rules.</li>
+          <li>Per sale: USD $4.80 on a $12 kit, $6 on the $15 n8n pack, $7.60 on the $19 Full-stack Pro, $11.60 on the $29 All-Access Bundle, and $2.80 per month on Kit Club.</li>
+          <li>Free access to every kit so you can review them before recommending.</li>
+        </ul>
+        <h2>How to join</h2>
+        <ol>
+          <li><a href={WHOP_AFF} rel="noopener" data-affiliate-signup="whop">Sign up as an affiliate on Whop</a>.</li>
+          <li><a href={GUMROAD_AFF} rel="noopener" data-affiliate-signup="gumroad">Apply to be an affiliate on Gumroad</a> (you need a Gumroad account to get paid).</li>
+          <li>Share your link. The 9 free kits make an easy entry point for your audience.</li>
+        </ol>
+        <p>Questions, or want material for your audience? Email <a href={MAIL}>{BRAND.email}</a> with the subject "Affiliate".</p>
+        <h2>Simple rules</h2>
+        <ul>
+          <li>No spam, no paid ads on our brand name, and no promises the kits don't deliver.</li>
+          <li>Commissions on refunded sales are reversed.</li>
+          <li>Payouts are handled by Whop and Gumroad on their own schedules.</li>
+        </ul>
+        <p><a href={url('/kits/', lang)}>See the kits</a> · <a href={url('/compare/', lang)}>Compare kits</a></p>
+      </>}
+    </div>
+  </div>
+</Base>

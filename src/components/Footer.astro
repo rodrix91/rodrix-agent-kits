@@ -22,6 +22,7 @@ const s = t[lang];
         <li><a href={url('/about/', lang)}>{s.nav.about}</a></li>
         <li><a href={lang === 'es' ? BRAND.labs + 'es/' : BRAND.labs} data-company-site>Vektor</a></li>
         <li><a href={url('/sponsors/', lang)}>{s.nav.sponsors}</a></li>
+        <li><a href={url('/affiliates/', lang)}>{lang === 'es' ? 'Afiliados' : 'Affiliates'}</a></li>
         <li><a href={`mailto:${BRAND.email}`} data-support-email>{BRAND.email}</a></li>
         <li><a href={BRAND.x} rel="me noopener">X</a></li>
         <li><a href={BRAND.github} rel="noopener">GitHub</a></li>
