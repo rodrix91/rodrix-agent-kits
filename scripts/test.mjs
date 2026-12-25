@@ -12,7 +12,7 @@ const pendingCheckoutKit = (f) => { const m = readFileSync(`src/content/kits/${f
 let fail = 0; const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) fail++; };
 
 // 1. structure
-const must = ['index.html', 'es/index.html', 'kits/index.html', 'pricing/index.html', 'sponsors/index.html', 'about/index.html', 'changelog/index.html', 'privacy/index.html', 'terms/index.html', '404.html', 'sitemap-index.xml', 'robots.txt', 'llms.txt', 'llms-full.txt', 'rss.xml', 'es/rss.xml', 'og/default.png', '_headers'];
+const must = ['index.html', 'es/index.html', 'kits/index.html', 'pricing/index.html', 'sponsors/index.html', 'affiliates/index.html', 'es/affiliates/index.html', 'about/index.html', 'changelog/index.html', 'privacy/index.html', 'terms/index.html', '404.html', 'sitemap-index.xml', 'robots.txt', 'llms.txt', 'llms-full.txt', 'rss.xml', 'es/rss.xml', 'og/default.png', '_headers'];
 for (const f of must) ok(existsSync('dist/' + f), `exists: ${f}`);
 const kits = JSON.parse(readFileSync('dist/search-en.json', 'utf8'));
 ok(kits.length >= 6, `${kits.length} kits in index`);
@@ -847,6 +847,30 @@ for (const l of ['', 'es/']) {
   await mctx.close();
 }
 await browser.close(); srv.close();
+
+// Affiliates page (EN/ES): 40% commission, Whop + Gumroad affiliate signup links, contact fallback, footer link, reciprocal hreflang.
+{
+  const base = 'https://rodrix91.github.io/rodrix-agent-kits';
+  for (const [lp, label] of [['', 'Affiliates'], ['es/', 'Afiliados']]) {
+    const f = 'dist/' + lp + 'affiliates/index.html';
+    ok(existsSync(f), 'exists: ' + lp + 'affiliates/index.html');
+    if (!existsSync(f)) continue;
+    const h = readFileSync(f, 'utf8');
+    ok(h.includes('data-testid="affiliates"') && /40%/.test(h), '[' + (lp || 'en') + '] affiliates page shows 40% commission');
+    ok(h.includes('href="https://whop.com/rodrixagentkits/affiliates/"') && h.includes('href="https://rodrix91.gumroad.com/affiliates"'), '[' + (lp || 'en') + '] affiliates page links Whop + Gumroad affiliate signups');
+    ok(/mailto:rodrixlabs@mail\.grokbot\.com\?subject=Affiliate/.test(h), '[' + (lp || 'en') + '] affiliates page has contact mailto with subject Affiliate');
+    ok(h.includes('<title>' + label + ' — Vektor Agent Kits</title>'), '[' + (lp || 'en') + '] affiliates title uses Vektor brand');
+    const hl = (l) => (h.match(new RegExp('<link rel="alternate" hreflang="' + l + '" href="([^"]+)"')) || [])[1];
+    ok(hl('en') === base + '/affiliates/' && hl('es') === base + '/es/affiliates/', '[' + (lp || 'en') + '] affiliates hreflang en/es');
+  }
+  for (const home of ['dist/index.html', 'dist/es/index.html', 'dist/pricing/index.html', 'dist/es/pricing/index.html']) {
+    const h = readFileSync(home, 'utf8');
+    const es = home.includes('/es/');
+    ok(h.includes('href="/rodrix-agent-kits/' + (es ? 'es/' : '') + 'affiliates/"'), 'footer links affiliates: ' + home);
+  }
+  const sm = readdirSync('dist').filter((f) => /^sitemap-\d+\.xml$/.test(f)).map((f) => readFileSync('dist/' + f, 'utf8')).join('');
+  ok(sm.includes('/rodrix-agent-kits/affiliates/') && sm.includes('/rodrix-agent-kits/es/affiliates/'), 'sitemap lists affiliates pages EN/ES');
+}
 
 // Brand guard: public HTML, llms files, RSS and webmanifest contain no "Rodrix" brand text
 // (allow-list only technical identifiers kept for compatibility).
