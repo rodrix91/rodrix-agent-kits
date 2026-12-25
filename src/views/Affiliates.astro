@@ -1,69 +1,154 @@
 ---
-// /affiliates/ (EN/ES): affiliate program, 40% commission. Signup links are the public Whop and Gumroad affiliate forms.
+// /affiliates/ (EN/ES): affiliate program, 40% commission, ready-to-use banners (SVG/PNG) and swipe copy.
 import Base from '../layouts/Base.astro';
-import { url, type Lang } from '../lib/i18n';
+import { url, asset, type Lang } from '../lib/i18n';
 import { BRAND } from '../config';
 const { lang } = Astro.props as { lang: Lang };
 const es = lang === 'es';
+const title = es ? 'Afiliados' : 'Affiliates';
+const heading = es ? 'Programa de afiliados (40% de comisión)' : 'Affiliate program (40% commission)';
+const desc = es
+  ? 'Gana 40% por cada venta de Vektor Agent Kits en Whop y Gumroad, incluyendo renovaciones de Kit Club. Banners SVG/PNG y textos listos para usar.'
+  : 'Earn 40% on every Vektor Agent Kits sale on Whop and Gumroad, including Kit Club renewals. Ready-to-use SVG/PNG banners and swipe copy.';
 const WHOP_AFF = 'https://whop.com/rodrixagentkits/affiliates/';
 const GUMROAD_AFF = 'https://rodrix91.gumroad.com/affiliates';
-const MAIL = `mailto:${BRAND.email}?subject=Affiliate`;
-const title = es ? 'Afiliados' : 'Affiliates';
-const desc = es
-  ? 'Recomienda Vektor Agent Kits y gana 40% de comisión por cada venta: kits de USD $12 a $29 y Kit Club a USD $7/mes.'
-  : 'Recommend Vektor Agent Kits and earn a 40% commission on every sale: kits from USD $12 to $29 and Kit Club at USD $7/month.';
+const banners = [
+  { id: 'vektor-banner-1200x628', label: es ? 'Social / Newsletter / Blog (1200×628)' : 'Social / Newsletter / Blog (1200×628)', w: 1200, h: 628 },
+  { id: 'vektor-banner-728x90', label: es ? 'Banner horizontal (728×90)' : 'Leaderboard banner (728×90)', w: 728, h: 90 },
+  { id: 'vektor-banner-300x250', label: es ? 'Tarjeta lateral (300×250)' : 'Sidebar card (300×250)', w: 300, h: 250 },
+];
+const swipes = es
+  ? [
+      {
+        id: 'swipe-nl',
+        title: 'Bloque para newsletter (ES)',
+        text: 'Si usas Cursor, Claude Code, Codex o n8n a diario, revisa Vektor Agent Kits: 9 kits gratuitos con licencia MIT (reglas .mdc, CLAUDE.md, AGENTS.md) y 4 packs pagos probados (RLS multi-tenant con tests pgTAP, hooks que bloquean rm -rf y .env, 6 Agent Skills y 5 flujos n8n). All-Access cuesta $29 pago único (ahorras $29 frente a comprarlos sueltos) o $7/mes en Kit Club. Reembolso completo en 14 días. [TU ENLACE DE AFILIADO]',
+      },
+      {
+        id: 'swipe-x',
+        title: 'Post para X / redes (ES)',
+        text: '¿Tu CLAUDE.md dice "no toques .env" y el agente igual lo lee? Vektor Agent Kits mueve esas reglas a hooks reales y trae 9 kits gratis (MIT) + packs de producción desde $12 (o todos por $29 pago único). Bilingüe EN/ES, sin relleno: [TU ENLACE DE AFILIADO]',
+      },
+      {
+        id: 'swipe-yt',
+        title: 'Descripción para YouTube (ES)',
+        text: 'Kits probados para Cursor, Claude Code, Codex y n8n (Vektor Agent Kits, enlace de afiliado): [TU ENLACE DE AFILIADO] — Empieza con los 9 kits gratis (MIT), o desbloquea los 4 packs pagos por $29 pago único (All-Access) / $7 al mes (Kit Club).',
+      },
+    ]
+  : [
+      {
+        id: 'swipe-nl',
+        title: 'Newsletter blurb (EN)',
+        text: 'If you ship with Cursor, Claude Code, Codex or n8n, check out Vektor Agent Kits: 9 free MIT-licensed kits (.mdc rules, CLAUDE.md, AGENTS.md) plus 4 tested paid packs (multi-tenant Supabase RLS with pgTAP tests, executable Claude Code hooks blocking rm -rf/.env, 6 Agent Skills, and 5 importable n8n workflows). All-Access is $29 one-time (save $29 vs separate) or $7/mo in Kit Club. 14-day full refund. [YOUR AFFILIATE LINK]',
+      },
+      {
+        id: 'swipe-x',
+        title: 'X / social post (EN)',
+        text: 'Your CLAUDE.md says "never touch .env" and the agent reads it anyway. Vektor Agent Kits turns those rules into real PreToolUse/Stop hooks + ships 9 free MIT kits and $12–$29 production packs (EN/ES, zero hype): [YOUR AFFILIATE LINK]',
+      },
+      {
+        id: 'swipe-yt',
+        title: 'YouTube description (EN)',
+        text: 'Tested Cursor, Claude Code, Codex & n8n kits (Vektor Agent Kits, affiliate link): [YOUR AFFILIATE LINK] — Start with 9 free MIT kits, or unlock all 4 paid packs for $29 one-time (All-Access) / $7/mo (Kit Club).',
+      },
+    ];
 ---
 <Base title={title} description={desc} lang={lang} path="/affiliates/">
-  <div class="wrap">
-    <header class="page-head"><span class="kicker">{title}</span><h1>{es ? 'Gana 40% de comisión recomendando Vektor Agent Kits' : 'Earn 40% commission recommending Vektor Agent Kits'}</h1></header>
-    <div class="legal prose" data-testid="affiliates">
-      {es ? <>
-        <p>Vektor Agent Kits vende kits probados y bilingües (inglés y español) para agentes de IA: reglas para Cursor, plantillas de <code>CLAUDE.md</code> y <code>AGENTS.md</code>, skills y flujos de n8n. Hay 9 kits gratis, paquetes de USD $12 a $29 y Kit Club a USD $7/mes.</p>
+  <div class="wrap" data-testid="affiliates" style="padding:3rem 0 4rem;max-width:78ch">
+    <p class="eyebrow">{es ? 'Afiliados · 40%' : 'Affiliates · 40%'}</p>
+    <h1>{heading}</h1>
+    <p class="lead">{desc}</p>
+
+    {es ? (
+      <div class="prose">
         <h2>Qué ganas</h2>
         <ul>
-          <li><strong>40% de comisión</strong> por cada venta que llegue con tu enlace.</li>
-          <li>Kit Club: la comisión se aplica también a las renovaciones mientras la suscripción siga activa, según las reglas de cada plataforma.</li>
+          <li><strong>40% de comisión</strong> en todos los kits de pago, el All-Access Bundle ($29) y Kit Club ($7/mes).</li>
           <li>Por venta: USD $4.80 en un kit de $12, $6 en el pack de n8n de $15, $7.60 en Full-stack Pro de $19, $11.60 en el All-Access Bundle de $29 y $2.80 por mes en Kit Club.</li>
-          <li>Acceso gratis a todos los kits para que los pruebes antes de recomendarlos.</li>
+          <li>Comisión recurrente en las renovaciones de Kit Club mientras el suscriptor siga activo.</li>
         </ul>
-        <h2>Cómo sumarte</h2>
+        <h2>Cómo unirte (2 minutos)</h2>
         <ol>
-          <li><a href={WHOP_AFF} rel="noopener" data-affiliate-signup="whop">Regístrate como afiliado en Whop</a>.</li>
-          <li><a href={GUMROAD_AFF} rel="noopener" data-affiliate-signup="gumroad">Solicita ser afiliado en Gumroad</a> (necesitas una cuenta de Gumroad para cobrar).</li>
-          <li>Comparte tu enlace. Los 9 kits gratis sirven como puerta de entrada para tu audiencia.</li>
+          <li><a href={WHOP_AFF} rel="noopener noreferrer" data-affiliate-signup="whop">Regístrate como afiliado en Whop</a> (All-Access Bundle, Kit de Higiene y Kit Club).</li>
+          <li><a href={GUMROAD_AFF} rel="noopener noreferrer" data-affiliate-signup="gumroad">Solicita ser afiliado en Gumroad</a> (Full-stack Pro, Agent Skills Pack, n8n Pack y Kit Club).</li>
+          <li>Copia tu enlace de referido y compártelo con tu audiencia usando los banners y textos de abajo.</li>
         </ol>
-        <p>¿Dudas o quieres material para tu audiencia? Escribe a <a href={MAIL}>{BRAND.email}</a> con el asunto "Affiliate".</p>
-        <h2>Reglas simples</h2>
+        <h2>Reglas claras</h2>
         <ul>
-          <li>Sin spam, sin anuncios pagados con nuestra marca y sin prometer resultados que los kits no dan.</li>
-          <li>Las comisiones de ventas reembolsadas se revierten.</li>
+          <li>No prometas resultados garantizados ni inventes testimonios. Los 9 kits gratis se prueban antes de pagar y los pagos tienen reembolso de 14 días.</li>
+          <li>Declara que es enlace de afiliado cuando corresponda.</li>
           <li>Los pagos los gestionan Whop y Gumroad según sus plazos.</li>
         </ul>
-        <p><a href={url('/kits/', lang)}>Ver los kits</a> · <a href={url('/compare/', lang)}>Comparar kits</a></p>
-      </> : <>
-        <p>Vektor Agent Kits sells tested, bilingual (English and Spanish) kits for AI agents: Cursor rules, <code>CLAUDE.md</code> and <code>AGENTS.md</code> templates, skills and n8n flows. There are 9 free kits, bundles from USD $12 to $29, and Kit Club at USD $7/month.</p>
+      </div>
+    ) : (
+      <div class="prose">
         <h2>What you earn</h2>
         <ul>
-          <li><strong>40% commission</strong> on every sale that comes through your link.</li>
-          <li>Kit Club: commission also applies to renewals while the subscription stays active, following each platform's rules.</li>
+          <li><strong>40% commission</strong> across every paid kit, the All-Access Bundle ($29) and Kit Club ($7/month).</li>
           <li>Per sale: USD $4.80 on a $12 kit, $6 on the $15 n8n pack, $7.60 on the $19 Full-stack Pro, $11.60 on the $29 All-Access Bundle, and $2.80 per month on Kit Club.</li>
-          <li>Free access to every kit so you can review them before recommending.</li>
+          <li>Recurring commission on Kit Club renewals for as long as the subscriber stays active.</li>
         </ul>
-        <h2>How to join</h2>
+        <h2>How to join (2 minutes)</h2>
         <ol>
-          <li><a href={WHOP_AFF} rel="noopener" data-affiliate-signup="whop">Sign up as an affiliate on Whop</a>.</li>
-          <li><a href={GUMROAD_AFF} rel="noopener" data-affiliate-signup="gumroad">Apply to be an affiliate on Gumroad</a> (you need a Gumroad account to get paid).</li>
-          <li>Share your link. The 9 free kits make an easy entry point for your audience.</li>
+          <li><a href={WHOP_AFF} rel="noopener noreferrer" data-affiliate-signup="whop">Sign up as an affiliate on Whop</a> (All-Access Bundle, Hygiene Kit and Kit Club).</li>
+          <li><a href={GUMROAD_AFF} rel="noopener noreferrer" data-affiliate-signup="gumroad">Apply to be an affiliate on Gumroad</a> (Full-stack Pro, Agent Skills Pack, n8n Pack and Kit Club).</li>
+          <li>Grab your referral link and share it with your audience using the banners and copy below.</li>
         </ol>
-        <p>Questions, or want material for your audience? Email <a href={MAIL}>{BRAND.email}</a> with the subject "Affiliate".</p>
-        <h2>Simple rules</h2>
+        <h2>Ground rules</h2>
         <ul>
-          <li>No spam, no paid ads on our brand name, and no promises the kits don't deliver.</li>
-          <li>Commissions on refunded sales are reversed.</li>
+          <li>No hyped claims or made-up testimonials. Readers can inspect all 9 free kits first, and every paid product has a 14-day refund.</li>
+          <li>Disclose affiliate links where required.</li>
           <li>Payouts are handled by Whop and Gumroad on their own schedules.</li>
         </ul>
-        <p><a href={url('/kits/', lang)}>See the kits</a> · <a href={url('/compare/', lang)}>Compare kits</a></p>
-      </>}
-    </div>
+      </div>
+    )}
+
+    <section style="margin-top:2.5rem" aria-labelledby="aff-banners-h" data-testid="affiliate-banners">
+      <span class="kicker">{es ? 'Material gráfico listo' : 'Ready-to-use creative'}</span>
+      <h2 id="aff-banners-h">{es ? 'Banners de Vektor (PNG y SVG)' : 'Vektor banners (PNG & SVG)'}</h2>
+      <div class="aff-banners">
+        {banners.map((b) => (
+          <div class="aff-banner-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap">
+              <strong>{b.label}</strong>
+              <span style="display:flex;gap:.4rem">
+                <a class="btn btn-sm" href={asset(`/affiliates/${b.id}.png`)} download={`${b.id}.png`}>PNG</a>
+                <a class="btn btn-sm btn-ghost" href={asset(`/affiliates/${b.id}.svg`)} download={`${b.id}.svg`}>SVG</a>
+              </span>
+            </div>
+            <img src={asset(`/affiliates/${b.id}.svg`)} alt={`Vektor Agent Kits — ${b.label}`} width={b.w} height={b.h} loading="lazy" />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style="margin-top:2.5rem" aria-labelledby="aff-swipe-h" data-testid="affiliate-copy">
+      <span class="kicker">{es ? 'Textos listos para copiar' : 'Ready-to-use swipe copy'}</span>
+      <h2 id="aff-swipe-h">{es ? 'Copy para newsletter, X y YouTube' : 'Newsletter, X and YouTube copy'}</h2>
+      <div class="swipe-box">
+        {swipes.map((sw) => (
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.5rem">
+              <strong>{sw.title}</strong>
+              <button class="btn btn-sm copy" type="button" data-target={sw.id} data-done={es ? 'Copiado' : 'Copied'}>{es ? 'Copiar' : 'Copy'}</button>
+            </div>
+            <p id={sw.id} style="margin:0;font-size:var(--t-sm)">{sw.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <p style="margin-top:2rem;font-size:var(--t-sm)">
+      {es ? '¿Dudas o quieres un kit de muestra para reseña? Escribe a ' : 'Questions or want a review copy? Email '}
+      <a href={`mailto:${BRAND.email}?subject=Affiliate`}>{BRAND.email}</a> · <a href={url('/compare/', lang)}>{es ? 'Ver catálogo' : 'See catalog'}</a>
+    </p>
   </div>
 </Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button.copy').forEach((b) => b.addEventListener('click', async () => {
+    const txt = document.getElementById(b.dataset.target!)!.textContent!;
+    const orig = b.textContent;
+    try { await navigator.clipboard.writeText(txt); b.textContent = '✓ ' + b.dataset.done; } catch { b.textContent = 'Select & copy'; }
+    setTimeout(() => (b.textContent = orig), 1800);
+  }));
+</script>

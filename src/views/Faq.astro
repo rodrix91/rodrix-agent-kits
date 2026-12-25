@@ -1,0 +1,159 @@
+---
+import Base from '../layouts/Base.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { url, type Lang } from '../lib/i18n';
+import { BRAND, PRICES } from '../config';
+import { ANCHOR, offerCheckout } from '../lib/offers';
+
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
+const origin = Astro.site!.origin;
+const pageUrl = origin + url('/faq/', lang);
+
+const title = es ? 'Preguntas frecuentes (FAQ)' : 'Frequently Asked Questions (FAQ)';
+const description = es
+  ? 'Licencia comercial para trabajo con clientes, compatibilidad con Cursor, Claude Code, Codex y Windsurf, reembolso de 14 días y licencia MIT vs comercial.'
+  : 'Commercial license for client work, Cursor, Claude Code, Codex and Windsurf compatibility, 14-day refund policy, and MIT vs commercial license.';
+
+const sections: { id: string; heading: string; items: [string, string][] }[] = es
+  ? [
+      {
+        id: 'license',
+        heading: 'Licencias: MIT gratis vs. comercial en kits pagos',
+        items: [
+          [
+            '¿Puedo usar los kits pagos en proyectos de clientes o comerciales?',
+            'Sí. La licencia comercial de los kits pagos cubre proyectos personales, productos comerciales y trabajo con clientes sin límites de repositorios propios. Lo único prohibido es revender, redistribuir o republicar los archivos del kit como plantilla o paquete propio.',
+          ],
+          [
+            '¿Cuál es la diferencia entre la licencia de los 9 kits gratis y la de los kits pagos?',
+            'Los 9 kits gratis tienen licencia MIT: puedes copiarlos, modificarlos y compartirlos libremente manteniendo el aviso de copyright. Los kits pagos ($12 a $19), All-Access ($29) y Kit Club ($7/mes) tienen licencia comercial no revendible.',
+          ],
+        ],
+      },
+      {
+        id: 'compat',
+        heading: 'Compatibilidad con Cursor, Claude Code, Codex y Windsurf',
+        items: [
+          [
+            '¿Con qué agentes funcionan los archivos?',
+            'Depende del tipo de archivo: las reglas .cursor/rules/*.mdc están diseñadas para Cursor; CLAUDE.md y los hooks en .claude/settings.json son para Claude Code; AGENTS.md es un formato abierto en Markdown leído por Codex, Cursor, Windsurf y otros agentes (y Claude Code puede importarlo con @AGENTS.md); los archivos SKILL.md siguen la especificación Agent Skills; los flujos de n8n son JSON estándar importables en cualquier instancia de n8n.',
+          ],
+          [
+            '¿Los kits instalan dependencias ocultas o ejecutables externos?',
+            'No. Todos los archivos son Markdown, .mdc, SQL, JSON o scripts bash legibles que puedes inspeccionar línea por línea. Los hooks de Claude Code del Hygiene Kit solo requieren jq instalado en tu sistema.',
+          ],
+        ],
+      },
+      {
+        id: 'billing',
+        heading: 'Reembolso de 14 días, All-Access ($29) y Kit Club ($7/mes)',
+        items: [
+          [
+            '¿Cuál es la política de reembolso?',
+            `Reembolso completo dentro de 14 días en todos los kits pagos, All-Access y Kit Club. Escribe a ${BRAND.email} desde el correo de compra indicando tu número de orden y procesamos el reembolso sin formularios.`,
+          ],
+          [
+            '¿Me conviene All-Access ($29 pago único) o Kit Club ($7/mes)?',
+            `All-Access ($${ANCHOR.bundle} pago único, frente a $${ANCHOR.separately} por separado) te da los 4 paquetes pagos actuales para siempre sin cargos recurrentes. Kit Club ($${PRICES.kitClubMonthly}/mes, cancela cuando quieras) incluye los 4 paquetes actuales más actualizaciones continuas cuando cambian las herramientas y los nuevos kits mensuales que se publiquen.`,
+          ],
+        ],
+      },
+    ]
+  : [
+      {
+        id: 'license',
+        heading: 'Licenses: Free MIT vs. Commercial Paid Kits',
+        items: [
+          [
+            'Can I use paid kits for commercial and client work?',
+            'Yes. The paid commercial license covers personal projects, commercial products and client repositories. The only restriction is no resale, redistribution or republishing of the kit files themselves as a competing pack or template.',
+          ],
+          [
+            'What is the difference between the 9 free kits and paid kits?',
+            'All 9 free kits are MIT-licensed: you can copy, adapt and share them freely while keeping the copyright notice. Paid kits ($12 to $19), All-Access ($29) and Kit Club ($7/month) use a non-resale commercial license.',
+          ],
+        ],
+      },
+      {
+        id: 'compat',
+        heading: 'Compatibility with Cursor, Claude Code, Codex and Windsurf',
+        items: [
+          [
+            'Which AI coding agents work with these kits?',
+            'It matches each file format: .cursor/rules/*.mdc files are written for Cursor; CLAUDE.md and .claude/settings.json hooks target Claude Code; AGENTS.md is plain Markdown read by Codex, Cursor, Windsurf and other agents (Claude Code imports it via @AGENTS.md); SKILL.md files follow the Agent Skills format; n8n workflows are standard JSON imported directly into n8n.',
+          ],
+          [
+            'Do the kits install hidden executable dependencies?',
+            'No. Every file is readable plain text: Markdown, .mdc, SQL, JSON or inspectable bash scripts. The Hygiene Kit hooks only require jq on your machine.',
+          ],
+        ],
+      },
+      {
+        id: 'billing',
+        heading: '14-Day Refund, All-Access ($29) & Kit Club ($7/mo)',
+        items: [
+          [
+            'What is the refund policy?',
+            `Full refund within 14 days on every paid kit, All-Access and Kit Club. Email ${BRAND.email} from your purchase address with your receipt and we refund you — no forms.`,
+          ],
+          [
+            'Should I buy All-Access ($29 one-time) or Kit Club ($7/mo)?',
+            `All-Access ($${ANCHOR.bundle} one-time vs $${ANCHOR.separately} separately) gives you all 4 current paid packs forever with no recurring bill. Kit Club ($${PRICES.kitClubMonthly}/month, cancel anytime) includes all 4 current packs plus ongoing updates as agent tools change and every new monthly kit.`,
+          ],
+        ],
+      },
+    ];
+
+const allItems = sections.flatMap((sec) => sec.items);
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: allItems.map(([q, a]) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: origin + url('/', lang) },
+    { '@type': 'ListItem', position: 2, name: 'FAQ', item: pageUrl },
+  ],
+};
+---
+<Base title={title} description={description} lang={lang} path="/faq/" jsonLd={[faqLd, crumbs]}>
+  <div class="wrap" style="max-width:860px;padding-bottom:3rem">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/', lang)}>Home</a><span aria-hidden="true">/</span><span aria-current="page">FAQ</span></nav>
+    <header class="page-head">
+      <span class="kicker">FAQ</span>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </header>
+    {sections.map((sec) => (
+      <section id={sec.id} style="margin:2rem 0" aria-labelledby={`faq-sec-${sec.id}`}>
+        <h2 id={`faq-sec-${sec.id}`} style="font-size:var(--t-lg)">{sec.heading}</h2>
+        <div class="faq">
+          {sec.items.map(([q, a]) => (
+            <details open>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+    <section class="card" style="margin-top:2rem">
+      <span class="kicker">{es ? 'Siguiente paso' : 'Next step'}</span>
+      <h2 style="font-size:var(--t-lg);margin:.25rem 0 .5rem">{es ? 'Prueba gratis o desbloquea los 4 packs hoy' : 'Try free kits or unlock all 4 packs today'}</h2>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.75rem">
+        <a class="btn btn-primary" href={offerCheckout('all-access', 'faq', 'faq-all-access')} rel="noopener noreferrer" data-checkout="faq-all-access">{`All-Access · $${ANCHOR.bundle}`}</a>
+        <a class="btn" href={offerCheckout('kit-club', 'faq', 'faq-kit-club')} rel="noopener noreferrer" data-checkout="faq-kit-club">{es ? 'Kit Club · $7/mes (Whop)' : 'Kit Club · $7/mo (Whop)'}</a>
+        <a class="btn btn-ghost" href={url('/compare/', lang)}>{es ? 'Comparar todos los kits' : 'Compare all kits'}</a>
+      </div>
+    </section>
+  </div>
+  <Newsletter lang={lang} />
+</Base>

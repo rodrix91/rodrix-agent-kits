@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import LeadCapture from '../components/LeadCapture.astro';
 import { url, type Lang } from '../lib/i18n';
 import { type Kit } from '../lib/kits';
-import { OFFERS, offerForKit, priceLabel } from '../lib/offers';
+import { OFFERS, offerForKit, offerCheckout, priceLabel } from '../lib/offers';
 import { BRAND } from '../config';
 const { lang, kit } = Astro.props as { lang: Lang; kit: Kit };
 const es = lang === 'es', d = kit.data, L = d[lang];
@@ -32,7 +32,7 @@ const cross = OFFERS.filter((o) => o.id !== d.product && o.id !== 'kit-club' && 
     <p class="muted" style="font-size:var(--t-sm)">{es ? '¿Problemas o no es lo que esperabas? ' : 'Stuck, or not what you expected? '}<a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>{es ? ' · reembolso completo dentro de 14 días.' : ' · full refund within 14 days.'}</p>
     {cross.length > 0 && <section class="section" aria-labelledby="xsell-h" data-testid="cross-sell">
       <h2 id="xsell-h">{es ? 'Combina bien con' : 'Pairs well with'}</h2>
-      <div class="xsell">{cross.map((o) => <div class="card"><h3 style="margin:0 0 .3rem;font-size:var(--t-md)">{o.name[lang]} · {priceLabel(o, lang)}</h3><p style="font-size:var(--t-sm)">{o.best[lang]}</p><a class="btn btn-sm" href={o.href} rel="noopener" data-checkout={`xsell-${o.id}`}>{es ? 'Ver checkout' : 'View checkout'} <span class="sr-only">{o.name[lang]}</span></a></div>)}</div>
+      <div class="xsell">{cross.map((o) => <div class="card"><h3 style="margin:0 0 .3rem;font-size:var(--t-md)">{o.name[lang]} · {priceLabel(o, lang)}</h3><p style="font-size:var(--t-sm)">{o.best[lang]}</p><a class="btn btn-sm" href={offerCheckout(o.id, 'start', `xsell-${o.id}`)} rel="noopener noreferrer" data-checkout={`xsell-${o.id}`}>{es ? 'Ver checkout' : 'View checkout'} <span class="sr-only">{o.name[lang]}</span></a></div>)}</div>
       <p style="font-size:var(--t-sm)"><a href={url('/compare/', lang)}>{es ? 'Comparar todos los kits' : 'Compare all kits'}</a></p>
     </section>}
   </div>

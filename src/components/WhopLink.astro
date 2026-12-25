@@ -1,8 +1,9 @@
 ---
-import { WHOP } from '../config';
+import { offerCheckout, KIT_CLUB_LINKS } from '../lib/offers';
 import type { Lang } from '../lib/i18n';
-// Secondary Kit Club checkout (F-WHOP-1). Outline/ghost style so Gumroad stays the primary button.
-const { lang, block = false } = Astro.props as { lang: Lang; block?: boolean };
+// Discreet secondary Kit Club checkout: Whop is primary, Gumroad is secondary.
+const { lang, block = false, medium = 'site', placement = 'secondary-gumroad' } = Astro.props as { lang: Lang; block?: boolean; medium?: string; placement?: string };
 const es = lang === 'es';
+const href = KIT_CLUB_LINKS.secondary ? offerCheckout('kit-club', medium, placement, true) : '';
 ---
-{WHOP.kitClub && <a class="btn btn-ghost btn-sm whop-link" href={WHOP.kitClub} rel="noopener" data-whop style={block ? 'width:100%' : undefined}>{es ? 'O paga con Whop' : 'Or pay with Whop'}</a>}
+{href && <a class="btn btn-ghost btn-sm whop-link" href={href} rel="noopener noreferrer" data-secondary-checkout="gumroad" data-checkout={placement} style={block ? 'width:100%' : undefined}>{es ? 'O paga con Gumroad' : 'Or pay with Gumroad'}</a>}

@@ -59,7 +59,7 @@ const list = { '@context': 'https://schema.org', '@type': 'ItemList', itemListEl
       if (!dlg) return;
       const k = JSON.parse(b.dataset.qv!);
       dlg.querySelector('#qv-title')!.textContent = `${k.title} · ${k.price}`;
-      dlg.querySelector('#qv-content')!.innerHTML = `<p>${esc(k.summary)}</p><h3>${esc(dlg.dataset.inside!)}</h3><ul class="check">${k.inside.map((i: string) => `<li>${esc(i)}</li>`).join('')}</ul><p class="muted">${esc(dlg.dataset.install!)}: <code>${esc(k.install)}</code> · ${esc(k.tool)}</p><div class="qv-actions"><a class="btn btn-primary" href="${esc(k.href)}">${esc(dlg.dataset.open!)}</a>${k.buy ? `<a class="btn" href="${esc(k.buy)}" rel="noopener" data-checkout="quickview">${esc(dlg.dataset.buy!)} ${esc(k.price)}</a>` : ''}</div>`;
+      dlg.querySelector('#qv-content')!.innerHTML = `<p>${esc(k.summary)}</p><h3>${esc(dlg.dataset.inside!)}</h3><ul class="check">${k.inside.map((i: string) => `<li>${esc(i)}</li>`).join('')}</ul><p class="muted">${esc(dlg.dataset.install!)}: <code>${esc(k.install)}</code> · ${esc(k.tool)}</p><div class="qv-actions"><a class="btn btn-primary" href="${esc(k.href)}">${esc(dlg.dataset.open!)}</a>${k.buy ? `<a class="btn" href="${esc(k.buy)}" rel="noopener noreferrer" data-checkout="quickview">${esc(dlg.dataset.buy!)} ${esc(k.price)}</a>` : ''}</div>`;
       dlg.showModal();
     }));
   }

@@ -4,7 +4,7 @@ import KitCard from '../components/KitCard.astro';
 import Newsletter from '../components/Newsletter.astro';
 import BundleOffer from '../components/BundleOffer.astro';
 import BuyButton from '../components/BuyButton.astro';
-import { offer, priceLabel, type OfferId } from '../lib/offers';
+import { offer, offerCheckout, priceLabel, type OfferId } from '../lib/offers';
 import { url } from '../lib/i18n';
 import { getKits, buyUrl } from '../lib/kits';
 import { render, getEntry, getCollection, type CollectionEntry } from 'astro:content';
@@ -78,7 +78,7 @@ const leadTitle = lead.data[lang].title.split(':')[0];
           <p class="muted" style="margin:0 0 .8rem;font-size:var(--t-xs)">{goOffer.files[lang]} · {es ? 'Vista previa gratis antes de comprar · 14 días de reembolso' : 'Free preview before you buy · 14-day refund'}</p>
           <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center">
             <a class="btn btn-primary btn-sm" href={goDetails} data-testid="guide-offer-details">{es ? 'Ver qué incluye' : "See what's inside"} →</a>
-            <BuyButton href={goOffer.href} label={`${es ? 'Comprar' : 'Buy'} · ${priceLabel(goOffer, lang)}`} lang={lang} primary={false} />
+            <BuyButton href={offerCheckout(goOffer.id, 'guide', `guide-${guide.id}`)} label={`${es ? 'Comprar' : 'Buy'} · ${priceLabel(goOffer, lang)}`} lang={lang} primary={false} checkout={`guide-${goOffer.id}`} />
             <a class="btn btn-ghost btn-sm" href={url('/compare/', lang)} data-testid="guide-offer-compare">{es ? 'Comparar todos los kits' : 'Compare all kits'}</a>
           </div>
         </aside>
@@ -86,12 +86,12 @@ const leadTitle = lead.data[lang].title.split(':')[0];
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem" id="faq-h">{es ? 'Preguntas frecuentes' : 'FAQ'}</h2>
       <dl class="faq">{g.faq.map((f) => <><dt style="font-weight:600;margin-top:1rem">{f.q}</dt><dd style="margin:.25rem 0 0">{f.a}</dd></>)}</dl>
       <h2 style="font-size:var(--t-lg);margin-top:2.5rem">{es ? 'Fuentes' : 'Sources'}</h2>
-      <ul class="prose">{g.sources.map((s) => <li><a href={s} rel="noopener">{s}</a></li>)}</ul>
+      <ul class="prose">{g.sources.map((s) => <li><a href={s} rel="noopener noreferrer">{s}</a></li>)}</ul>
       <p class="muted" style="font-size:var(--t-sm)">{es ? 'Verificado contra la documentación oficial de arriba el ' : 'Checked against the official docs above on '}<time datetime={date}>{date}</time>.</p>
       <nav class="related-guides" data-testid="related-guides" aria-labelledby="related-h" style="margin-top:2.5rem"><h2 id="related-h" style="font-size:var(--t-lg)">{es ? 'Guías relacionadas' : 'Related guides'}</h2>
         <ul class="prose">{related.map((r) => <li><a href={url(`/guides/${r.id}/`, lang)}>{r.data.title}</a></li>)}</ul></nav>
     </article>
-    <BundleOffer lang={lang} compact />
+    <BundleOffer lang={lang} compact medium="guide" />
     <section class="section" aria-labelledby="kits-h" style="padding-bottom:0"><h2 id="kits-h">{es ? 'Kits listos para usar' : 'Ready-made kits'}</h2><div class="grid grid-3">{kits.map((k) => <KitCard kit={k} lang={lang} />)}</div></section>
   </div>
   <Newsletter lang={lang} />

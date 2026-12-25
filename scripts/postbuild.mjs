@@ -57,6 +57,16 @@ let pages = 0;
 for (const f of htmlFiles) {
   let html = readFileSync(f, 'utf8');
   const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => createHash('sha256').update(m[1]).digest('base64'));
+  // Enforce rel="noopener noreferrer" on every external <a> tag (including Markdown-rendered links).
+  html = html.replace(/<a\b([^>]*)>/g, (tag, attrs) => {
+    const hm = attrs.match(/href="(https?:\/\/[^"]+)"/i);
+    if (!hm || hm[1].includes('rodrix91.github.io/rodrix-agent-kits')) return tag;
+    const rm = attrs.match(/\brel="([^"]*)"/i);
+    if (!rm) return `<a${attrs} rel="noopener noreferrer">`;
+    const parts = new Set(rm[1].split(/\s+/).filter(Boolean));
+    parts.add('noopener'); parts.add('noreferrer');
+    return `<a${attrs.replace(/\brel="[^"]*"/i, `rel="${[...parts].join(' ')}"`)}>`;
+  });
   html = html.replace('__CSP__', policy([...new Set(hashes)]));
   writeFileSync(f, html); pages++;
 }
@@ -65,4 +75,52 @@ writeFileSync(join(DIST, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n  
 writeFileSync(join(DIST, '.nojekyll'), '');
 // /sitemap.xml alias (some tools guess this path)
 writeFileSync(join(DIST, 'sitemap.xml'), readFileSync(join(DIST, 'sitemap-index.xml')));
+
+// Affiliate banners (SVG + PNG in Vektor brand palette #0B0F14 / #131A22 / #00D1FF / #10B981)
+function affBannerSvg(w, h, title, sub, badge) {
+  const isWide = w === 728;
+  const isSq = w === 300;
+  if (isWide) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="728" height="90" viewBox="0 0 728 90">
+  <rect width="728" height="90" fill="#0B0F14"/><rect x="1" y="1" width="726" height="88" rx="10" fill="#131A22" stroke="#1F2A37" stroke-width="2"/>
+  <g transform="translate(18 24)"><rect width="40" height="40" rx="9" fill="#0B0F14" stroke="#1F2A37" stroke-width="1.5"/><path d="M10 11L20 29L30 11" fill="none" stroke="#00D1FF" stroke-width="3.2" stroke-linecap="square"/><circle cx="20" cy="29" r="2.2" fill="#10B981"/></g>
+  <text x="72" y="42" font-family="Space Grotesk" font-size="22" font-weight="700" fill="#F4F7FA">${esc(title)}</text>
+  <text x="72" y="66" font-family="Inter" font-size="14" fill="#9AA9BC">${esc(sub)}</text>
+  <rect x="548" y="24" width="160" height="42" rx="10" fill="#00D1FF"/><text x="628" y="50" text-anchor="middle" font-family="Space Grotesk" font-size="15" font-weight="700" fill="#06131A">${esc(badge)}</text>
+</svg>`;
+  }
+  if (isSq) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="250" viewBox="0 0 300 250">
+  <rect width="300" height="250" fill="#0B0F14"/><rect x="1" y="1" width="298" height="248" rx="12" fill="#131A22" stroke="#1F2A37" stroke-width="2"/>
+  <g transform="translate(22 20)"><rect width="34" height="34" rx="8" fill="#0B0F14" stroke="#1F2A37"/><path d="M8 9L17 25L26 9" fill="none" stroke="#00D1FF" stroke-width="3" stroke-linecap="square"/><circle cx="17" cy="25" r="2" fill="#10B981"/><text x="44" y="24" font-family="Space Grotesk" font-size="18" font-weight="700" fill="#F4F7FA">vektor<tspan fill="#9AA9BC">/kits</tspan></text></g>
+  <text x="22" y="96" font-family="Space Grotesk" font-size="24" font-weight="700" fill="#F4F7FA">Tested AI Agent</text>
+  <text x="22" y="124" font-family="Space Grotesk" font-size="24" font-weight="700" fill="#00D1FF">Kits (EN / ES)</text>
+  <text x="22" y="156" font-family="Inter" font-size="13" fill="#9AA9BC">9 free kits · $12–$29 bundles</text>
+  <text x="22" y="176" font-family="Inter" font-size="13" fill="#9AA9BC">Kit Club $7/mo · 14-day refund</text>
+  <rect x="22" y="196" width="256" height="36" rx="9" fill="#00D1FF"/><text x="150" y="219" text-anchor="middle" font-family="Space Grotesk" font-size="14" font-weight="700" fill="#06131A">${esc(badge)}</text>
+</svg>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628">
+  <defs><pattern id="ap" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#1F2A37" stroke-width="1"/></pattern></defs>
+  <rect width="1200" height="628" fill="#0B0F14"/><rect width="1200" height="628" fill="url(#ap)" opacity=".6"/>
+  <g transform="translate(76 72)"><rect width="46" height="46" rx="11" fill="#131A22" stroke="#1F2A37" stroke-width="2"/><path d="M12 13L23 33L34 13" fill="none" stroke="#00D1FF" stroke-width="3.8" stroke-linecap="square"/><circle cx="23" cy="33" r="2.6" fill="#10B981"/><text x="64" y="34" font-family="Space Grotesk" font-size="32" font-weight="700" fill="#F4F7FA">Vektor Agent Kits</text></g>
+  <text x="76" y="235" font-family="Space Grotesk" font-size="64" font-weight="700" fill="#F4F7FA">${esc(title)}</text>
+  <text x="76" y="305" font-family="Inter" font-size="28" fill="#9AA9BC">${esc(sub)}</text>
+  <text x="76" y="370" font-family="JetBrains Mono" font-size="22" fill="#10B981">Cursor .mdc · CLAUDE.md · AGENTS.md · SKILL.md · n8n JSON</text>
+  <rect x="76" y="438" width="420" height="68" rx="14" fill="#00D1FF"/><text x="286" y="481" text-anchor="middle" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#06131A">${esc(badge)}</text>
+  <text x="76" y="566" font-family="Inter" font-size="20" fill="#9AA9BC">9 free MIT kits · Bundles $12–$29 · All-Access $29 · Kit Club $7/mo</text>
+</svg>`;
+}
+mkdirSync(join(DIST, 'affiliates'), { recursive: true });
+const affSpecs = [
+  ['vektor-banner-1200x628', 1200, 628, 'Tested AI Agent Kits (EN / ES)', 'Stop agents from drifting, leaking .env or breaking RLS.', '9 Free Kits · All-Access $29'],
+  ['vektor-banner-728x90', 728, 90, 'Vektor Agent Kits — Cursor, CLAUDE.md, n8n', '9 free MIT kits · $12–$29 bundles · Kit Club $7/mo', 'Get 9 Free Kits'],
+  ['vektor-banner-300x250', 300, 250, 'Vektor Agent Kits', '9 free kits · $12–$29 bundles', 'Explore Vektor Kits'],
+];
+for (const [name, w, h, title, sub, badge] of affSpecs) {
+  const svg = affBannerSvg(w, h, title, sub, badge);
+  writeFileSync(join(DIST, `affiliates/${name}.svg`), svg);
+  writeFileSync(join(DIST, `affiliates/${name}.png`), new Resvg(svg, { font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: 'Space Grotesk' } }).render().asPng());
+}
+
 console.log(`postbuild: ${kits.length + 1} OG images, CSP on ${pages} pages`);

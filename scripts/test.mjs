@@ -289,7 +289,7 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
       ok(i > -1 && (box.includes(`${name} · ${price}`) || (lang === 'es' && name === 'Agent config hygiene kit' && box.includes(`${HYG_ES} · ${price}`))), `[${tag}] offer callout names the matching offer + price (${name} ${price})`);
       ok(box.includes(`href="/rodrix-agent-kits/${pre}${details}"`), `[${tag}] callout links the matching kit/pricing page`);
       ok(box.includes(`href="/rodrix-agent-kits/${pre}compare/"`), `[${tag}] callout links ${pre}compare/`);
-      ok(box.includes(`href="${checkout}"`), `[${tag}] callout checkout link intact: ${checkout}`);
+      ok(box.includes(`href="${checkout}?`) && box.includes('utm_source=vektor-site'), `[${tag}] callout checkout link intact with UTM: ${checkout}`);
       ok(!/<script|onclick/.test(box) && x.indexOf('id="faq-h"') > i, `[${tag}] callout is plain HTML, before the FAQ`);
       const ld = [...x.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])), types = ld.map((d) => d['@type']), body = strip(x);
       ok(['Article', 'FAQPage', 'BreadcrumbList'].every((t) => types.includes(t)), `[${tag}] JSON-LD has Article + FAQPage + BreadcrumbList`);
@@ -300,12 +300,12 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     }
     // the other 5 guides: callout too (hygiene kit x3, Full-stack Pro via the handoff kit, Kit Club); every guide gets 3 related-guide links
     const HYG_L = ['Agent config hygiene kit', '$12', WHOP_HYG, 'kits/agent-config-hygiene-kit/'];
-    const REST = { 'agents-md-vs-claude-md-vs-cursor-rules': HYG_L, 'one-agents-md-for-claude-code-cursor-codex': HYG_L, 'keep-coding-agents-away-from-env-files': HYG_L, 'hand-off-task-claude-code-to-codex': ['Full-stack Pro', '$19', 'https://rodrix91.gumroad.com/l/full-stack-pro', 'kits/agent-handoff-kit/'], 'where-to-put-cursor-rules-mdc': ['Kit Club', '$7/mo', 'https://rodrix91.gumroad.com/l/kit-club', 'pricing/'] };
+    const REST = { 'agents-md-vs-claude-md-vs-cursor-rules': HYG_L, 'one-agents-md-for-claude-code-cursor-codex': HYG_L, 'keep-coding-agents-away-from-env-files': HYG_L, 'hand-off-task-claude-code-to-codex': ['Full-stack Pro', '$19', 'https://rodrix91.gumroad.com/l/full-stack-pro', 'kits/agent-handoff-kit/'], 'where-to-put-cursor-rules-mdc': ['Kit Club', '$7/mo', 'https://whop.com/checkout/ch_0clnYxT9fWpgEeV/', 'pricing/'] };
     for (const [slug, [name, price, checkout, details]] of Object.entries(REST)) for (const lang of ['en', 'es']) {
       const pre = lang === 'es' ? 'es/' : '', x = readFileSync(`dist/${pre}guides/${slug}/index.html`, 'utf8'), tag = `${lang}/${slug}`;
       const i = x.indexOf('data-testid="guide-offer"'), box = i < 0 ? '' : x.slice(i, x.indexOf('</aside>', i));
       ok(i > -1 && (box.includes(`${name} · ${price}`) || (lang === 'es' && price === '$7/mo' && box.includes(`${name} · $7/mes`)) || (lang === 'es' && name === 'Agent config hygiene kit' && box.includes(`Kit de higiene de configuración · ${price}`))), `[${tag}] offer callout (${name} ${price})`);
-      ok(box.includes(`href="/rodrix-agent-kits/${pre}${details}"`) && box.includes(`href="/rodrix-agent-kits/${pre}compare/"`) && box.includes(`href="${checkout}"`), `[${tag}] callout links kit/pricing + compare + intact checkout`);
+      ok(box.includes(`href="/rodrix-agent-kits/${pre}${details}"`) && box.includes(`href="/rodrix-agent-kits/${pre}compare/"`) && box.includes(`href="${checkout}?`) && box.includes('utm_source=vektor-site'), `[${tag}] callout links kit/pricing + compare + intact UTM checkout`);
     }
     const ALL_GUIDES = readdirSync('src/content/guides').filter((f) => f.endsWith('.md')).map((f) => f.replace('.md', ''));
     for (const slug of ALL_GUIDES) for (const lang of ['en', 'es']) {
@@ -402,7 +402,7 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
   }
   for (const k of ['agent-config-hygiene-kit', 'supabase-rls-security-rules', 'code-review-agent-skill']) for (const lp of ['', 'es/']) {
     const h = readFileSync(`dist/${lp}kits/${k}/index.html`, 'utf8');
-    ok(/data-testid="kit-extras"/.test(h) && (h.match(/<pre[^>]*tabindex="0"/g) || []).length >= 4, `paid kit page has file tree + before/after previews: ${lp}${k}`);
+    ok(/data-testid="paid-kit-proof"/.test(h) && /data-testid="technical-badge"/.test(h) && /data-testid="before-after-comparator"/.test(h) && /data-testid="zip-tree"/.test(h), `paid kit page has technical badge + before/after comparator + ZIP tree: ${lp}${k}`);
     ok(['Can I get a refund?', 'What is the license?', 'Do I get updates?', 'Which languages is it in?'].every((q) => h.includes(q)) && h.includes('14 days of purchase'), `paid kit FAQ covers refund, license, updates, language (also in FAQPage JSON-LD): ${lp}${k}`);
     ok(!/not in Kit Club yet|Checkout is not open yet|release-notes|security-audit/.test(h), `no stale claims on kit page: ${lp}${k}`);
   }
@@ -420,15 +420,15 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
   const paid = readdirSync('src/content/kits').filter((f) => /tier: "paid"/.test(readFileSync('src/content/kits/' + f, 'utf8')) && !pendingCheckoutKit(f)).map((f) => `kits/${f.replace(/\.md$/, '')}/`);
   for (const p of ['pricing/', ...paid].flatMap((x) => [x, 'es/' + x])) {
     const h = readFileSync(`dist/${p}index.html`, 'utf8');
-    const clubs = h.match(new RegExp(`<a[^>]*href="${CLUB}"[^>]*>`, 'g')) || [];
-    const whops = h.match(new RegExp(`<a[^>]*href="${WHOP}"[^>]*>[^<]*</a>`, 'g')) || [];
-    ok(clubs.length >= 1 && whops.length === clubs.length, `Whop link next to each Gumroad Kit Club button (${whops.length}/${clubs.length}): /${p}`);
-    ok(whops.every((a) => !/btn-primary/.test(a) && /btn-ghost/.test(a) && /rel="noopener"/.test(a) && !/data-gumroad/.test(a)), `Whop link is secondary/outline: /${p}`);
-    ok(whops.every((a) => (p.startsWith('es/') ? /O paga con Whop/ : /Or pay with Whop/).test(a)), `Whop label in page language: /${p}`);
-    ok(h.indexOf(CLUB) < h.indexOf(WHOP), `Gumroad Kit Club comes before Whop: /${p}`);
+    const whops = h.match(new RegExp(`<a[^>]*href="${WHOP}[^"]*"[^>]*>`, 'g')) || [];
+    const secs = h.match(new RegExp(`<a[^>]*data-secondary-checkout="gumroad"[^>]*>[^<]*</a>`, 'g')) || [];
+    ok(whops.length >= 1 && secs.length >= 1, `Whop primary Kit Club + Gumroad secondary present (${whops.length}/${secs.length}): /${p}`);
+    ok(secs.every((a) => !/btn-primary/.test(a) && /btn-ghost/.test(a) && /rel="noopener noreferrer"/.test(a)), `Secondary Gumroad link is outline + noopener noreferrer: /${p}`);
+    ok(secs.every((a) => (p.startsWith('es/') ? /O paga con Gumroad/ : /Or pay with Gumroad/).test(a)), `Secondary Gumroad label in page language: /${p}`);
+    ok(h.indexOf(WHOP) < h.indexOf(CLUB), `Whop primary Kit Club comes before secondary Gumroad: /${p}`);
   }
   const top = readFileSync('dist/pricing/index.html', 'utf8').match(/data-testid="pricing-top-cta"[\s\S]*?<\/div>/)[0];
-  ok(/class="btn btn-primary gumroad-button" href="https:\/\/rodrix91\.gumroad\.com\/l\/kit-club"/.test(top) && top.includes(WHOP), 'pricing top CTA: Gumroad primary + Whop secondary');
+  ok(/class="btn btn-primary" href="https:\/\/whop\.com\/checkout\/ch_0clnYxT9fWpgEeV\/?/.test(top) && top.includes(CLUB), 'pricing top CTA: Whop primary + Gumroad secondary');
   ok(/Gumroad \(or Whop/.test(readFileSync('dist/terms/index.html', 'utf8')) && /or by Whop/.test(readFileSync('dist/privacy/index.html', 'utf8')) && /o Whop/.test(readFileSync('dist/es/privacy/index.html', 'utf8')), 'terms/privacy mention Whop as payment option');
 }
 
@@ -442,7 +442,7 @@ ok(readFileSync('dist/llms.txt', 'utf8').includes('## Answers') && !readFileSync
     ok(!h.includes('/files/agent-secrets-safety.md') && !/id="kit-src"/.test(h) && !/data-target="kit-src"/.test(h), `gate: no direct download/copy on kit page: /${lp}secrets`);
     ok((es ? /Suscribirme y descargar/ : /Subscribe &amp; download/).test(gate) && /href="#get-pack"/.test(h), `gate: CTA text in language + aside points to gate: /${lp}secrets`);
     const up = (h.match(/<section[^>]*data-testid="pro-upsell"[\s\S]*?<\/section>/) || [''])[0];
-    ok(up.includes(`href="${PRO}"`) && /btn-primary gumroad-button/.test(up) && /\$19/.test(up) && up.includes(`/rodrix-agent-kits/${lp}kits/supabase-rls-security-rules/`), `upsell: Full-stack Pro $19 Gumroad button: /${lp}secrets`);
+    ok(up.includes(`href="${PRO}?`) && up.includes('utm_source=vektor-site') && /btn-primary gumroad-button/.test(up) && /\$19/.test(up) && up.includes(`/rodrix-agent-kits/${lp}kits/supabase-rls-security-rules/`), `upsell: Full-stack Pro $19 Gumroad button with UTM: /${lp}secrets`);
     const th = readFileSync(`dist/${lp}kits/agent-secrets-safety-pack/thanks/index.html`, 'utf8');
     ok(/<meta name="robots" content="noindex"/.test(th) && th.includes('href="/rodrix-agent-kits/files/agent-secrets-safety.md"') && /data-testid="thanks-download"/.test(th) && /data-testid="pro-upsell"/.test(th) && th.includes(PRO), `thanks page: noindex + download + upsell: /${lp}thanks`);
     ok(/permissions/.test(th) && /gitleaks/.test(th), `thanks page shows the pack: /${lp}thanks`);
@@ -516,7 +516,7 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
     ok(h.includes(`href="mailto:${EMAIL}"`), `support mailto present: /${f}`);
     const org = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((x) => x['@type'] === 'Organization');
     ok(org?.contactPoint?.contactType === 'customer support' && org.contactPoint.email === EMAIL, `Organization ContactPoint: /${f}`);
-    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && org?.parentOrganization?.name === 'Vektor Agent Kits' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" data-company-site>Vektor<\/a>/.test(h), `footer links to the institutional site + Organization.parentOrganization: /${f}`);
+    ok(org?.parentOrganization?.url === 'https://rodrix91.github.io/' && org?.parentOrganization?.name === 'Vektor Agent Kits' && /<a href="https:\/\/rodrix91\.github\.io\/(es\/)?" rel="noopener noreferrer" data-company-site>Vektor<\/a>/.test(h), `footer links to the institutional site + Organization.parentOrganization: /${f}`);
   }
   for (const f of ['pricing/index.html', 'es/pricing/index.html']) ok(/"FAQPage"[\s\S]*rodrixlabs@mail\.grokbot\.com/.test(readFileSync('dist/' + f, 'utf8')), `Gumroad FAQ has support email: /${f}`);
   const all = execSync('grep -rhoE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[a-z]{2,}" dist src || true').toString().split('\n').filter(Boolean);
@@ -524,27 +524,55 @@ for (const [f, p] of [['index.html', '/rodrix-agent-kits/'], ['es/index.html', '
   ok(bad.length === 0, `no other email addresses in src/dist (${bad.join(', ') || 'none'})`);
 }
 
-// newsletter: Buttondown form on home, every kit page (incl. free secrets pack), EN + ES; fallback when config empty
+// lead magnet: 9-free-kits ZIP via Worker /leads + explicit consent, zero 'opens soon'
 {
-  const cfg = readFileSync('src/config.ts', 'utf8');
-  const action = (cfg.match(/NEWSLETTER = \{[\s\S]*?action:\s*'([^']*)'/) || [])[1] ?? '';
+  ok(existsSync('dist/files/vektor-9-free-kits.zip') && readFileSync('dist/files/vektor-9-free-kits.zip').subarray(0, 2).toString() === 'PK', '9-free-kits ZIP built at build time (valid PKZIP)');
   const kitPages = readdirSync('src/content/kits').map((f) => `kits/${f.replace(/\.md$/, '')}/`);
-  ok(kitPages.includes('kits/agent-secrets-safety-pack/'), 'secrets pack is among newsletter pages');
+  ok(kitPages.includes('kits/agent-secrets-safety-pack/'), 'secrets pack is among lead-magnet pages');
   for (const p of ['', ...kitPages].flatMap((x) => [x, 'es/' + x])) {
     const h = readFileSync(`dist/${p}index.html`, 'utf8');
     const form = (h.match(/<form[^>]*class="nl-form"[^>]*>[\s\S]*?<\/form>/) || [''])[0];
     const rss = h.match(/class="nl-fallback[\s\S]*?href="[^"]*?\/((?:es\/)?rss\.xml)"/);
-    ok(rss && existsSync('dist/' + rss[1]) && /class="nl-fallback[\s\S]*?href="https:\/\/x\.com\//.test(h), `newsletter keeps RSS + X links: /${p}`);
-    if (action) {
-      ok(form.includes(`action="${action}"`) && /method="post"/.test(form) && /target="_blank"/.test(form) && /data-live="true"/.test(form), `newsletter form action/method/target: /${p}`);
-      ok(/rel="noopener noreferrer"/.test(form), `newsletter external form blocks opener and referrer: /${p}`);
-      const id = (form.match(/<input[^>]*type="email"[^>]*>/) || [''])[0];
-      const idv = (id.match(/id="([^"]+)"/) || [])[1];
-      ok(/name="email"/.test(id) && /required/.test(id) && idv && new RegExp(`<label[^>]*for="${idv}"[^>]*>[^<]+</label>`).test(form) && !/<label[^>]*sr-only/.test(form), `newsletter email field + visible label: /${p}`);
-      ok(/data-nl-live[\s\S]*?href="https:\/\/buttondown\.com\/rodrixlabs"/.test(h) && !/opens soon|abre pronto/.test(h), `newsletter privacy line + Buttondown link, no 'opens soon': /${p}`);
-    } else {
-      ok(/data-live="false"/.test(form) && /data-nl-fallback/.test(h), `newsletter fallback when action empty: /${p}`);
+    ok(rss && existsSync('dist/' + rss[1]) && /class="nl-fallback[\s\S]*?href="https:\/\/x\.com\//.test(h), `lead magnet keeps RSS + X links: /${p}`);
+    ok(form.includes('data-leads="https://rodrix-kits-hooks.comercio-global.workers.dev/leads"') && form.includes('vektor-9-free-kits.zip') && /name="consent"[^>]*required/.test(form), `lead magnet wired to Worker /leads + ZIP + consent: /${p}`);
+    ok(!/opens soon|abre pronto/i.test(h), `no 'opens soon' copy anywhere: /${p}`);
+  }
+}
+
+// Sales machine assertions: UTM on every checkout link, rel="noopener noreferrer", PlanComparison, /faq/, affiliate banners, trademark disclaimer
+{
+  const allHtml = execSync('find dist -name "*.html"').toString().trim().split('\n').filter(Boolean);
+  let checkoutLinks = 0, missingUtm = [], badRel = [];
+  for (const f of allHtml) {
+    const h = readFileSync(f, 'utf8');
+    for (const m of h.matchAll(/<a\b([^>]*)>/g)) {
+      const attrs = m[1];
+      const href = (attrs.match(/href="([^"]+)"/) || [])[1] || '';
+      if (/^https?:\/\//.test(href) && !href.includes('rodrix91.github.io/rodrix-agent-kits')) {
+        if (!/rel="[^"]*noopener[^"]*noreferrer|rel="[^"]*noreferrer[^"]*noopener/.test(attrs)) badRel.push(`${f}: ${href}`);
+      }
+      if (/^https:\/\/(whop\.com\/checkout\/|rodrix91\.gumroad\.com\/l\/)/.test(href)) {
+        checkoutLinks++;
+        if (!/utm_source=vektor-site/.test(href) || !/utm_medium=/.test(href) || !/utm_campaign=/.test(href) || !/utm_content=/.test(href)) {
+          missingUtm.push(`${f}: ${href}`);
+        }
+      }
     }
+  }
+  ok(checkoutLinks >= 20 && missingUtm.length === 0, `all ${checkoutLinks} outbound Whop/Gumroad checkout links carry full UTM params (${missingUtm.length} missing)`);
+  ok(badRel.length === 0, `all external links carry rel="noopener noreferrer" (${badRel.length} missing: ${badRel.slice(0, 3).join('; ')})`);
+  for (const p of ['pricing/', 'es/pricing/', 'compare/', 'es/compare/']) {
+    ok(readFileSync(`dist/${p}index.html`, 'utf8').includes('data-testid="plan-comparison"'), `PlanComparison table present: /${p}`);
+  }
+  for (const p of ['faq/', 'es/faq/']) {
+    const h = readFileSync(`dist/${p}index.html`, 'utf8');
+    ok(h.includes('"@type":"FAQPage"') && h.includes('14') && h.includes('Windsurf') && h.includes('MIT'), `/faq/ EN/ES present with FAQPage JSON-LD + license + compat + 14-day refund: /${p}`);
+  }
+  for (const b of ['vektor-banner-1200x628', 'vektor-banner-728x90', 'vektor-banner-300x250']) {
+    ok(existsSync(`dist/affiliates/${b}.svg`) && existsSync(`dist/affiliates/${b}.png`), `affiliate banner generated (SVG + PNG): ${b}`);
+  }
+  for (const p of ['', 'es/']) {
+    ok(readFileSync(`dist/${p}index.html`, 'utf8').includes('data-testid="trademark-disclaimer"'), `footer trademark disclaimer present: /${p}`);
   }
 }
 
@@ -590,8 +618,8 @@ ok(gcHits.some((u) => u === 'https://launchlatam.goatcounter.com/count?p=%2Frodr
   const human = 'Object.defineProperty(navigator,"webdriver",{get:()=>false})';
   let hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/agent-config-hygiene-kit/`, { waitUntil: 'networkidle' }); });
   ok(hits.length === 1 && hits[0].method === 'POST' && JSON.stringify(hits[0].body) === JSON.stringify({ e: 'pv', p: `${B}/kits/agent-config-hygiene-kit/`, r: 'direct' }) && hits[0].cookie === null, 'beacon: page view sends only path + referrer class, no cookie');
-  hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/agent-config-hygiene-kit/`, { waitUntil: 'networkidle' }); await Promise.all([pg.waitForRequest(/whop\.com/).catch(() => {}), pg.click('.aside a[data-checkout="whop"]')]); await pg.waitForTimeout(300); });
-  ok(hits.some((h) => h.body.e === 'checkout' && h.body.t === 'whop' && h.body.p.endsWith('/kits/agent-config-hygiene-kit/')), 'beacon: Whop checkout click recorded as checkout/whop');
+  hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/agent-config-hygiene-kit/`, { waitUntil: 'networkidle' }); await Promise.all([pg.waitForRequest(/whop\.com/).catch(() => {}), pg.click('.aside a[data-checkout="kit-aside-agent-config-hygiene-kit"]')]); await pg.waitForTimeout(300); });
+  ok(hits.some((h) => h.body.e === 'checkout' && h.body.t === 'kit-aside-agent-config-hygiene-kit' && h.body.p.endsWith('/kits/agent-config-hygiene-kit/')), 'beacon: Whop checkout click recorded by utm_content');
   ok(hits.every((h) => Object.keys(h.body).every((k) => ['e', 'p', 'r', 't'].includes(k))), 'beacon: payload keys limited to e/p/r/t');
   hits = await run(human, async (pg) => { await pg.goto(`${ORIGIN}${B}/kits/claude-md-python-data/`, { waitUntil: 'networkidle' }); await pg.click('button.copy >> nth=0'); await pg.waitForTimeout(300); });
   ok(hits.some((h) => h.body.e === 'cta' && h.body.t === 'copy'), 'beacon: copy click recorded as cta/copy');
@@ -799,38 +827,30 @@ for (const [locale, suffix, response, expected] of [
   await page.waitForSelector('#finder-out a');
   ok((await page.locator('#finder-out a').count()) > 0, 'finder retries successfully after catalog failure: ' + suffix);
 }
-// Newsletter: native submit is not blocked (live), blocked with 'soon' message (not live). Never sends: submit is cancelled at window level.
+// Lead magnet (9-free-kits ZIP): posts to Worker /leads with consent and reveals ZIP download link (stubbed)
 for (const l of ['', 'es/']) {
+  await page.route('https://rodrix-kits-hooks.comercio-global.workers.dev/leads', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) })
+  );
   await page.goto(`${ORIGIN}${B}/${l}`);
-  ok(await page.locator('.nl-form').evaluate((form) => form.dataset.live !== 'true'
-    || (form.relList.contains('noopener') && form.relList.contains('noreferrer'))),
-  `newsletter external form uses browser-recognized rel protection: /${l}`);
-  for (const liveFlag of ['true', 'false']) {
-    await page.evaluate((lv) => {
-      const f = document.querySelector('.nl-form');
-      f.dataset.live = lv; if (!f.dataset.soon) f.dataset.soon = 'synthetic-soon';
-      f.action = location.origin + '/synthetic-newsletter-no-network';
-      f.removeAttribute('target');
-      window.__nl = null;
-      window.addEventListener('submit', (e) => { window.__nl = e.defaultPrevented; e.preventDefault(); }, { once: true });
-    }, liveFlag);
-    await page.fill('.nl-form input[type=email]', 'synthetic@example.test');
-    await page.locator('.nl-form button[type=submit]').click();
-    await page.waitForFunction(() => window.__nl !== null);
-    const prevented = await page.evaluate(() => window.__nl);
-    const st = await page.evaluate(() => { const f = document.querySelector('.nl-form'); return f.parentElement.querySelector('.status').textContent === (f.dataset.live === 'true' ? f.dataset.sent : f.dataset.soon); });
-    ok(prevented === (liveFlag === 'false') && st, `newsletter submit behaviour live=${liveFlag}: /${l}`);
-  }
+  await page.fill('.nl-form input[type=email]', 'synthetic@example.test');
+  await page.check('.nl-form input[name=consent]');
+  await page.locator('.nl-form button[type=submit]').click();
+  await page.waitForFunction(() => document.querySelector('#newsletter .status a[download="vektor-9-free-kits.zip"]') !== null);
+  ok(true, `lead magnet submit delivers 9-free-kits ZIP download link: /${l}`);
+  const zipRes = await page.request.get(`${ORIGIN}${B}/files/vektor-9-free-kits.zip`);
+  ok(zipRes.status() === 200 && (await zipRes.body()).subarray(0, 2).toString() === 'PK', `9-free-kits ZIP served 200 PKZIP: /${l}`);
+  await page.unroute('https://rodrix-kits-hooks.comercio-global.workers.dev/leads');
 }
-// conversion: Gumroad CTA above the fold on mobile (390x844) for /pricing/ and every paid kit page (EN/ES)
+// conversion: primary checkout CTA (Whop or Gumroad) above the fold on mobile (390x844) for /pricing/ and every paid kit page (EN/ES)
 {
   const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   await stubGc(mctx); const mp = await mctx.newPage();
   const paid = readdirSync('src/content/kits').filter((f) => /^tier:\s*"?paid/m.test(readFileSync(`src/content/kits/${f}`, 'utf8')) && !pendingCheckoutKit(f)).map((f) => `/kits/${f.replace(/\.md$/, '')}/`);
   for (const p of ['/pricing/', ...paid].flatMap((x) => [x, '/es' + x])) {
     await mp.goto(ORIGIN + B + p, { waitUntil: 'load' });
-    const above = await mp.$$eval('a[href*="gumroad.com"]', (as) => as.some((a) => { const b = a.getBoundingClientRect(); return b.height > 0 && b.bottom + scrollY <= innerHeight && getComputedStyle(a).visibility !== 'hidden'; }));
-    ok(above, `mobile Gumroad CTA above the fold ${p}`);
+    const above = await mp.$$eval('a[href*="whop.com/checkout"], a[href*="gumroad.com/l/"]', (as) => as.some((a) => { const b = a.getBoundingClientRect(); return b.height > 0 && b.bottom + scrollY <= innerHeight && getComputedStyle(a).visibility !== 'hidden'; }));
+    ok(above, `mobile primary checkout CTA above the fold ${p}`);
   }
   // command palette: Ctrl+K, kit results carry real titles and kit links (regression: rank() returns {doc, score})
   { const pg = mp; await pg.goto(ORIGIN + B + '/', { waitUntil: 'load' }); await pg.keyboard.press('Control+k'); await pg.fill('#cmdk-q', 'rls'); await pg.waitForTimeout(400);

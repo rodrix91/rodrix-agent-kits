@@ -1,12 +1,13 @@
 ---
 import { ANALYTICS } from '../config';
 import { url, asset, type Lang } from '../lib/i18n';
-import { freeKitOffer, ANCHOR, offer, priceLabel } from '../lib/offers';
+import { freeKitOffer, ANCHOR, priceLabel, offerCheckout } from '../lib/offers';
 interface Props { lang: Lang; kitId: string; file: string; title: string }
 const { lang, kitId, file, title } = Astro.props;
 const es = lang === 'es';
 const nextOffer = freeKitOffer(kitId);
-const allAccess = offer('all-access');
+const nextHref = offerCheckout(nextOffer.id, 'kit', `capture-${nextOffer.id}`);
+const allAccessHref = offerCheckout('all-access', 'kit', 'capture-all-access');
 const dlHref = asset(`/files/${file}`);
 ---
 <section class="card kit-capture" data-testid="kit-email-capture" aria-labelledby={`capture-h-${lang}`} style="margin:1.5rem 0">
@@ -43,9 +44,9 @@ const dlHref = asset(`/files/${file}`);
   <p class="muted" style="font-size:var(--t-xs);margin:.6rem 0 0">
     {es ? '¿Quieres el paquete completo?' : 'Want the full system?'}
     {' '}
-    <a href={nextOffer.href} rel="noopener" data-checkout={`capture-${nextOffer.id}`}>{nextOffer.name[lang]} ({priceLabel(nextOffer, lang)})</a>
+    <a href={nextHref} rel="noopener noreferrer" data-checkout={`capture-${nextOffer.id}`}>{nextOffer.name[lang]} ({priceLabel(nextOffer, lang)})</a>
     {' · '}
-    <a href={allAccess.href} rel="noopener" data-checkout="capture-all-access">All-Access (${ANCHOR.bundle}, {es ? `ahorras $${ANCHOR.save}` : `save $${ANCHOR.save}`})</a>
+    <a href={allAccessHref} rel="noopener noreferrer" data-checkout="capture-all-access">All-Access (${ANCHOR.bundle}, {es ? `ahorras $${ANCHOR.save}` : `save $${ANCHOR.save}`})</a>
   </p>
 </section>
 <script>

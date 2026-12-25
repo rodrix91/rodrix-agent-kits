@@ -2,6 +2,9 @@
  * Paid offers shown on /compare/, the quiz, pricing, onboarding and free-kit upsell blocks.
  * Every price and checkout URL comes from config.ts (the single source for money links);
  * every kit list matches the kit `product` field. Nothing here is a testimonial or a sales figure.
+ *
+ * Primary checkout policy: Whop wherever the product exists on Whop (All-Access, Hygiene Kit, Kit Club);
+ * Gumroad where Whop does not yet sell the standalone bundle (Full-stack Pro, Agent Skills Pack, n8n Pack).
  */
 import { GUMROAD, WHOP, BUNDLE, PRICES } from '../config';
 import type { Lang } from './i18n';
@@ -10,12 +13,14 @@ export type OfferId = 'fullstack-pro-bundle' | 'agent-skills-pack' | 'n8n-automa
 type Bi = { en: string; es: string };
 export interface Offer {
   id: OfferId; name: Bi; price: number; per: 'once' | 'month'; href: string; store: 'Gumroad' | 'Whop';
+  secondaryHref?: string; secondaryStore?: 'Gumroad' | 'Whop';
   kits: string[]; tools: string; stack: Bi; best: Bi; files: Bi; updates: Bi;
 }
 
 const fullKits = ['supabase-rls-security-rules', 'agent-handoff-kit'];
-const one = (id: string) => GUMROAD.products[id] || WHOP.products[id] || '';
-const store = (id: string): 'Gumroad' | 'Whop' => (GUMROAD.products[id] ? 'Gumroad' : 'Whop');
+// Whop first when available; fall back to Gumroad for bundles not yet on Whop.
+const one = (id: string) => WHOP.products[id] || GUMROAD.products[id] || '';
+const store = (id: string): 'Gumroad' | 'Whop' => (WHOP.products[id] ? 'Whop' : 'Gumroad');
 const minor: Bi = { en: 'Minor updates included', es: 'Updates menores incluidos' };
 
 export const OFFERS: Offer[] = [
@@ -39,15 +44,43 @@ export const OFFERS: Offer[] = [
     tools: 'Cursor · Claude Code · Codex · n8n', stack: { en: 'All of the above', es: 'Todo lo anterior' },
     best: { en: 'Every paid kit in one purchase, no subscription', es: 'Todos los kits de pago en una sola compra, sin suscripción' },
     files: { en: 'All 4 paid bundles (save $29 vs separate)', es: 'Los 4 bundles de pago (ahorras $29 frente a por separado)' }, updates: minor },
-  { id: 'kit-club', name: { en: 'Kit Club', es: 'Kit Club' }, price: PRICES.kitClubMonthly, per: 'month', href: GUMROAD.kitClub, store: 'Gumroad', kits: [],
+  { id: 'kit-club', name: { en: 'Kit Club', es: 'Kit Club' }, price: PRICES.kitClubMonthly, per: 'month',
+    href: WHOP.kitClub || GUMROAD.kitClub, store: WHOP.kitClub ? 'Whop' : 'Gumroad',
+    secondaryHref: WHOP.kitClub ? GUMROAD.kitClub : undefined, secondaryStore: WHOP.kitClub ? 'Gumroad' : undefined,
+    kits: [],
     tools: 'Cursor · Claude Code · Codex · n8n', stack: { en: 'All current & future kits', es: 'Todos los kits actuales y futuros' },
     best: { en: 'Ongoing updates as Cursor, Claude Code and Codex ship changes', es: 'Actualizaciones continuas cuando cambian Cursor, Claude Code y Codex' },
-    files: { en: 'Every paid bundle while subscribed', es: 'Todos los bundles de pago mientras estés suscrito' }, updates: { en: 'All updates while subscribed', es: 'Todos los updates mientras estés suscrito' } },
+    files: { en: 'Every paid bundle while subscribed + new monthly kits', es: 'Todos los bundles de pago mientras estés suscrito + nuevos kits mensuales' }, updates: { en: 'All updates while subscribed', es: 'Todos los updates mientras estés suscrito' } },
 ];
 
 export const offer = (id: OfferId) => OFFERS.find((o) => o.id === id)!;
 export const offerForKit = (product?: string) => OFFERS.find((o) => o.id === product);
 export const priceLabel = (o: Offer, lang: Lang) => `$${o.price}${o.per === 'month' ? (lang === 'es' ? '/mes' : '/mo') : ''}`;
+
+/**
+ * Standardized UTM tagging for every outbound Whop / Gumroad checkout link.
+ * Single source so analytics, links and tests stay 100% consistent.
+ */
+export function withUtm(href: string, opts: { medium: string; campaign: string; content: string }): string {
+  if (!href) return '';
+  try {
+    const u = new URL(href);
+    const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+    u.searchParams.set('utm_source', 'vektor-site');
+    u.searchParams.set('utm_medium', clean(opts.medium) || 'site');
+    u.searchParams.set('utm_campaign', clean(opts.campaign) || 'offer');
+    u.searchParams.set('utm_content', clean(opts.content) || 'cta');
+    return u.toString();
+  } catch {
+    return href;
+  }
+}
+
+export function offerCheckout(id: OfferId, medium: string, content: string, useSecondary = false): string {
+  const o = offer(id);
+  const raw = useSecondary && o.secondaryHref ? o.secondaryHref : o.href;
+  return withUtm(raw, { medium, campaign: id, content });
+}
 
 /** Standalone one-time paid bundles included in All-Access. Derived from OFFERS (single source of truth). */
 export const STANDALONE_BUNDLES = OFFERS.filter((o) => o.per === 'once' && o.id !== 'all-access');
@@ -77,8 +110,10 @@ export const FREE_KIT_UPSELL: Record<string, OfferId> = {
 export const freeKitOffer = (kitId: string): Offer => offer(FREE_KIT_UPSELL[kitId] ?? 'all-access');
 
 export const KIT_CLUB_LINKS = {
-  gumroad: GUMROAD.kitClub,
+  primary: WHOP.kitClub || GUMROAD.kitClub,
+  secondary: WHOP.kitClub ? GUMROAD.kitClub : '',
   whop: WHOP.kitClub,
+  gumroad: GUMROAD.kitClub,
 } as const;
 
 /**
