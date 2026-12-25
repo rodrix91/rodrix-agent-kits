@@ -2,6 +2,7 @@
 name: code-review
 description: Review a diff or pull request for correctness, security, and maintainability, and return prioritized, actionable findings. Use when asked to review code, a PR, a diff, or "check my changes".
 ---
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 
 # Code review skill
 

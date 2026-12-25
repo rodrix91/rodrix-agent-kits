@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # CLAUDE.md — Python data project
 
 ## Project

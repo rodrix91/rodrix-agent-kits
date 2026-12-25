@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — plantilla de configuración probada -->
 # CLAUDE.md — Proyecto web (equipo hispanohablante)
 
 ## Idioma

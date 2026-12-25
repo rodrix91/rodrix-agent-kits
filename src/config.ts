@@ -4,12 +4,12 @@
  * While a value is empty the site shows an honest "Coming soon — get notified" button instead of a broken buy link.
  */
 export const BRAND = {
-  name: 'Rodrix Agent Kits',
-  short: 'Rodrix',
+  name: 'Vektor Agent Kits',
+  short: 'Vektor',
   x: 'https://x.com/RODRX_NOVA',
   github: 'https://github.com/rodrix91/rodrix-agent-kits',
-  labs: 'https://rodrix91.github.io/', // institutional site (Rodrix Labs · AI Agent Kits), separate repo rodrix91/rodrix91.github.io
-  email: 'rodrixlabs@mail.grokbot.com', // public support/contact email (Rodrix Labs)
+  labs: 'https://rodrix91.github.io/', // institutional site (Vektor Agent Kits), separate repo rodrix91/rodrix91.github.io
+  email: 'rodrixlabs@mail.grokbot.com', // public support/contact email
 };
 
 /**

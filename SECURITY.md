@@ -1,10 +1,10 @@
 # Security Policy
 
-Rodrix Agent Kits is a public, static reference library. The current `main` branch and the published site are the actively maintained targets for vulnerability reports. Older snapshots and third-party kit dependencies are not guaranteed to receive backported fixes.
+Vektor Agent Kits is a public, static reference library. The current `main` branch and the published site are the actively maintained targets for vulnerability reports. Older snapshots and third-party kit dependencies are not guaranteed to receive backported fixes.
 
 ## Privately report a vulnerability
 
-Email **rodrixlabs@mail.grokbot.com** (the public project support address in `src/config.ts`) with the subject **Security report: Rodrix Agent Kits**. Do not publish exploit details, submit live credentials or personal data, or open a public issue containing sensitive reproduction steps.
+Email **rodrixlabs@mail.grokbot.com** (the public project support address in `src/config.ts`) with the subject **Security report: Vektor Agent Kits**. Do not publish exploit details, submit live credentials or personal data, or open a public issue containing sensitive reproduction steps.
 
 Useful information includes:
 

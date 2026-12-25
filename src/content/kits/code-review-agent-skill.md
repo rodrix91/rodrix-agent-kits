@@ -30,7 +30,7 @@ tested: "Follows the Agent Skills SKILL.md format (name + description frontmatte
 extras:
   tree:
     en: |
-      rodrix-agent-skills-pack/
+      vektor-agent-skills-pack/
       ├── README.md
       ├── LICENSE.md
       └── skills/
@@ -41,7 +41,7 @@ extras:
           ├── pr-description/SKILL.md    # PR title and body from the real diff
           └── bug-triage/SKILL.md        # reproduce, root cause, severity, minimal fix
     es: |
-      rodrix-agent-skills-pack/
+      vektor-agent-skills-pack/
       ├── README.md
       ├── LICENSE.md
       └── skills/

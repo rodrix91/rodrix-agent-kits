@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const UA = 'Mozilla/5.0 (compatible; RodrixUptime/1.0; +https://github.com/rodrix91/rodrix-agent-kits)';
+const UA = 'Mozilla/5.0 (compatible; VektorUptime/1.0; +https://github.com/rodrix91/rodrix-agent-kits)';
 
 /** Check one target with retries. `fetchImpl` is injectable for offline tests. */
 export async function checkTarget(target, { fetchImpl = fetch, retries = 2, timeoutMs = 20000, delayMs = 3000 } = {}) {

@@ -3,6 +3,7 @@ description: Next.js 15 App Router + Supabase (SSR) conventions
 globs: ["app/**/*.{ts,tsx}", "lib/**/*.ts", "middleware.ts", "supabase/**/*.sql"]
 alwaysApply: false
 ---
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 
 # Next.js 15 + Supabase rules
 

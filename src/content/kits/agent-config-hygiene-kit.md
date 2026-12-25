@@ -40,7 +40,7 @@ compat: "Partly. AGENTS.md, the Cursor .mdc rule and CHECKLIST.md work with Code
 extras:
   tree:
     en: |
-      rodrix-agent-config-hygiene/
+      vektor-agent-config-hygiene/
       ├── README.md
       ├── en/
       │   ├── AGENTS.md                 # one source of truth; each rule says where it is enforced
@@ -56,7 +56,7 @@ extras:
       │           └── verify-before-done.sh       # Stop, with loop guard
       └── es/                           # the same 8 files in Spanish
     es: |
-      rodrix-agent-config-hygiene/
+      vektor-agent-config-hygiene/
       ├── README.md
       ├── en/                           # los mismos 8 archivos en inglés
       └── es/

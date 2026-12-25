@@ -1,3 +1,4 @@
+<!-- Vektor Agent Kits (vektor/kits) — tested configuration template -->
 # AGENTS.md
 
 Instructions for AI coding agents (Codex, Cursor, Claude Code, Copilot, Jules…) working in this TypeScript monorepo.

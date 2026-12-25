@@ -1,5 +1,5 @@
 {
-  "name": "Lead capture: webhook → validate → Google Sheets",
+  "name": "Vektor — Lead capture: webhook → validate → Google Sheets",
   "nodes": [
     {
       "parameters": {

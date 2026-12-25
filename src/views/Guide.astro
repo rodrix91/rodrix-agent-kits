@@ -23,7 +23,7 @@ const pageUrl = origin + url(`/guides/${guide.id}/`, lang);
 const date = g.updated.toISOString().slice(0, 10);
 const ld = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, url: pageUrl, datePublished: date, dateModified: date, inLanguage: lang,
-    author: { '@type': 'Organization', name: 'Rodrix Agent Kits', url: origin + url('/') }, publisher: { '@type': 'Organization', name: 'Rodrix Agent Kits' }, citation: g.sources },
+    author: { '@type': 'Organization', name: 'Vektor Agent Kits', url: origin + url('/') }, publisher: { '@type': 'Organization', name: 'Vektor Agent Kits' }, citation: g.sources },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: es ? 'Inicio' : 'Home', item: origin + url('/', lang) },
